@@ -23,6 +23,9 @@ import BusinessTools from "./pages/BusinessTools";
 import ManufacturingTools from "./pages/ManufacturingTools";
 import InvoiceSystem from "./pages/InvoiceSystem";
 import ProposalGenerator from "./pages/ProposalGenerator";
+import Auth from "./pages/Auth";
+import BackendDashboard from "./pages/BackendDashboard";
+import AdminPanel from "./pages/AdminPanel";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,6 +61,9 @@ const App: React.FC = () => {
             <Route path="/business-tools/manufacturing" element={<ManufacturingTools />} />
             <Route path="/business-tools/invoices" element={<InvoiceSystem />} />
             <Route path="/business-tools/proposals" element={<ProposalGenerator />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/backend-dashboard" element={<BackendDashboard />} />
+            <Route path="/admin" element={<AdminPanel />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
