@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -17,6 +16,10 @@ import Contact from "./pages/Contact";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
+import BusinessTools from "./pages/BusinessTools";
+import ManufacturingTools from "./pages/ManufacturingTools";
+import InvoiceSystem from "./pages/InvoiceSystem";
+import ProposalGenerator from "./pages/ProposalGenerator";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,6 +49,10 @@ const App: React.FC = () => {
             <Route path="/contact" element={<Contact />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/business-tools" element={<BusinessTools />} />
+            <Route path="/business-tools/manufacturing" element={<ManufacturingTools />} />
+            <Route path="/business-tools/invoices" element={<InvoiceSystem />} />
+            <Route path="/business-tools/proposals" element={<ProposalGenerator />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -26,6 +26,7 @@ export function Navigation() {
     { name: "IP Browser", href: "/ip-browser" },
     { name: "Co-Creation", href: "/co-creation" },
     { name: "Marketplace", href: "/marketplace" },
+    { name: "Business Tools", href: "/business-tools" },
     { name: "Blog", href: "/blog" },
   ];
 
