@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,7 +8,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import IPBrowser from "./pages/IPBrowser";
+import IPDetail from "./pages/IPDetail";
 import CoCreation from "./pages/CoCreation";
+import CoCreationDetail from "./pages/CoCreationDetail";
 import Marketplace from "./pages/Marketplace";
 import Blog from "./pages/Blog";
 import Wallet from "./pages/Wallet";
@@ -41,7 +44,9 @@ const App: React.FC = () => {
             <Route path="/" element={<Index />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/ip-browser" element={<IPBrowser />} />
+            <Route path="/ip/:id" element={<IPDetail />} />
             <Route path="/co-creation" element={<CoCreation />} />
+            <Route path="/co-creation/:id" element={<CoCreationDetail />} />
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/wallet" element={<Wallet />} />
