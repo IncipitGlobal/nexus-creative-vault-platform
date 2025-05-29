@@ -66,6 +66,8 @@ const App: React.FC = () => {
             <Route path="/auth" element={<Auth />} />
             <Route path="/backend-dashboard" element={<BackendDashboard />} />
             <Route path="/admin" element={<AdminPanel />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/tender-discovery" element={<TenderDiscovery />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
