@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -27,6 +26,8 @@ import ProposalGenerator from "./pages/ProposalGenerator";
 import Auth from "./pages/Auth";
 import BackendDashboard from "./pages/BackendDashboard";
 import AdminPanel from "./pages/AdminPanel";
+import Pricing from "./pages/Pricing";
+import TenderDiscovery from "./pages/TenderDiscovery";
 
 const queryClient = new QueryClient({
   defaultOptions: {
