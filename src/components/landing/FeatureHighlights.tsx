@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +9,6 @@ import {
   TrendingUp, 
   ShoppingCart,
   FileText,
-  Certificate,
   Search,
   Handshake,
   Calculator,
@@ -57,7 +55,7 @@ const FeatureHighlights = () => {
     {
       title: "Digital Certificates",
       description: "AI-verified digital certificates with tamper-proof blockchain authentication",
-      icon: <Certificate className="h-8 w-8 text-white" />,
+      icon: <Award className="h-8 w-8 text-white" />,
       color: "bg-gradient-to-br from-purple-500 to-purple-600",
       features: [
         "Tamper-proof authentication",

@@ -1,11 +1,10 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowDown, Star, User, Settings, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
 import { HeroSection } from "@/components/landing/HeroSection";
-import { FeatureHighlights } from "@/components/landing/FeatureHighlights";
+import FeatureHighlights from "@/components/landing/FeatureHighlights";
 import { CreativeShowcase } from "@/components/landing/CreativeShowcase";
 import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
 
