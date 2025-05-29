@@ -13,6 +13,7 @@ import CoCreation from "./pages/CoCreation";
 import CoCreationDetail from "./pages/CoCreationDetail";
 import Marketplace from "./pages/Marketplace";
 import Blog from "./pages/Blog";
+import BlogArticle from "./pages/BlogArticle";
 import Wallet from "./pages/Wallet";
 import Register from "./pages/Register";
 import Contact from "./pages/Contact";
@@ -52,6 +53,7 @@ const App: React.FC = () => {
             <Route path="/co-creation/:id" element={<CoCreationDetail />} />
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:id" element={<BlogArticle />} />
             <Route path="/wallet" element={<Wallet />} />
             <Route path="/register" element={<Register />} />
             <Route path="/contact" element={<Contact />} />

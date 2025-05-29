@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { 
   Shield, 
@@ -28,7 +27,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import UserManagement from '@/components/admin/UserManagement';
+import ContentManagement from '@/components/admin/ContentManagement';
+import FinancialManagement from '@/components/admin/FinancialManagement';
 
 const AdminPanel = () => {
   const [activeSection, setActiveSection] = useState('dashboard');
@@ -105,6 +106,81 @@ const AdminPanel = () => {
     { id: 2, title: 'Music Track - Electronic Beat', creator: 'Bob Producer', type: 'Music', status: 'Under Review', submitted: '4 hours ago' },
     { id: 3, title: 'Photography Series - Nature', creator: 'Carol Photos', type: 'Photography', status: 'Flagged', submitted: '6 hours ago' },
   ];
+
+  const renderContent = () => {
+    switch (activeSection) {
+      case 'users':
+        return <UserManagement />;
+      case 'content':
+        return <ContentManagement />;
+      case 'financial':
+        return <FinancialManagement />;
+      case 'dashboard':
+      default:
+        return (
+          <div>
+            {/* System Status Alert */}
+            <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+              <div className="flex items-center">
+                <div className="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                <p className="text-green-800 font-medium">All systems operational</p>
+                <p className="text-green-600 ml-4 text-sm">Last updated: 5 minutes ago</p>
+              </div>
+            </div>
+
+            {/* System Metrics */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+              <Card className="hover:shadow-lg transition-shadow">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-600">Total Users</CardTitle>
+                  <Users className="h-4 w-4 text-blue-600" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-gray-900 mb-1">1,247</div>
+                  <div className="flex items-center text-sm">
+                    <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                    <span className="text-green-600">+8.2%</span>
+                    <span className="text-gray-500 ml-1">from last period</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Add more metric cards as needed */}
+            </div>
+
+            {/* System Health Monitor */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Server className="h-5 w-5 mr-2" />
+                  System Health Monitor
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 border rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">99.9%</div>
+                    <div className="text-sm text-gray-600">Uptime</div>
+                  </div>
+                  <div className="text-center p-4 border rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">2.1s</div>
+                    <div className="text-sm text-gray-600">Avg Response</div>
+                  </div>
+                  <div className="text-center p-4 border rounded-lg">
+                    <div className="text-2xl font-bold text-purple-600">94%</div>
+                    <div className="text-sm text-gray-600">CPU Usage</div>
+                  </div>
+                  <div className="text-center p-4 border rounded-lg">
+                    <div className="text-2xl font-bold text-orange-600">7.2GB</div>
+                    <div className="text-sm text-gray-600">Memory Usage</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -195,172 +271,7 @@ const AdminPanel = () => {
 
         {/* Dashboard Content */}
         <main className="flex-1 p-6">
-          {/* System Status Alert */}
-          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <div className="flex items-center">
-              <div className="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
-              <p className="text-green-800 font-medium">All systems operational</p>
-              <p className="text-green-600 ml-4 text-sm">Last updated: 5 minutes ago</p>
-            </div>
-          </div>
-
-          {/* System Metrics */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {systemMetrics.map((metric, index) => {
-              const Icon = metric.icon;
-              return (
-                <Card key={index} className="hover:shadow-lg transition-shadow">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-600">
-                      {metric.title}
-                    </CardTitle>
-                    <Icon className={`h-4 w-4 ${metric.color}`} />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold text-gray-900 mb-1">
-                      {metric.value}
-                    </div>
-                    <div className="flex items-center text-sm">
-                      <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
-                      <span className="text-green-600">{metric.change}</span>
-                      <span className="text-gray-500 ml-1">from last period</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            {/* Recent Users */}
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>Recent User Registrations</CardTitle>
-                <Button variant="outline" size="sm">
-                  <Eye className="h-4 w-4 mr-2" />
-                  View All
-                </Button>
-              </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Role</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {recentUsers.map((user) => (
-                      <TableRow key={user.id}>
-                        <TableCell>
-                          <div>
-                            <p className="font-medium">{user.name}</p>
-                            <p className="text-sm text-gray-500">{user.email}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge 
-                            variant={
-                              user.status === 'Active' ? 'default' : 
-                              user.status === 'Pending' ? 'secondary' : 'destructive'
-                            }
-                          >
-                            {user.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{user.role}</TableCell>
-                        <TableCell>
-                          <div className="flex space-x-2">
-                            <Button variant="ghost" size="sm">
-                              <UserCheck className="h-4 w-4" />
-                            </Button>
-                            <Button variant="ghost" size="sm">
-                              <UserX className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-
-            {/* Content Moderation Queue */}
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>Content Moderation Queue</CardTitle>
-                <Badge variant="secondary">45 Pending</Badge>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {contentQueue.map((item) => (
-                    <div key={item.id} className="border rounded-lg p-4">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h4 className="font-medium text-gray-900">{item.title}</h4>
-                          <p className="text-sm text-gray-600">by {item.creator}</p>
-                          <div className="flex items-center space-x-2 mt-2">
-                            <Badge variant="outline">{item.type}</Badge>
-                            <Badge 
-                              variant={
-                                item.status === 'Flagged' ? 'destructive' : 'secondary'
-                              }
-                            >
-                              {item.status}
-                            </Badge>
-                          </div>
-                        </div>
-                        <div className="flex space-x-2">
-                          <Button variant="ghost" size="sm">
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="sm">
-                            <UserCheck className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="sm">
-                            <UserX className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* System Health Monitor */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Server className="h-5 w-5 mr-2" />
-                System Health Monitor
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="text-center p-4 border rounded-lg">
-                  <div className="text-2xl font-bold text-green-600">99.9%</div>
-                  <div className="text-sm text-gray-600">Uptime</div>
-                </div>
-                <div className="text-center p-4 border rounded-lg">
-                  <div className="text-2xl font-bold text-blue-600">2.1s</div>
-                  <div className="text-sm text-gray-600">Avg Response</div>
-                </div>
-                <div className="text-center p-4 border rounded-lg">
-                  <div className="text-2xl font-bold text-purple-600">94%</div>
-                  <div className="text-sm text-gray-600">CPU Usage</div>
-                </div>
-                <div className="text-center p-4 border rounded-lg">
-                  <div className="text-2xl font-bold text-orange-600">7.2GB</div>
-                  <div className="text-sm text-gray-600">Memory Usage</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          {renderContent()}
         </main>
       </div>
     </div>
