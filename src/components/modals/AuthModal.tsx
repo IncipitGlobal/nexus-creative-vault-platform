@@ -35,7 +35,6 @@ const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   const handleSubmit = (action: 'login' | 'signup') => {
-    // Simulate authentication
     console.log(`${action} attempt:`, formData);
     onClose();
   };
@@ -44,7 +43,6 @@ const AuthModal: React.FC<AuthModalProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl p-0 overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[600px]">
-          {/* Left Side - Auth Form */}
           <div className="p-8 flex flex-col justify-center">
             <DialogHeader className="mb-6">
               <DialogTitle className="text-2xl font-bold text-center">
@@ -246,9 +244,8 @@ const AuthModal: React.FC<AuthModalProps> = ({
             </Tabs>
           </div>
 
-          {/* Right Side - Promotional Content */}
           <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 text-white p-8 flex flex-col justify-center relative overflow-hidden">
-            <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Ccircle cx="3" cy="3" r="1"/%3E%3C/g%3E%3C/svg%3E')]"></div>
+            <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"%23ffffff\" fill-opacity=\"0.1\"%3E%3Ccircle cx=\"3\" cy=\"3\" r=\"1\"/%3E%3C/g%3E%3C/svg%3E')]"></div>
             
             <div className="relative z-10">
               <h2 className="text-3xl font-bold mb-6">

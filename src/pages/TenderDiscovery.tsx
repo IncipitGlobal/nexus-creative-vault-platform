@@ -1,457 +1,404 @@
 
 import React, { useState } from 'react';
-import { Navigation } from "@/components/Navigation";
+import Navigation from '@/components/Navigation';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Progress } from '@/components/ui/progress';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { 
-  Search, 
-  Filter, 
-  Globe, 
-  Calendar, 
-  DollarSign, 
-  Users, 
-  FileText, 
-  TrendingUp,
-  MapPin,
-  Clock,
-  Award,
-  Eye,
-  Building,
-  Target,
-  Zap,
-  CheckCircle,
-  AlertCircle,
-  BarChart3
+  Search, Filter, Globe, Clock, DollarSign, MapPin, Calendar,
+  Briefcase, Users, Target, TrendingUp, Star, Award, 
+  FileText, Send, AlertCircle, CheckCircle
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 
 const TenderDiscovery = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedRegion, setSelectedRegion] = useState('all');
-  const [selectedCountry, setSelectedCountry] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedRegion, setSelectedRegion] = useState('Global');
+  const [selectedCountry, setSelectedCountry] = useState('All');
 
-  const categories = [
-    'all', 'Creative Services', 'Digital Media', 'Branding & Marketing', 
-    'Entertainment', 'Technology', 'Education', 'Healthcare', 'Government'
-  ];
+  const categories = ['All', 'Technology', 'Creative Services', 'Consulting', 'Manufacturing', 'Healthcare', 'Education'];
+  const regions = ['Global', 'North America', 'Europe', 'Asia Pacific', 'Latin America', 'Middle East & Africa'];
+  const countries = ['All', 'United States', 'United Kingdom', 'Germany', 'Japan', 'Canada', 'Australia', 'France', 'Netherlands'];
 
-  const regions = [
-    'all', 'North America', 'Europe', 'Asia Pacific', 'Latin America', 
-    'Middle East', 'Africa', 'Global'
-  ];
-
-  const countries = [
-    'all', 'United States', 'United Kingdom', 'Canada', 'Germany', 'France',
-    'Australia', 'Japan', 'Brazil', 'India', 'China', 'Singapore'
-  ];
-
-  const activeTenders = [
+  const tenders = [
     {
       id: 1,
-      title: "Global Rebranding Initiative for Tech Corporation",
-      organization: "TechCorp International",
-      category: "Branding & Marketing",
-      region: "Global",
-      country: "United States",
-      budget: "$2.5M - $5M",
-      deadline: "2024-03-15",
-      description: "Comprehensive rebranding project including logo design, brand guidelines, and digital asset creation",
-      requirements: [
-        "Minimum 5 years branding experience",
-        "Portfolio of global campaigns",
-        "Team of 10+ professionals",
-        "ISO certification required"
-      ],
-      status: "Active",
-      applicants: 45,
-      daysLeft: 25,
-      aiMatch: 92,
-      tags: ["Branding", "Digital Assets", "Global", "Corporate"],
-      estimatedDuration: "12 months",
-      contactPerson: "Sarah Johnson, Procurement Manager"
+      title: "Digital Innovation Platform Development",
+      organization: "European Commission",
+      logo: "/placeholder.svg",
+      category: "Technology",
+      budget: "€2,500,000",
+      deadline: "2024-04-15",
+      location: "Brussels, Belgium",
+      region: "Europe",
+      description: "Seeking innovative solutions for a comprehensive digital platform to enhance citizen services across EU member states.",
+      requirements: ["5+ years experience", "EU-based company", "ISO 27001 certified"],
+      matchScore: 92,
+      status: "Open",
+      applicants: 23,
+      daysLeft: 15
     },
     {
       id: 2,
-      title: "Educational Content Creation Platform",
-      organization: "Global Education Alliance",
-      category: "Education",
-      region: "Europe",
-      country: "United Kingdom",
-      budget: "$800K - $1.2M",
-      deadline: "2024-02-28",
-      description: "Development of interactive educational content and IP licensing for online learning platform",
-      requirements: [
-        "Educational content expertise",
-        "IP licensing experience",
-        "Multimedia production capabilities",
-        "Multi-language support"
-      ],
-      status: "Active",
-      applicants: 23,
-      daysLeft: 18,
-      aiMatch: 87,
-      tags: ["Education", "Content", "IP Licensing", "Digital"],
-      estimatedDuration: "8 months",
-      contactPerson: "Dr. Michael Chen, Program Director"
+      title: "Sustainable Energy Consulting Services",
+      organization: "Ministry of Energy - Canada",
+      logo: "/placeholder.svg",
+      category: "Consulting",
+      budget: "CAD $1,800,000",
+      deadline: "2024-04-20",
+      location: "Ottawa, Canada",
+      region: "North America",
+      description: "Comprehensive consulting services for renewable energy infrastructure development and implementation strategy.",
+      requirements: ["Environmental certification", "10+ years experience", "Local presence"],
+      matchScore: 88,
+      status: "Open",
+      applicants: 18,
+      daysLeft: 20
     },
     {
       id: 3,
-      title: "Entertainment IP Portfolio Development",
-      organization: "Media Entertainment Group",
-      category: "Entertainment",
-      region: "North America",
-      country: "Canada",
-      budget: "$1.5M - $3M",
-      deadline: "2024-04-01",
-      description: "Creating original IP portfolio for streaming platform including characters, stories, and merchandising rights",
-      requirements: [
-        "Original content creation",
-        "Character design expertise",
-        "Merchandising experience",
-        "Animation capabilities"
-      ],
-      status: "Active",
-      applicants: 67,
-      daysLeft: 42,
-      aiMatch: 95,
-      tags: ["Entertainment", "Original IP", "Characters", "Streaming"],
-      estimatedDuration: "18 months",
-      contactPerson: "Lisa Rodriguez, Creative Director"
+      title: "Healthcare Digital Transformation",
+      organization: "NHS Digital",
+      logo: "/placeholder.svg",
+      category: "Healthcare",
+      budget: "£3,200,000",
+      deadline: "2024-05-01",
+      location: "London, United Kingdom",
+      region: "Europe",
+      description: "Digital transformation initiative for healthcare services including AI-powered diagnostics and patient management systems.",
+      requirements: ["Healthcare sector experience", "GDPR compliance", "AI/ML expertise"],
+      matchScore: 85,
+      status: "Open",
+      applicants: 31,
+      daysLeft: 31
+    }
+  ];
+
+  const applicationProgress = [
+    {
+      id: 1,
+      tender: "Smart City Infrastructure",
+      status: "Submitted",
+      progress: 100,
+      nextStep: "Awaiting review",
+      deadline: "2024-04-10"
+    },
+    {
+      id: 2,
+      tender: "Educational Technology Platform",
+      status: "In Progress",
+      progress: 75,
+      nextStep: "Submit final documents",
+      deadline: "2024-04-12"
+    },
+    {
+      id: 3,
+      tender: "Green Energy Initiative",
+      status: "Draft",
+      progress: 30,
+      nextStep: "Complete technical proposal",
+      deadline: "2024-04-18"
     }
   ];
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Active': return 'bg-green-100 text-green-800';
-      case 'Closing Soon': return 'bg-yellow-100 text-yellow-800';
-      case 'Under Review': return 'bg-blue-100 text-blue-800';
+      case 'Open': return 'bg-green-100 text-green-800';
+      case 'Closing Soon': return 'bg-orange-100 text-orange-800';
+      case 'Closed': return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
 
-  const getAIMatchColor = (score: number) => {
-    if (score >= 90) return 'bg-green-500';
-    if (score >= 80) return 'bg-blue-500';
-    if (score >= 70) return 'bg-yellow-500';
-    return 'bg-gray-500';
+  const getMatchScoreColor = (score: number) => {
+    if (score >= 90) return 'text-green-600 bg-green-100';
+    if (score >= 80) return 'text-blue-600 bg-blue-100';
+    if (score >= 70) return 'text-orange-600 bg-orange-100';
+    return 'text-red-600 bg-red-100';
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+    <>
       <Navigation />
-      
-      {/* Hero Section */}
-      <div className="relative bg-gradient-to-r from-indigo-900 via-purple-900 to-blue-900 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-black/20"></div>
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="%23ffffff" fill-opacity="0.05"%3E%3Ccircle cx="3" cy="3" r="1"/%3E%3C/g%3E%3C/svg%3E')]"></div>
-        <div className="relative container mx-auto px-4 py-20">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-6xl font-bold mb-6 bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
-              Tender Discovery Platform
-            </h1>
-            <p className="text-xl text-blue-100 mb-8 leading-relaxed">
-              Discover global collaboration opportunities and connect with organizations seeking creative IP solutions
-            </p>
-            
-            {/* Search Bar */}
-            <div className="max-w-3xl mx-auto">
-              <div className="relative group">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-6 w-6 text-gray-400 group-hover:text-blue-400 transition-colors" />
-                <Input
-                  placeholder="Search tenders, organizations, or project types..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-14 py-6 text-lg bg-white/10 backdrop-blur-sm border-white/20 text-white placeholder-gray-300 focus:bg-white/20 transition-all"
-                />
-                <Button className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-purple-600 hover:bg-purple-700 px-8">
-                  <Zap className="h-4 w-4 mr-2" />
-                  AI Search
-                </Button>
-              </div>
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-12 max-w-4xl mx-auto">
-              <div className="text-center">
-                <div className="text-3xl font-bold text-blue-200">500+</div>
-                <div className="text-sm text-gray-300">Active Tenders</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-purple-200">$50M+</div>
-                <div className="text-sm text-gray-300">Total Value</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-indigo-200">195</div>
-                <div className="text-sm text-gray-300">Countries</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-green-200">85%</div>
-                <div className="text-sm text-gray-300">Success Rate</div>
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+        {/* Hero Section */}
+        <div className="bg-gradient-to-r from-green-600 via-blue-600 to-purple-700 text-white py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <h1 className="text-4xl md:text-6xl font-bold mb-6">
+                Tender <span className="text-green-200">Discovery</span>
+              </h1>
+              <p className="text-xl md:text-2xl mb-8 text-blue-100 max-w-3xl mx-auto">
+                Discover collaboration opportunities worldwide with AI-powered matching and progress tracking
+              </p>
+              
+              {/* Search Section */}
+              <div className="max-w-4xl mx-auto space-y-4">
+                <div className="relative">
+                  <Search className="absolute left-4 top-3 h-5 w-5 text-gray-400" />
+                  <Input
+                    placeholder="Search tenders by keywords, organization, or location..."
+                    className="pl-12 pr-4 py-3 text-lg bg-white/10 backdrop-blur-sm border-white/20 text-white placeholder-blue-200"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
+                
+                {/* Quick Filters */}
+                <div className="flex flex-wrap justify-center gap-4">
+                  <select 
+                    className="bg-white/10 backdrop-blur-sm border-white/20 text-white rounded-lg px-4 py-2"
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                  >
+                    {categories.map(category => (
+                      <option key={category} value={category} className="text-gray-900">{category}</option>
+                    ))}
+                  </select>
+                  
+                  <select 
+                    className="bg-white/10 backdrop-blur-sm border-white/20 text-white rounded-lg px-4 py-2"
+                    value={selectedRegion}
+                    onChange={(e) => setSelectedRegion(e.target.value)}
+                  >
+                    {regions.map(region => (
+                      <option key={region} value={region} className="text-gray-900">{region}</option>
+                    ))}
+                  </select>
+                  
+                  <select 
+                    className="bg-white/10 backdrop-blur-sm border-white/20 text-white rounded-lg px-4 py-2"
+                    value={selectedCountry}
+                    onChange={(e) => setSelectedCountry(e.target.value)}
+                  >
+                    {countries.map(country => (
+                      <option key={country} value={country} className="text-gray-900">{country}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div className="container mx-auto px-4 py-12">
-        {/* Advanced Filters */}
-        <Card className="mb-8 shadow-lg border-0">
-          <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger>
-                  <Target className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map(category => (
-                    <SelectItem key={category} value={category}>
-                      {category === 'all' ? 'All Categories' : category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <Select value={selectedRegion} onValueChange={setSelectedRegion}>
-                <SelectTrigger>
-                  <Globe className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Region" />
-                </SelectTrigger>
-                <SelectContent>
-                  {regions.map(region => (
-                    <SelectItem key={region} value={region}>
-                      {region === 'all' ? 'All Regions' : region}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                <SelectTrigger>
-                  <MapPin className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Country" />
-                </SelectTrigger>
-                <SelectContent>
-                  {countries.map(country => (
-                    <SelectItem key={country} value={country}>
-                      {country === 'all' ? 'All Countries' : country}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <Button className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700">
-                <Filter className="h-4 w-4 mr-2" />
-                Apply Filters
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Tabs defaultValue="active" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:grid-cols-5">
-            <TabsTrigger value="active">Active Tenders</TabsTrigger>
-            <TabsTrigger value="closing-soon">Closing Soon</TabsTrigger>
-            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-            <TabsTrigger value="my-applications">My Applications</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="active" className="space-y-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">Active Tender Opportunities</h2>
-              <div className="flex items-center space-x-4">
-                <Badge className="bg-green-100 text-green-800">
-                  {activeTenders.length} Active Tenders
-                </Badge>
-                <Button variant="outline">
-                  <BarChart3 className="h-4 w-4 mr-2" />
-                  Export Data
-                </Button>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              {activeTenders.map((tender) => (
-                <Card key={tender.id} className="hover:shadow-xl transition-all duration-300 border-0 bg-white overflow-hidden">
-                  <CardContent className="p-0">
-                    <div className="flex">
-                      {/* Main Content */}
-                      <div className="flex-1 p-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Main Content */}
+            <div className="lg:col-span-2">
+              {/* AI Matching Results */}
+              <div className="mb-8">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-3xl font-bold flex items-center">
+                    <Target className="h-8 w-8 mr-3 text-blue-600" />
+                    AI-Matched Opportunities
+                  </h2>
+                  <Badge className="bg-blue-100 text-blue-800">
+                    {tenders.length} matches found
+                  </Badge>
+                </div>
+                
+                <div className="space-y-6">
+                  {tenders.map((tender) => (
+                    <Card key={tender.id} className="overflow-hidden hover:shadow-xl transition-shadow">
+                      <CardContent className="p-6">
                         <div className="flex items-start justify-between mb-4">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <h3 className="text-xl font-bold text-gray-900 hover:text-blue-600 transition-colors">
-                                {tender.title}
-                              </h3>
-                              <Badge className={getStatusColor(tender.status)}>
-                                {tender.status}
-                              </Badge>
+                          <div className="flex items-start space-x-4">
+                            <Avatar className="w-12 h-12">
+                              <AvatarImage src={tender.logo} />
+                              <AvatarFallback>{tender.organization.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <h3 className="text-xl font-bold mb-1">{tender.title}</h3>
+                              <p className="text-gray-600">{tender.organization}</p>
                             </div>
-                            <div className="flex items-center text-sm text-gray-600 mb-3">
-                              <Building className="h-4 w-4 mr-1" />
-                              <span className="mr-4">{tender.organization}</span>
-                              <MapPin className="h-4 w-4 mr-1" />
-                              <span className="mr-4">{tender.country}</span>
-                              <Badge variant="outline">{tender.category}</Badge>
-                            </div>
-                            <p className="text-gray-700 mb-4 line-clamp-2">{tender.description}</p>
                           </div>
                           
-                          <div className="text-right ml-6">
-                            <div className={`inline-flex items-center px-3 py-1 rounded-full text-white text-sm font-medium ${getAIMatchColor(tender.aiMatch)}`}>
-                              <Zap className="h-3 w-3 mr-1" />
-                              {tender.aiMatch}% Match
-                            </div>
+                          <div className="text-right">
+                            <Badge className={`mb-2 ${getMatchScoreColor(tender.matchScore)}`}>
+                              {tender.matchScore}% Match
+                            </Badge>
+                            <br />
+                            <Badge className={getStatusColor(tender.status)}>
+                              {tender.status}
+                            </Badge>
                           </div>
                         </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                          <div className="flex items-center">
-                            <DollarSign className="h-4 w-4 text-green-600 mr-2" />
-                            <div>
-                              <p className="text-sm text-gray-500">Budget</p>
-                              <p className="font-semibold text-green-600">{tender.budget}</p>
-                            </div>
+                        
+                        <p className="text-gray-700 mb-4">{tender.description}</p>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                          <div className="flex items-center text-sm">
+                            <DollarSign className="w-4 h-4 mr-2 text-green-600" />
+                            <span className="font-semibold">{tender.budget}</span>
                           </div>
-                          <div className="flex items-center">
-                            <Calendar className="h-4 w-4 text-blue-600 mr-2" />
-                            <div>
-                              <p className="text-sm text-gray-500">Deadline</p>
-                              <p className="font-semibold">{tender.deadline}</p>
-                            </div>
+                          <div className="flex items-center text-sm">
+                            <Calendar className="w-4 h-4 mr-2 text-blue-600" />
+                            <span>{tender.daysLeft} days left</span>
                           </div>
-                          <div className="flex items-center">
-                            <Clock className="h-4 w-4 text-purple-600 mr-2" />
-                            <div>
-                              <p className="text-sm text-gray-500">Duration</p>
-                              <p className="font-semibold">{tender.estimatedDuration}</p>
-                            </div>
+                          <div className="flex items-center text-sm">
+                            <MapPin className="w-4 h-4 mr-2 text-purple-600" />
+                            <span>{tender.location}</span>
+                          </div>
+                          <div className="flex items-center text-sm">
+                            <Users className="w-4 h-4 mr-2 text-orange-600" />
+                            <span>{tender.applicants} applicants</span>
                           </div>
                         </div>
-
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-4 text-sm text-gray-600">
-                            <span className="flex items-center">
-                              <Users className="h-4 w-4 mr-1" />
-                              {tender.applicants} applicants
-                            </span>
-                            <span className="flex items-center">
-                              <AlertCircle className="h-4 w-4 mr-1" />
-                              {tender.daysLeft} days left
-                            </span>
+                        
+                        <div className="mb-4">
+                          <h4 className="font-semibold mb-2">Key Requirements:</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {tender.requirements.map((req, idx) => (
+                              <Badge key={idx} variant="outline">{req}</Badge>
+                            ))}
                           </div>
-                          <div className="flex gap-2">
-                            <Link to={`/tender/${tender.id}`}>
-                              <Button variant="outline">
-                                <Eye className="h-4 w-4 mr-2" />
-                                View Details
-                              </Button>
-                            </Link>
-                            <Button className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700">
+                        </div>
+                        
+                        <div className="flex justify-between items-center">
+                          <Badge variant="secondary">{tender.category}</Badge>
+                          <div className="space-x-2">
+                            <Button variant="outline">View Details</Button>
+                            <Button className="bg-gradient-to-r from-green-600 to-blue-600">
                               Apply Now
                             </Button>
                           </div>
                         </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            </div>
 
-                        {/* Progress Bar for Deadline */}
-                        <div className="mt-4">
-                          <div className="flex justify-between items-center mb-2">
-                            <span className="text-sm text-gray-600">Time Remaining</span>
-                            <span className="text-sm font-medium">{tender.daysLeft} days</span>
-                          </div>
-                          <Progress 
-                            value={(tender.daysLeft / 60) * 100} 
-                            className="h-2"
-                          />
+            {/* Sidebar */}
+            <div className="space-y-6">
+              {/* Application Progress */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <TrendingUp className="w-5 h-5 mr-2" />
+                    Application Progress
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {applicationProgress.map((app) => (
+                      <div key={app.id} className="border rounded-lg p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="font-medium text-sm">{app.tender}</h4>
+                          <Badge variant="outline" className="text-xs">{app.status}</Badge>
                         </div>
-
-                        {/* Tags */}
-                        <div className="flex flex-wrap gap-2 mt-4">
-                          {tender.tags.map((tag) => (
-                            <Badge key={tag} variant="secondary" className="text-xs">
-                              {tag}
-                            </Badge>
-                          ))}
+                        
+                        <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
+                          <div 
+                            className="bg-blue-600 h-2 rounded-full" 
+                            style={{ width: `${app.progress}%` }}
+                          ></div>
+                        </div>
+                        
+                        <div className="text-xs text-gray-600">
+                          <p>{app.nextStep}</p>
+                          <p className="flex items-center mt-1">
+                            <Clock className="w-3 h-3 mr-1" />
+                            Due: {app.deadline}
+                          </p>
                         </div>
                       </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
 
-                      {/* Side Panel */}
-                      <div className="w-80 bg-gradient-to-br from-gray-50 to-blue-50 p-6 border-l">
-                        <h4 className="font-semibold mb-4">Requirements</h4>
-                        <ul className="space-y-2 mb-6">
-                          {tender.requirements.map((req, index) => (
-                            <li key={index} className="flex items-start text-sm">
-                              <CheckCircle className="h-4 w-4 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
-                              <span className="text-gray-700">{req}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        
-                        <div className="border-t pt-4">
-                          <h5 className="font-medium mb-2">Contact Person</h5>
-                          <p className="text-sm text-gray-600">{tender.contactPerson}</p>
-                        </div>
+              {/* Quick Stats */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Award className="w-5 h-5 mr-2" />
+                    Your Performance
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex justify-between">
+                      <span className="text-sm">Success Rate</span>
+                      <span className="font-semibold">73%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Applications Submitted</span>
+                      <span className="font-semibold">12</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Won Tenders</span>
+                      <span className="font-semibold">8</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Total Value Won</span>
+                      <span className="font-semibold">$2.4M</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Alerts & Notifications */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <AlertCircle className="w-5 h-5 mr-2" />
+                    Alerts
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex items-start space-x-2">
+                      <AlertCircle className="w-4 h-4 text-orange-500 mt-0.5" />
+                      <div className="text-sm">
+                        <p className="font-medium">Deadline Approaching</p>
+                        <p className="text-gray-600">Tech Platform proposal due in 3 days</p>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
+                    <div className="flex items-start space-x-2">
+                      <CheckCircle className="w-4 h-4 text-green-500 mt-0.5" />
+                      <div className="text-sm">
+                        <p className="font-medium">New Match Found</p>
+                        <p className="text-gray-600">95% match for Healthcare AI project</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
-          <TabsContent value="closing-soon" className="space-y-6">
-            <div className="text-center py-20">
-              <Clock className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Tenders Closing Soon</h3>
-              <p className="text-gray-600 mb-6">Opportunities with approaching deadlines</p>
-              <Button className="bg-gradient-to-r from-orange-600 to-red-600">
-                View Urgent Tenders
-              </Button>
+              {/* Resources */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <FileText className="w-5 h-5 mr-2" />
+                    Resources
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <Button variant="ghost" className="w-full justify-start text-sm">
+                      Proposal Templates
+                    </Button>
+                    <Button variant="ghost" className="w-full justify-start text-sm">
+                      Best Practices Guide
+                    </Button>
+                    <Button variant="ghost" className="w-full justify-start text-sm">
+                      Legal Requirements
+                    </Button>
+                    <Button variant="ghost" className="w-full justify-start text-sm">
+                      Pricing Strategies
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
-          </TabsContent>
-
-          <TabsContent value="upcoming" className="space-y-6">
-            <div className="text-center py-20">
-              <Calendar className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Upcoming Opportunities</h3>
-              <p className="text-gray-600 mb-6">Future tenders to prepare for</p>
-              <Button className="bg-gradient-to-r from-green-600 to-blue-600">
-                Set Alerts
-              </Button>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="my-applications" className="space-y-6">
-            <div className="text-center py-20">
-              <FileText className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">My Applications</h3>
-              <p className="text-gray-600 mb-6">Track your submitted proposals and applications</p>
-              <Button className="bg-gradient-to-r from-purple-600 to-indigo-600">
-                View Applications
-              </Button>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="analytics" className="space-y-6">
-            <div className="text-center py-20">
-              <TrendingUp className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Tender Analytics</h3>
-              <p className="text-gray-600 mb-6">AI-powered insights and performance tracking</p>
-              <Button className="bg-gradient-to-r from-blue-600 to-purple-600">
-                View Analytics
-              </Button>
-            </div>
-          </TabsContent>
-        </Tabs>
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
