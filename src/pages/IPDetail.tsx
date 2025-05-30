@@ -2,46 +2,31 @@
 import React, { useState } from 'react';
 import { Navigation } from "@/components/Navigation";
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import CreatorInteractionPanel from '@/components/ip-detail/CreatorInteractionPanel';
+import PurchaseLicensePanel from '@/components/ip-detail/PurchaseLicensePanel';
+import AnalyticsDashboard from '@/components/ip-detail/AnalyticsDashboard';
+import ReviewsSystem from '@/components/ip-detail/ReviewsSystem';
 import AuthModal from '@/components/modals/AuthModal';
 import { 
   Heart, 
   Share2, 
   Download, 
   Eye, 
-  User, 
-  Calendar, 
-  Globe, 
-  DollarSign,
-  Shield,
-  Award,
-  Star,
-  MessageCircle,
-  ArrowLeft,
-  Play,
-  Zap,
-  FileText,
-  Clock,
-  Users,
-  TrendingUp,
   CheckCircle,
-  ShoppingCart,
-  Calculator
+  ArrowLeft
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const IPDetail = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authAction, setAuthAction] = useState('');
-  const [selectedLicense, setSelectedLicense] = useState('standard');
-  const [quantity, setQuantity] = useState(1);
   const [liked, setLiked] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // This will be connected to Supabase auth
 
+  // Mock data - will be replaced with Supabase data
   const ipData = {
     id: 5,
     title: "Neon Dreams: Futuristic Art Collection",
@@ -70,53 +55,115 @@ const IPDetail = () => {
       downloads: 450,
       shares: 280
     },
-    registration: {
-      date: "2024-01-15",
-      blockchain: "Ethereum",
-      certificate: "Verified",
-      rights: "Commercial & Personal Use"
-    },
-    pricing: {
-      standard: { price: 299, description: "Standard commercial license" },
-      extended: { price: 799, description: "Extended commercial + resale rights" },
-      exclusive: { price: 2499, description: "Exclusive ownership transfer" }
-    },
     aiValuation: {
       current: 3200,
       trend: "+15%",
-      confidence: 92,
-      factors: ["Market demand", "Creator reputation", "Uniqueness", "Commercial potential"]
+      confidence: 92
     }
+  };
+
+  const licenseOptions = [
+    {
+      id: 'standard',
+      name: 'Standard',
+      price: 299,
+      description: 'Standard commercial license for single project use',
+      features: ['Commercial use', 'Single project', 'Digital media only', '12 months support'],
+      popular: false
+    },
+    {
+      id: 'extended',
+      name: 'Extended',
+      price: 799,
+      description: 'Extended commercial license with resale rights',
+      features: ['Commercial use', 'Multiple projects', 'Print & digital media', 'Resale rights', '24 months support'],
+      popular: true,
+      discount: 15
+    },
+    {
+      id: 'exclusive',
+      name: 'Exclusive',
+      price: 2499,
+      description: 'Exclusive ownership transfer with full rights',
+      features: ['Exclusive ownership', 'Unlimited projects', 'All media types', 'Full resale rights', 'Lifetime support'],
+      popular: false
+    }
+  ];
+
+  const analyticsData = {
+    performance: {
+      views: { current: 25600, trend: 15.2 },
+      downloads: { current: 450, trend: 8.7 },
+      revenue: { current: 12800, trend: 22.1 },
+      engagement: { current: 7.4, trend: 5.3 }
+    },
+    demographics: {
+      topCountries: [
+        { country: 'United States', percentage: 35 },
+        { country: 'Canada', percentage: 18 },
+        { country: 'United Kingdom', percentage: 12 },
+        { country: 'Germany', percentage: 10 },
+        { country: 'Australia', percentage: 8 }
+      ],
+      ageGroups: [
+        { group: '25-34', percentage: 42 },
+        { group: '35-44', percentage: 28 },
+        { group: '18-24', percentage: 18 },
+        { group: '45-54', percentage: 12 }
+      ],
+      industries: [
+        { industry: 'Gaming', percentage: 35 },
+        { industry: 'Entertainment', percentage: 25 },
+        { industry: 'Marketing', percentage: 20 },
+        { industry: 'Tech', percentage: 15 },
+        { industry: 'Other', percentage: 5 }
+      ]
+    },
+    licensing: {
+      standardLicense: 45,
+      extendedLicense: 40,
+      exclusiveLicense: 15
+    },
+    marketInsights: {
+      marketPosition: 3,
+      competitorAnalysis: "Your IP ranks in the top 5% of digital art assets. Strong demand in gaming and entertainment sectors with growing interest from tech companies.",
+      growthPotential: 78,
+      seasonalTrends: []
+    }
+  };
+
+  const reviewsData = {
+    reviews: [
+      {
+        id: '1',
+        user: {
+          name: 'Sarah Johnson',
+          avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b1b?w=100',
+          verified: true,
+          purchaseDate: '2024-01-10'
+        },
+        rating: 5,
+        title: 'Exceptional Quality and Perfect for Our Game',
+        content: 'This cyberpunk art collection exceeded our expectations. The neon aesthetics perfectly matched our game\'s theme, and the quality is outstanding. Highly recommended for any futuristic project.',
+        date: '2024-01-15',
+        helpful: 24,
+        notHelpful: 2,
+        licenseType: 'Extended',
+        creatorResponse: {
+          content: 'Thank you so much for the wonderful review! I\'m thrilled that the collection worked perfectly for your game. Looking forward to seeing the final result!',
+          date: '2024-01-16'
+        }
+      }
+    ],
+    averageRating: 4.8,
+    totalReviews: 127,
+    ratingDistribution: { 5: 89, 4: 28, 3: 7, 2: 2, 1: 1 }
   };
 
   const handleAuthRequired = (action: string) => {
     setAuthAction(action);
     setShowAuthModal(true);
   };
-
-  const calculateTotal = () => {
-    const basePrice = ipData.pricing[selectedLicense as keyof typeof ipData.pricing].price;
-    return basePrice * quantity;
-  };
-
-  const relatedIPs = [
-    {
-      id: 6,
-      title: "Cyberpunk City Landscapes",
-      creator: "Maya Rodriguez",
-      price: "$199",
-      thumbnail: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=300",
-      rating: 4.7
-    },
-    {
-      id: 7,
-      title: "Neon Typography Collection",
-      creator: "David Kim",
-      price: "$149",
-      thumbnail: "https://images.unsplash.com/photo-1541644973432-da2ab7209ba3?w=300",
-      rating: 4.8
-    }
-  ];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -126,7 +173,8 @@ const IPDetail = () => {
       <div className="bg-white border-b">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center space-x-2 text-sm">
-            <Link to="/ip-browser" className="text-blue-600 hover:text-blue-800">
+            <Link to="/ip-browser" className="text-blue-600 hover:text-blue-800 transition-colors">
+              <ArrowLeft className="h-4 w-4 mr-1 inline" />
               IP Browser
             </Link>
             <span className="text-gray-500">/</span>
@@ -142,7 +190,7 @@ const IPDetail = () => {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
             {/* Image Gallery */}
-            <Card className="overflow-hidden">
+            <Card className="overflow-hidden animate-fade-in hover:shadow-xl transition-all duration-300">
               <div className="relative">
                 <img 
                   src={ipData.images[0]} 
@@ -154,16 +202,18 @@ const IPDetail = () => {
                     size="sm"
                     variant={liked ? "default" : "secondary"}
                     onClick={() => setLiked(!liked)}
-                    className={liked ? "bg-red-500 hover:bg-red-600" : ""}
+                    className={`transition-all duration-300 transform hover:scale-110 ${
+                      liked ? "bg-red-500 hover:bg-red-600" : ""
+                    }`}
                   >
                     <Heart className={`h-4 w-4 ${liked ? "fill-white" : ""}`} />
                   </Button>
-                  <Button size="sm" variant="secondary">
+                  <Button size="sm" variant="secondary" className="transition-all duration-300 transform hover:scale-110">
                     <Share2 className="h-4 w-4" />
                   </Button>
                 </div>
                 <div className="absolute bottom-4 left-4">
-                  <Badge className="bg-black/70 text-white">
+                  <Badge className="bg-black/70 text-white backdrop-blur-sm">
                     <Eye className="h-3 w-3 mr-1" />
                     {ipData.stats.views.toLocaleString()} views
                   </Badge>
@@ -176,7 +226,7 @@ const IPDetail = () => {
                       key={index}
                       src={image} 
                       alt={`${ipData.title} ${index + 1}`}
-                      className="w-20 h-20 object-cover rounded-lg cursor-pointer opacity-70 hover:opacity-100 transition-opacity"
+                      className="w-20 h-20 object-cover rounded-lg cursor-pointer opacity-70 hover:opacity-100 transition-all duration-300 transform hover:scale-110"
                     />
                   ))}
                 </div>
@@ -184,7 +234,7 @@ const IPDetail = () => {
             </Card>
 
             {/* IP Details */}
-            <Card>
+            <Card className="animate-fade-in">
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-6">
                   <div className="flex-1">
@@ -192,12 +242,14 @@ const IPDetail = () => {
                     <p className="text-gray-600 text-lg mb-4">{ipData.description}</p>
                     <div className="flex flex-wrap gap-2">
                       {ipData.tags.map((tag) => (
-                        <Badge key={tag} variant="secondary">{tag}</Badge>
+                        <Badge key={tag} variant="secondary" className="hover:bg-blue-100 transition-colors">
+                          {tag}
+                        </Badge>
                       ))}
                     </div>
                   </div>
                   <div className="text-right ml-6">
-                    <div className="bg-gradient-to-r from-green-500 to-blue-500 text-white px-4 py-2 rounded-lg">
+                    <div className="bg-gradient-to-r from-green-500 to-blue-500 text-white px-4 py-2 rounded-lg animate-pulse">
                       <div className="text-sm">AI Valuation</div>
                       <div className="text-2xl font-bold">${ipData.aiValuation.current.toLocaleString()}</div>
                       <div className="text-sm opacity-90">{ipData.aiValuation.trend} this month</div>
@@ -206,7 +258,7 @@ const IPDetail = () => {
                 </div>
 
                 {/* Stats */}
-                <div className="grid grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
+                <div className="grid grid-cols-4 gap-4 p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg">
                   <div className="text-center">
                     <div className="text-2xl font-bold text-blue-600">{ipData.stats.likes.toLocaleString()}</div>
                     <div className="text-sm text-gray-600">Likes</div>
@@ -228,13 +280,30 @@ const IPDetail = () => {
             </Card>
 
             {/* Detailed Information Tabs */}
-            <Tabs defaultValue="details" className="space-y-6">
-              <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="licensing">Licensing</TabsTrigger>
+            <Tabs defaultValue="analytics" className="space-y-6 animate-fade-in">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="analytics">Analytics</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                <TabsTrigger value="details">Details</TabsTrigger>
               </TabsList>
+
+              <TabsContent value="analytics">
+                <AnalyticsDashboard 
+                  data={analyticsData} 
+                  isVisible={isLoggedIn}
+                />
+              </TabsContent>
+
+              <TabsContent value="reviews">
+                <ReviewsSystem 
+                  reviews={reviewsData.reviews}
+                  averageRating={reviewsData.averageRating}
+                  totalReviews={reviewsData.totalReviews}
+                  ratingDistribution={reviewsData.ratingDistribution}
+                  onSubmitReview={(review) => console.log('Submit review:', review)}
+                  isVisible={isLoggedIn}
+                />
+              </TabsContent>
 
               <TabsContent value="details">
                 <Card>
@@ -245,103 +314,38 @@ const IPDetail = () => {
                         <div className="space-y-3">
                           <div className="flex justify-between">
                             <span className="text-gray-600">Registration Date:</span>
-                            <span>{ipData.registration.date}</span>
+                            <span>2024-01-15</span>
                           </div>
                           <div className="flex justify-between">
                             <span className="text-gray-600">Blockchain:</span>
-                            <span>{ipData.registration.blockchain}</span>
+                            <span>Ethereum</span>
                           </div>
                           <div className="flex justify-between">
                             <span className="text-gray-600">Certificate:</span>
                             <Badge className="bg-green-100 text-green-800">
-                              <Shield className="h-3 w-3 mr-1" />
-                              {ipData.registration.certificate}
+                              <CheckCircle className="h-3 w-3 mr-1" />
+                              Verified
                             </Badge>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Usage Rights:</span>
-                            <span>{ipData.registration.rights}</span>
                           </div>
                         </div>
                       </div>
                       <div>
-                        <h3 className="font-semibold mb-4">AI Valuation Factors</h3>
+                        <h3 className="font-semibold mb-4">Usage Rights</h3>
                         <div className="space-y-2">
-                          {ipData.aiValuation.factors.map((factor, index) => (
-                            <div key={index} className="flex items-center">
-                              <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
-                              <span className="text-gray-700">{factor}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="licensing">
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="font-semibold mb-4">Available License Types</h3>
-                    <div className="space-y-4">
-                      {Object.entries(ipData.pricing).map(([key, license]) => (
-                        <div key={key} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <h4 className="font-medium capitalize">{key} License</h4>
-                              <p className="text-gray-600 text-sm">{license.description}</p>
-                            </div>
-                            <div className="text-right">
-                              <div className="text-2xl font-bold text-green-600">${license.price}</div>
-                              <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className="mt-2"
-                                onClick={() => handleAuthRequired('purchase license')}
-                              >
-                                Select
-                              </Button>
-                            </div>
+                          <div className="flex items-center">
+                            <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                            <span className="text-gray-700">Commercial & Personal Use</span>
+                          </div>
+                          <div className="flex items-center">
+                            <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                            <span className="text-gray-700">Worldwide licensing</span>
+                          </div>
+                          <div className="flex items-center">
+                            <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                            <span className="text-gray-700">Resale rights available</span>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="analytics">
-                <Card>
-                  <CardContent className="p-6">
-                    <div className="text-center py-8">
-                      <TrendingUp className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-                      <h3 className="text-xl font-semibold text-gray-900 mb-2">Performance Analytics</h3>
-                      <p className="text-gray-600 mb-4">View detailed performance metrics and market trends</p>
-                      <Button 
-                        className="bg-gradient-to-r from-blue-600 to-purple-600"
-                        onClick={() => handleAuthRequired('view analytics')}
-                      >
-                        View Analytics
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="reviews">
-                <Card>
-                  <CardContent className="p-6">
-                    <div className="text-center py-8">
-                      <Star className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-                      <h3 className="text-xl font-semibold text-gray-900 mb-2">User Reviews</h3>
-                      <p className="text-gray-600 mb-4">See what other users are saying about this IP</p>
-                      <Button 
-                        variant="outline"
-                        onClick={() => handleAuthRequired('view reviews')}
-                      >
-                        View Reviews
-                      </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -352,164 +356,24 @@ const IPDetail = () => {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Creator Profile */}
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4 mb-6">
-                  <Avatar className="h-16 w-16 ring-2 ring-blue-200">
-                    <AvatarImage src={ipData.creator.avatar} />
-                    <AvatarFallback>{ipData.creator.name[0]}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2">
-                      <h3 className="font-bold text-lg">{ipData.creator.name}</h3>
-                      {ipData.creator.verified && (
-                        <Award className="h-5 w-5 text-blue-500" />
-                      )}
-                    </div>
-                    <p className="text-gray-600 text-sm">{ipData.creator.bio}</p>
-                    <div className="flex items-center space-x-4 mt-2 text-sm text-gray-500">
-                      <span className="flex items-center">
-                        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400 mr-1" />
-                        {ipData.creator.rating}
-                      </span>
-                      <span>{ipData.creator.followers.toLocaleString()} followers</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 mb-6">
-                  <div className="text-center p-3 bg-gray-50 rounded-lg">
-                    <div className="font-bold text-lg">{ipData.creator.totalWorks}</div>
-                    <div className="text-sm text-gray-600">Total Works</div>
-                  </div>
-                  <div className="text-center p-3 bg-gray-50 rounded-lg">
-                    <div className="font-bold text-lg">{ipData.creator.joinDate}</div>
-                    <div className="text-sm text-gray-600">Member Since</div>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <Button 
-                    className="w-full" 
-                    variant="outline"
-                    onClick={() => handleAuthRequired('follow creator')}
-                  >
-                    <User className="h-4 w-4 mr-2" />
-                    Follow Creator
-                  </Button>
-                  <Button 
-                    className="w-full" 
-                    variant="outline"
-                    onClick={() => handleAuthRequired('view portfolio')}
-                  >
-                    <Eye className="h-4 w-4 mr-2" />
-                    View Portfolio
-                  </Button>
-                  <Button 
-                    className="w-full" 
-                    variant="outline"
-                    onClick={() => handleAuthRequired('contact creator')}
-                  >
-                    <MessageCircle className="h-4 w-4 mr-2" />
-                    Contact Creator
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <CreatorInteractionPanel
+              creator={ipData.creator}
+              onFollowClick={() => isLoggedIn ? console.log('Follow clicked') : handleAuthRequired('follow creator')}
+              onViewPortfolio={() => isLoggedIn ? console.log('View portfolio') : handleAuthRequired('view portfolio')}
+              onContactCreator={() => isLoggedIn ? console.log('Contact creator') : handleAuthRequired('contact creator')}
+            />
 
             {/* Purchase/Licensing */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <ShoppingCart className="h-5 w-5 mr-2" />
-                  Purchase License
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium">License Type</label>
-                  <Select value={selectedLicense} onValueChange={setSelectedLicense}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(ipData.pricing).map(([key, license]) => (
-                        <SelectItem key={key} value={key}>
-                          {key.charAt(0).toUpperCase() + key.slice(1)} - ${license.price}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium">Quantity</label>
-                  <Input 
-                    type="number" 
-                    value={quantity} 
-                    onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
-                    min="1"
-                  />
-                </div>
-
-                <div className="border-t pt-4">
-                  <div className="flex justify-between items-center mb-2">
-                    <span>Subtotal:</span>
-                    <span className="font-semibold">${calculateTotal().toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between items-center text-lg font-bold">
-                    <span>Total:</span>
-                    <span className="text-green-600">${calculateTotal().toLocaleString()}</span>
-                  </div>
-                </div>
-
-                <Button 
-                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                  onClick={() => handleAuthRequired('purchase license')}
-                >
-                  <Calculator className="h-4 w-4 mr-2" />
-                  Calculate & Purchase
-                </Button>
-
-                <Button 
-                  variant="outline" 
-                  className="w-full"
-                  onClick={() => handleAuthRequired('preview download')}
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Preview Download
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Related IPs */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Related IP Assets</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {relatedIPs.map((ip) => (
-                  <div key={ip.id} className="flex space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
-                    <img 
-                      src={ip.thumbnail} 
-                      alt={ip.title}
-                      className="w-16 h-16 object-cover rounded-lg"
-                    />
-                    <div className="flex-1">
-                      <h4 className="font-medium text-sm">{ip.title}</h4>
-                      <p className="text-xs text-gray-600">{ip.creator}</p>
-                      <div className="flex items-center justify-between mt-1">
-                        <span className="text-sm font-semibold text-green-600">{ip.price}</span>
-                        <div className="flex items-center">
-                          <Star className="h-3 w-3 fill-yellow-400 text-yellow-400 mr-1" />
-                          <span className="text-xs">{ip.rating}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+            <PurchaseLicensePanel
+              licenseOptions={licenseOptions}
+              onPurchase={(licenseId, quantity) => 
+                isLoggedIn ? console.log('Purchase:', licenseId, quantity) : handleAuthRequired('purchase license')
+              }
+              onPreviewDownload={() => 
+                isLoggedIn ? console.log('Preview download') : handleAuthRequired('preview download')
+              }
+              aiValuation={ipData.aiValuation}
+            />
           </div>
         </div>
       </div>
