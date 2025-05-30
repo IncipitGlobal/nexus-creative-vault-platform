@@ -9,6 +9,7 @@ import CreatorInteractionPanel from '@/components/ip-detail/CreatorInteractionPa
 import PurchaseLicensePanel from '@/components/ip-detail/PurchaseLicensePanel';
 import AnalyticsDashboard from '@/components/ip-detail/AnalyticsDashboard';
 import ReviewsSystem from '@/components/ip-detail/ReviewsSystem';
+import PricingDashboard from '@/components/ip-detail/PricingDashboard';
 import AuthModal from '@/components/modals/AuthModal';
 import { 
   Heart, 
