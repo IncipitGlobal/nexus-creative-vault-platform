@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Navigation } from "@/components/Navigation";
 import { Button } from '@/components/ui/button';
@@ -13,6 +12,10 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import ScratchOffReveal from '@/components/ip-universe/ScratchOffReveal';
+import CountdownTimer from '@/components/ip-universe/CountdownTimer';
+import DesignContest from '@/components/ip-universe/DesignContest';
+import PortfolioTracker from '@/components/ip-universe/PortfolioTracker';
 import { 
   Heart, 
   Share2, 
@@ -30,7 +33,9 @@ import {
   Palette,
   ShoppingBag,
   Briefcase,
-  Camera
+  Camera,
+  Gift,
+  MessageCircle
 } from 'lucide-react';
 
 const IPUniverseHub = () => {
@@ -166,6 +171,92 @@ const IPUniverseHub = () => {
     }
   ];
 
+  // New interactive content data
+  const scratchOffContent = [
+    {
+      title: "Mystery Celebrity Drop",
+      description: "Exclusive signed merchandise from a top celebrity",
+      reward: "50% OFF First Purchase",
+      image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400"
+    },
+    {
+      title: "Limited Edition Collectible",
+      description: "Rare sports memorabilia unlock",
+      reward: "Free Premium Access",
+      image: "https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400"
+    }
+  ];
+
+  const countdownItems = [
+    {
+      title: "Exclusive Nike x Celebrity Drop",
+      endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), // 2 days
+      image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400",
+      urgencyLevel: 'high' as const
+    },
+    {
+      title: "Investment Window Closing",
+      endTime: new Date(Date.now() + 5 * 60 * 60 * 1000), // 5 hours
+      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400",
+      urgencyLevel: 'high' as const
+    }
+  ];
+
+  const designContests = [
+    {
+      id: '1',
+      title: 'Design the Next Viral Meme Template',
+      description: 'Create a meme template that could become the next internet sensation',
+      prize: '$5,000 + Royalties',
+      deadline: '15 days left',
+      submissions: 847,
+      maxSubmissions: 1000,
+      topDesigns: [
+        {
+          id: 'd1',
+          image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200',
+          votes: 234,
+          designer: 'MemeKing2024'
+        },
+        {
+          id: 'd2',
+          image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=200',
+          votes: 189,
+          designer: 'ViralCreator'
+        },
+        {
+          id: 'd3',
+          image: 'https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=200',
+          votes: 156,
+          designer: 'DesignGuru'
+        }
+      ]
+    }
+  ];
+
+  const portfolioItems = [
+    {
+      id: 'p1',
+      name: 'Taylor Swift Signed Guitar',
+      type: 'collectible' as const,
+      image: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=200',
+      purchasePrice: 5000,
+      currentValue: 6500,
+      change: 30.0,
+      rarity: 'Ultra Rare'
+    },
+    {
+      id: 'p2',
+      name: 'Music Artist Portfolio Fund',
+      type: 'investment' as const,
+      image: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=200',
+      purchasePrice: 1000,
+      currentValue: 1120,
+      change: 12.0,
+      return: '12% APY'
+    }
+  ];
+
   const handleVote = (itemId: number) => {
     setUserPoints(prev => prev + 10);
     console.log(`Voted for item ${itemId}`);
@@ -180,14 +271,39 @@ const IPUniverseHub = () => {
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
       <Navigation />
       
-      {/* Hero Section - Trending Launches */}
-      <section className="py-12 bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 text-white">
-        <div className="container mx-auto px-4">
+      {/* Hero Section - Enhanced with Interactive Elements */}
+      <section className="py-12 bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 text-white relative overflow-hidden">
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-10 left-10 w-32 h-32 bg-white rounded-full animate-pulse"></div>
+          <div className="absolute top-40 right-20 w-24 h-24 bg-yellow-300 rounded-full animate-bounce"></div>
+          <div className="absolute bottom-20 left-1/3 w-40 h-40 bg-pink-300 rounded-full animate-pulse"></div>
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-8">
             <h1 className="text-5xl font-bold mb-4 animate-fade-in">IP Universe Hub</h1>
             <p className="text-xl opacity-90 max-w-2xl mx-auto">
               Discover, engage, and invest in the hottest intellectual property launches
             </p>
+            
+            {/* Interactive Achievement Banner */}
+            <div className="mt-8 inline-block">
+              <Card className="bg-white/10 backdrop-blur-sm border-white/20 text-white">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-4">
+                    <Trophy className="h-8 w-8 text-yellow-300" />
+                    <div>
+                      <h3 className="font-bold">Daily Achievement Unlocked!</h3>
+                      <p className="text-sm opacity-90">You've discovered 3 new IPs today</p>
+                    </div>
+                    <Badge className="bg-yellow-500 text-black animate-pulse">
+                      +100 XP
+                    </Badge>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
 
           {/* User Stats Bar */}
@@ -308,208 +424,309 @@ const IPUniverseHub = () => {
       </section>
 
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Discovery Feed */}
-          <div className="lg:col-span-2 space-y-8">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold">Trending Now</h2>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm">Hot</Button>
-                <Button variant="outline" size="sm">New</Button>
-                <Button variant="outline" size="sm">Ending Soon</Button>
-              </div>
-            </div>
-
-            {/* Discovery Items */}
-            <div className="space-y-6">
-              {discoveryItems.map((item) => (
-                <Card key={item.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] animate-fade-in">
-                  <div className="md:flex">
-                    <div className="md:w-1/3">
-                      <img 
-                        src={item.image} 
-                        alt={item.title}
-                        className="w-full h-48 md:h-full object-cover"
-                      />
-                    </div>
-                    <div className="md:w-2/3 p-6">
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <Badge className="mb-2">{item.category}</Badge>
-                          <h3 className="text-xl font-bold mb-2">{item.title}</h3>
-                          <p className="text-gray-600">{item.description}</p>
-                        </div>
-                        {item.timeLeft && (
-                          <Badge variant="outline" className="text-red-600 border-red-600">
-                            <Clock className="h-3 w-3 mr-1" />
-                            {item.timeLeft}
-                          </Badge>
-                        )}
-                      </div>
-
-                      {/* Item-specific info */}
-                      {item.type === 'vote' && item.engagement && (
-                        <div className="mb-4">
-                          <div className="flex gap-4 text-sm text-gray-600">
-                            <span>{item.engagement.likes.toLocaleString()} likes</span>
-                            <span>{item.engagement.shares.toLocaleString()} shares</span>
-                            <span>{item.engagement.comments.toLocaleString()} comments</span>
-                          </div>
-                        </div>
-                      )}
-
-                      {item.type === 'auction' && (
-                        <div className="mb-4">
-                          <div className="flex justify-between items-center">
-                            <div>
-                              <span className="text-sm text-gray-600">Current Bid</span>
-                              <div className="text-2xl font-bold text-green-600">{item.currentBid}</div>
-                            </div>
-                            <div className="text-right">
-                              <span className="text-sm text-gray-600">{item.bidders} bidders</span>
-                              {item.rarity && (
-                                <div className="text-sm font-semibold text-purple-600">{item.rarity}</div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="flex gap-2">
-                        <Button 
-                          size="sm" 
-                          className="bg-gradient-to-r from-purple-600 to-blue-600"
-                          onClick={() => handleVote(item.id)}
-                        >
-                          {item.type === 'vote' ? 'Vote' : item.type === 'auction' ? 'Place Bid' : 'Submit'}
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => handleLike(item.id)}
-                        >
-                          <Heart className="h-4 w-4 mr-1" />
-                          Like
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Share2 className="h-4 w-4 mr-1" />
-                          Share
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Investment Opportunities */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5 text-green-600" />
-                  Investment Spotlight
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {investmentOpportunities.map((investment) => (
-                  <div key={investment.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
-                    <img 
-                      src={investment.image} 
-                      alt={investment.title}
-                      className="w-full h-32 object-cover rounded-lg mb-3"
-                    />
-                    <h4 className="font-semibold mb-1">{investment.title}</h4>
-                    <p className="text-sm text-gray-600 mb-3">{investment.description}</p>
-                    
-                    <div className="grid grid-cols-2 gap-2 text-sm mb-3">
-                      <div>
-                        <span className="text-gray-600">Return:</span>
-                        <div className="font-semibold text-green-600">{investment.projectedReturn}</div>
-                      </div>
-                      <div>
-                        <span className="text-gray-600">Risk:</span>
-                        <div className="font-semibold">{investment.risk}</div>
-                      </div>
-                    </div>
-                    
-                    <Progress value={investment.currentFunding} className="mb-2" />
-                    <div className="flex justify-between text-xs text-gray-600 mb-3">
-                      <span>{investment.currentFunding}% funded</span>
-                      <span>{investment.investors} investors</span>
-                    </div>
-                    
-                    <Button size="sm" className="w-full">
-                      Invest from {investment.minInvestment}
-                    </Button>
-                  </div>
+        {/* New Interactive Features Section */}
+        <section className="mb-12">
+          <h2 className="text-3xl font-bold text-center mb-8 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+            Interactive Experiences
+          </h2>
+          
+          <Tabs defaultValue="scratch" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="scratch">Scratch & Win</TabsTrigger>
+              <TabsTrigger value="countdown">Live Drops</TabsTrigger>
+              <TabsTrigger value="contests">Design Contests</TabsTrigger>
+              <TabsTrigger value="portfolio">My Portfolio</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="scratch" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {scratchOffContent.map((content, index) => (
+                  <ScratchOffReveal
+                    key={index}
+                    content={content}
+                    onReveal={() => {
+                      setUserPoints(prev => prev + 50);
+                      console.log('Scratch revealed!');
+                    }}
+                  />
                 ))}
-              </CardContent>
-            </Card>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="countdown" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {countdownItems.map((item, index) => (
+                  <CountdownTimer
+                    key={index}
+                    title={item.title}
+                    endTime={item.endTime}
+                    image={item.image}
+                    urgencyLevel={item.urgencyLevel}
+                    onTimeUp={() => console.log('Timer finished!')}
+                  />
+                ))}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="contests" className="mt-6">
+              <div className="space-y-6">
+                {designContests.map((contest) => (
+                  <DesignContest
+                    key={contest.id}
+                    contest={contest}
+                    onSubmit={(contestId) => console.log('Submit to contest:', contestId)}
+                    onVote={(designId) => {
+                      setUserPoints(prev => prev + 25);
+                      console.log('Voted for design:', designId);
+                    }}
+                  />
+                ))}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="portfolio" className="mt-6">
+              <PortfolioTracker
+                items={portfolioItems}
+                totalValue={7620}
+                totalReturn={18.5}
+                onAddItem={() => console.log('Add new item')}
+                onViewItem={(id) => console.log('View item:', id)}
+              />
+            </TabsContent>
+          </Tabs>
+        </section>
 
-            {/* Community Challenges */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-orange-600" />
-                  Weekly Challenges
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-center p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg">
-                  <Trophy className="h-8 w-8 text-orange-600 mx-auto mb-2" />
-                  <h4 className="font-semibold">Design Contest</h4>
-                  <p className="text-sm text-gray-600 mb-2">Create the next viral meme template</p>
-                  <Badge className="bg-orange-100 text-orange-800 mb-3">5 days left</Badge>
-                  <div className="text-2xl font-bold text-orange-600 mb-2">$2,500 Prize</div>
-                  <Button size="sm" className="w-full">Join Challenge</Button>
+        {/* Celebrity Q&A Section */}
+        <section className="mb-12">
+          <Card className="bg-gradient-to-r from-pink-500 to-purple-600 text-white overflow-hidden">
+            <CardContent className="p-8">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-2xl font-bold mb-2">Live Celebrity Q&A</h3>
+                  <p className="opacity-90">Submit your questions and vote for the best ones!</p>
                 </div>
-                
-                <div className="space-y-2">
-                  <h5 className="font-semibold">Leaderboard</h5>
-                  <div className="space-y-1">
-                    {[
-                      { rank: 1, user: "CreativeGuru", points: "2,890 pts" },
-                      { rank: 2, user: "DesignMaster", points: "2,745 pts" },
-                      { rank: 3, user: "ArtisticSoul", points: "2,650 pts" }
-                    ].map((leader) => (
-                      <div key={leader.rank} className="flex justify-between items-center text-sm">
-                        <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center text-xs font-bold">
-                            {leader.rank}
-                          </span>
-                          <span>{leader.user}</span>
-                        </div>
-                        <span className="text-gray-600">{leader.points}</span>
+                <MessageCircle className="h-12 w-12 opacity-80" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
+                  <h4 className="font-semibold mb-2">Featured: Ask Taylor Swift</h4>
+                  <p className="text-sm opacity-90 mb-3">Top voted question gets a video response!</p>
+                  <Button className="bg-white/20 hover:bg-white/30 text-white border-white/30">
+                    Submit Question
+                  </Button>
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
+                  <h4 className="font-semibold mb-2">Live Now: Dwayne Johnson</h4>
+                  <p className="text-sm opacity-90 mb-3">Ask about his latest business ventures</p>
+                  <Button className="bg-red-500 hover:bg-red-600 text-white animate-pulse">
+                    🔴 Join Live Chat
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* Main Discovery Feed */}
+        <div className="lg:col-span-2 space-y-8">
+          <div className="flex justify-between items-center">
+            <h2 className="text-2xl font-bold">Trending Now</h2>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm">Hot</Button>
+              <Button variant="outline" size="sm">New</Button>
+              <Button variant="outline" size="sm">Ending Soon</Button>
+            </div>
+          </div>
+
+          {/* Discovery Items */}
+          <div className="space-y-6">
+            {discoveryItems.map((item) => (
+              <Card key={item.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] animate-fade-in">
+                <div className="md:flex">
+                  <div className="md:w-1/3">
+                    <img 
+                      src={item.image} 
+                      alt={item.title}
+                      className="w-full h-48 md:h-full object-cover"
+                    />
+                  </div>
+                  <div className="md:w-2/3 p-6">
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <Badge className="mb-2">{item.category}</Badge>
+                        <h3 className="text-xl font-bold mb-2">{item.title}</h3>
+                        <p className="text-gray-600">{item.description}</p>
                       </div>
-                    ))}
+                      {item.timeLeft && (
+                        <Badge variant="outline" className="text-red-600 border-red-600">
+                          <Clock className="h-3 w-3 mr-1" />
+                          {item.timeLeft}
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Item-specific info */}
+                    {item.type === 'vote' && item.engagement && (
+                      <div className="mb-4">
+                        <div className="flex gap-4 text-sm text-gray-600">
+                          <span>{item.engagement.likes.toLocaleString()} likes</span>
+                          <span>{item.engagement.shares.toLocaleString()} shares</span>
+                          <span>{item.engagement.comments.toLocaleString()} comments</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {item.type === 'auction' && (
+                      <div className="mb-4">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <span className="text-sm text-gray-600">Current Bid</span>
+                            <div className="text-2xl font-bold text-green-600">{item.currentBid}</div>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-sm text-gray-600">{item.bidders} bidders</span>
+                            {item.rarity && (
+                              <div className="text-sm font-semibold text-purple-600">{item.rarity}</div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        className="bg-gradient-to-r from-purple-600 to-blue-600"
+                        onClick={() => handleVote(item.id)}
+                      >
+                        {item.type === 'vote' ? 'Vote' : item.type === 'auction' ? 'Place Bid' : 'Submit'}
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleLike(item.id)}
+                      >
+                        <Heart className="h-4 w-4 mr-1" />
+                        Like
+                      </Button>
+                      <Button size="sm" variant="outline">
+                        <Share2 className="h-4 w-4 mr-1" />
+                        Share
+                      </Button>
+                    </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Daily Rewards */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Star className="h-5 w-5 text-blue-600" />
-                  Daily Rewards
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
-                  <div className="text-3xl font-bold text-blue-600 mb-2">{dailyStreak}</div>
-                  <p className="text-sm text-gray-600 mb-3">Day Streak</p>
-                  <Button className="w-full bg-gradient-to-r from-blue-600 to-purple-600">
-                    Claim Today's Reward
-                  </Button>
-                  <p className="text-xs text-gray-500 mt-2">+50 points for checking in</p>
-                </div>
-              </CardContent>
-            </Card>
+              </Card>
+            ))}
           </div>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-6">
+          {/* Investment Opportunities */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-green-600" />
+                Investment Spotlight
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {investmentOpportunities.map((investment) => (
+                <div key={investment.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                  <img 
+                    src={investment.image} 
+                    alt={investment.title}
+                    className="w-full h-32 object-cover rounded-lg mb-3"
+                  />
+                  <h4 className="font-semibold mb-1">{investment.title}</h4>
+                  <p className="text-sm text-gray-600 mb-3">{investment.description}</p>
+                  
+                  <div className="grid grid-cols-2 gap-2 text-sm mb-3">
+                    <div>
+                      <span className="text-gray-600">Return:</span>
+                      <div className="font-semibold text-green-600">{investment.projectedReturn}</div>
+                    </div>
+                    <div>
+                      <span className="text-gray-600">Risk:</span>
+                      <div className="font-semibold">{investment.risk}</div>
+                    </div>
+                  </div>
+                  
+                  <Progress value={investment.currentFunding} className="mb-2" />
+                  <div className="flex justify-between text-xs text-gray-600 mb-3">
+                    <span>{investment.currentFunding}% funded</span>
+                    <span>{investment.investors} investors</span>
+                  </div>
+                  
+                  <Button size="sm" className="w-full">
+                    Invest from {investment.minInvestment}
+                  </Button>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Community Challenges */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-orange-600" />
+                Weekly Challenges
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="text-center p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg">
+                <Trophy className="h-8 w-8 text-orange-600 mx-auto mb-2" />
+                <h4 className="font-semibold">Design Contest</h4>
+                <p className="text-sm text-gray-600 mb-2">Create the next viral meme template</p>
+                <Badge className="bg-orange-100 text-orange-800 mb-3">5 days left</Badge>
+                <div className="text-2xl font-bold text-orange-600 mb-2">$2,500 Prize</div>
+                <Button size="sm" className="w-full">Join Challenge</Button>
+              </div>
+              
+              <div className="space-y-2">
+                <h5 className="font-semibold">Leaderboard</h5>
+                <div className="space-y-1">
+                  {[
+                    { rank: 1, user: "CreativeGuru", points: "2,890 pts" },
+                    { rank: 2, user: "DesignMaster", points: "2,745 pts" },
+                    { rank: 3, user: "ArtisticSoul", points: "2,650 pts" }
+                  ].map((leader) => (
+                    <div key={leader.rank} className="flex justify-between items-center text-sm">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center text-xs font-bold">
+                          {leader.rank}
+                        </span>
+                        <span>{leader.user}</span>
+                      </div>
+                      <span className="text-gray-600">{leader.points}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Daily Rewards */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Star className="h-5 w-5 text-blue-600" />
+                Daily Rewards
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
+                <div className="text-3xl font-bold text-blue-600 mb-2">{dailyStreak}</div>
+                <p className="text-sm text-gray-600 mb-3">Day Streak</p>
+                <Button className="w-full bg-gradient-to-r from-blue-600 to-purple-600">
+                  Claim Today's Reward
+                </Button>
+                <p className="text-xs text-gray-500 mt-2">+50 points for checking in</p>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

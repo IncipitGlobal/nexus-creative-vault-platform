@@ -19,12 +19,21 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import FollowCreatorModal from '@/components/ip-detail/FollowCreatorModal';
+import CreatorPortfolioModal from '@/components/ip-detail/CreatorPortfolioModal';
+import ContactCreatorModal from '@/components/ip-detail/ContactCreatorModal';
+import PreviewDownloadModal from '@/components/ip-detail/PreviewDownloadModal';
 
 const IPDetail = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authAction, setAuthAction] = useState('');
   const [liked, setLiked] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(true); // Set to true to remove paywall
+  const [showFollowModal, setShowFollowModal] = useState(false);
+  const [showPortfolioModal, setShowPortfolioModal] = useState(false);
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(false);
 
   // Mock data - will be replaced with Supabase data
   const ipData = {
@@ -164,6 +173,11 @@ const IPDetail = () => {
   const handleAuthRequired = (action: string) => {
     console.log(`Action attempted: ${action}`);
     // Remove auth requirement - now all actions work directly
+  };
+
+  const handleFollowCreator = () => {
+    setIsFollowing(!isFollowing);
+    console.log('Follow status changed:', !isFollowing);
   };
 
   return (
@@ -364,21 +378,48 @@ const IPDetail = () => {
             {/* Creator Profile */}
             <CreatorInteractionPanel
               creator={ipData.creator}
-              onFollowClick={() => console.log('Follow clicked')}
-              onViewPortfolio={() => console.log('View portfolio')}
-              onContactCreator={() => console.log('Contact creator')}
+              onFollowClick={() => setShowFollowModal(true)}
+              onViewPortfolio={() => setShowPortfolioModal(true)}
+              onContactCreator={() => setShowContactModal(true)}
             />
 
             {/* Purchase/Licensing */}
             <PurchaseLicensePanel
               licenseOptions={licenseOptions}
               onPurchase={(licenseId, quantity) => console.log('Purchase:', licenseId, quantity)}
-              onPreviewDownload={() => console.log('Preview download')}
+              onPreviewDownload={() => setShowPreviewModal(true)}
               aiValuation={ipData.aiValuation}
             />
           </div>
         </div>
       </div>
+
+      {/* Modals */}
+      <FollowCreatorModal
+        isOpen={showFollowModal}
+        onClose={() => setShowFollowModal(false)}
+        creator={ipData.creator}
+        isFollowing={isFollowing}
+        onFollow={handleFollowCreator}
+      />
+
+      <CreatorPortfolioModal
+        isOpen={showPortfolioModal}
+        onClose={() => setShowPortfolioModal(false)}
+        creator={ipData.creator}
+      />
+
+      <ContactCreatorModal
+        isOpen={showContactModal}
+        onClose={() => setShowContactModal(false)}
+        creator={ipData.creator}
+      />
+
+      <PreviewDownloadModal
+        isOpen={showPreviewModal}
+        onClose={() => setShowPreviewModal(false)}
+        ipTitle={ipData.title}
+      />
 
       <AuthModal 
         isOpen={showAuthModal}
