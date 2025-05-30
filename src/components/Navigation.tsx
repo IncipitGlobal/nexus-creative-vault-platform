@@ -24,6 +24,7 @@ export function Navigation() {
     { name: "Dashboard", href: "/dashboard" },
     { name: "My IPs", href: "/my-ips" },
     { name: "IP Browser", href: "/ip-browser" },
+    { name: "IP Universe", href: "/ip-universe" },
     { name: "Co-Creation", href: "/co-creation" },
     { name: "Marketplace", href: "/marketplace" },
     { name: "Business Tools", href: "/business-tools" },

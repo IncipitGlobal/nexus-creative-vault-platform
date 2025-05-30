@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Navigation } from "@/components/Navigation";
 import { Button } from '@/components/ui/button';
@@ -25,7 +24,7 @@ const IPDetail = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authAction, setAuthAction] = useState('');
   const [liked, setLiked] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false); // This will be connected to Supabase auth
+  const [isLoggedIn, setIsLoggedIn] = useState(true); // Set to true to remove paywall
 
   // Mock data - will be replaced with Supabase data
   const ipData = {
@@ -60,7 +59,8 @@ const IPDetail = () => {
       current: 3200,
       trend: "+15%",
       confidence: 92
-    }
+    },
+    basePrice: 299
   };
 
   const licenseOptions = [
@@ -162,8 +162,8 @@ const IPDetail = () => {
   };
 
   const handleAuthRequired = (action: string) => {
-    setAuthAction(action);
-    setShowAuthModal(true);
+    console.log(`Action attempted: ${action}`);
+    // Remove auth requirement - now all actions work directly
   };
 
   return (
@@ -281,17 +281,22 @@ const IPDetail = () => {
             </Card>
 
             {/* Detailed Information Tabs */}
-            <Tabs defaultValue="analytics" className="space-y-6 animate-fade-in">
-              <TabsList className="grid w-full grid-cols-3">
+            <Tabs defaultValue="pricing" className="space-y-6 animate-fade-in">
+              <TabsList className="grid w-full grid-cols-4">
+                <TabsTrigger value="pricing">Pricing</TabsTrigger>
                 <TabsTrigger value="analytics">Analytics</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
                 <TabsTrigger value="details">Details</TabsTrigger>
               </TabsList>
 
+              <TabsContent value="pricing">
+                <PricingDashboard ipData={ipData} />
+              </TabsContent>
+
               <TabsContent value="analytics">
                 <AnalyticsDashboard 
                   data={analyticsData} 
-                  isVisible={isLoggedIn}
+                  isVisible={true}
                 />
               </TabsContent>
 
@@ -302,7 +307,7 @@ const IPDetail = () => {
                   totalReviews={reviewsData.totalReviews}
                   ratingDistribution={reviewsData.ratingDistribution}
                   onSubmitReview={(review) => console.log('Submit review:', review)}
-                  isVisible={isLoggedIn}
+                  isVisible={true}
                 />
               </TabsContent>
 
@@ -359,20 +364,16 @@ const IPDetail = () => {
             {/* Creator Profile */}
             <CreatorInteractionPanel
               creator={ipData.creator}
-              onFollowClick={() => isLoggedIn ? console.log('Follow clicked') : handleAuthRequired('follow creator')}
-              onViewPortfolio={() => isLoggedIn ? console.log('View portfolio') : handleAuthRequired('view portfolio')}
-              onContactCreator={() => isLoggedIn ? console.log('Contact creator') : handleAuthRequired('contact creator')}
+              onFollowClick={() => console.log('Follow clicked')}
+              onViewPortfolio={() => console.log('View portfolio')}
+              onContactCreator={() => console.log('Contact creator')}
             />
 
             {/* Purchase/Licensing */}
             <PurchaseLicensePanel
               licenseOptions={licenseOptions}
-              onPurchase={(licenseId, quantity) => 
-                isLoggedIn ? console.log('Purchase:', licenseId, quantity) : handleAuthRequired('purchase license')
-              }
-              onPreviewDownload={() => 
-                isLoggedIn ? console.log('Preview download') : handleAuthRequired('preview download')
-              }
+              onPurchase={(licenseId, quantity) => console.log('Purchase:', licenseId, quantity)}
+              onPreviewDownload={() => console.log('Preview download')}
               aiValuation={ipData.aiValuation}
             />
           </div>
