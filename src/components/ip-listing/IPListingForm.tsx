@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,6 +7,7 @@ import { Check, ChevronLeft, ChevronRight, Save, Eye } from 'lucide-react';
 import { BasicInfoStep } from './steps/BasicInfoStep';
 import { MediaAssetsStep } from './steps/MediaAssetsStep';
 import { CreatorProfileStep } from './steps/CreatorProfileStep';
+import { TokenizationStep } from './steps/TokenizationStep';
 import { CertificateStep } from './steps/CertificateStep';
 import { UsageRightsStep } from './steps/UsageRightsStep';
 import { PricingStep } from './steps/PricingStep';
@@ -19,6 +19,7 @@ interface IPListingData {
   description: string;
   categories: string[];
   primaryCategory: string;
+  keywords: string[];
   
   // Media Assets
   heroImage: File | null;
@@ -29,6 +30,17 @@ interface IPListingData {
   specialization: string;
   location: string;
   portfolioUrl: string;
+  socialLinks: {
+    twitter: string;
+    instagram: string;
+    behance: string;
+  };
+  yearsExperience: string;
+  
+  // Tokenization
+  enableTokenization: boolean;
+  tokenId: string;
+  tokenMetadata: object;
   
   // Certificate
   certificateHash: string;
@@ -40,6 +52,10 @@ interface IPListingData {
   personalUse: boolean;
   worldwideLicensing: boolean;
   resaleRights: boolean;
+  modificationRights: boolean;
+  territoryRestrictions: string[];
+  licenseDuration: string;
+  attributionRequirements: string;
   
   // Pricing
   standardPrice: number;
@@ -50,13 +66,21 @@ interface IPListingData {
   exclusivePrice: number;
   exclusiveFeatures: string[];
   
+  // Royalty & Revenue
+  royaltyPercentage: number;
+  platformFee: number;
+  paymentSchedule: string;
+  minimumPayout: number;
+  
   // AI Valuation
   estimatedValue: number;
   aiConfidence: number;
+  valuationFactors: string[];
   trendIndicator: 'up' | 'down' | 'stable';
   
   // Status
   status: 'draft' | 'under-review' | 'published' | 'rejected';
+  completionPercentage: number;
 }
 
 const IPListingForm: React.FC = () => {
@@ -66,12 +90,22 @@ const IPListingForm: React.FC = () => {
     description: '',
     categories: [],
     primaryCategory: '',
+    keywords: [],
     heroImage: null,
     galleryImages: [],
-    creatorName: 'John Doe',
-    specialization: '',
-    location: '',
+    creatorName: 'Alex Chen',
+    specialization: 'Digital artist specializing in cyberpunk and futuristic aesthetics',
+    location: 'San Francisco, CA',
     portfolioUrl: '',
+    socialLinks: {
+      twitter: '',
+      instagram: '',
+      behance: ''
+    },
+    yearsExperience: '5+ years',
+    enableTokenization: false,
+    tokenId: '',
+    tokenMetadata: {},
     certificateHash: '',
     registrationDate: new Date(),
     verificationStatus: 'pending',
@@ -79,6 +113,10 @@ const IPListingForm: React.FC = () => {
     personalUse: false,
     worldwideLicensing: false,
     resaleRights: false,
+    modificationRights: false,
+    territoryRestrictions: [],
+    licenseDuration: '',
+    attributionRequirements: '',
     standardPrice: 0,
     standardFeatures: [],
     extendedPrice: 0,
@@ -86,16 +124,23 @@ const IPListingForm: React.FC = () => {
     extendedDiscount: 0,
     exclusivePrice: 0,
     exclusiveFeatures: [],
+    royaltyPercentage: 10,
+    platformFee: 5,
+    paymentSchedule: 'monthly',
+    minimumPayout: 50,
     estimatedValue: 0,
     aiConfidence: 0,
+    valuationFactors: [],
     trendIndicator: 'stable',
-    status: 'draft'
+    status: 'draft',
+    completionPercentage: 0
   });
 
   const steps = [
     { title: 'Basic Information', component: BasicInfoStep },
     { title: 'Media Assets', component: MediaAssetsStep },
     { title: 'Creator Profile', component: CreatorProfileStep },
+    { title: 'Tokenization Config', component: TokenizationStep },
     { title: 'Certificate & Verification', component: CertificateStep },
     { title: 'Usage Rights', component: UsageRightsStep },
     { title: 'Pricing Tiers', component: PricingStep },
@@ -118,56 +163,93 @@ const IPListingForm: React.FC = () => {
 
   const handleSaveDraft = () => {
     console.log('Saving draft...', formData);
-    // Implementation for save draft
+    // Auto-save functionality will be implemented with Supabase
   };
 
   const handlePreview = () => {
     console.log('Opening preview...', formData);
-    // Implementation for preview
+    // Preview modal implementation
   };
 
   const handleSubmit = () => {
     console.log('Submitting form...', formData);
-    // Implementation for form submission
+    // Submit for review implementation
   };
 
   const CurrentStepComponent = steps[currentStep].component;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Create IP Listing</h1>
-          <p className="text-gray-600">Submit your intellectual property to the marketplace</p>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-8">
+      <div className="max-w-5xl mx-auto px-4">
+        {/* Enhanced Header */}
+        <div className="mb-8 text-center">
+          <div className="flex items-center justify-center gap-4 mb-4">
+            <div className="p-3 bg-blue-100 rounded-full">
+              <Save className="h-8 w-8 text-blue-600" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                Create IP Listing
+              </h1>
+              <p className="text-lg text-gray-600 mt-2">
+                Transform your creativity into tokenized intellectual property
+              </p>
+            </div>
+          </div>
+          
+          {/* Quick Stats */}
+          <div className="flex justify-center gap-6 text-sm text-gray-500">
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Auto-save enabled</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span>Tokenization ready</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+              <span>AI valuation</span>
+            </div>
+          </div>
         </div>
 
-        {/* Progress Bar */}
-        <Card className="mb-6">
+        {/* Enhanced Progress Section */}
+        <Card className="mb-6 border-0 shadow-lg bg-white/80 backdrop-blur-sm">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-gray-900">Progress</h3>
-              <Badge variant="outline">{currentStep + 1} of {steps.length}</Badge>
+              <div>
+                <h3 className="font-semibold text-gray-900">Form Progress</h3>
+                <p className="text-sm text-gray-500">
+                  Step {currentStep + 1} of {steps.length} • {Math.round(progress)}% complete
+                </p>
+              </div>
+              <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                {steps[currentStep].title}
+              </Badge>
             </div>
-            <Progress value={progress} className="mb-4" />
             
-            {/* Step Indicators */}
-            <div className="flex justify-between text-sm">
+            <Progress value={progress} className="mb-6 h-2" />
+            
+            {/* Enhanced Step Indicators */}
+            <div className="grid grid-cols-4 lg:grid-cols-8 gap-2">
               {steps.map((step, index) => (
                 <div key={index} className="flex flex-col items-center">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-2 ${
-                    index <= currentStep 
-                      ? 'bg-blue-600 text-white' 
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 transition-all duration-300 ${
+                    index < currentStep 
+                      ? 'bg-green-500 text-white shadow-lg' 
+                      : index === currentStep
+                      ? 'bg-blue-600 text-white shadow-lg ring-4 ring-blue-200'
                       : 'bg-gray-200 text-gray-500'
                   }`}>
                     {index < currentStep ? (
-                      <Check className="h-4 w-4" />
+                      <Check className="h-5 w-5" />
                     ) : (
                       index + 1
                     )}
                   </div>
-                  <span className={`text-center ${
-                    index <= currentStep ? 'text-blue-600 font-medium' : 'text-gray-500'
+                  <span className={`text-xs text-center leading-tight ${
+                    index <= currentStep ? 'text-gray-700 font-medium' : 'text-gray-400'
                   }`}>
                     {step.title}
                   </span>
@@ -177,12 +259,33 @@ const IPListingForm: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Form Content */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>{steps[currentStep].title}</CardTitle>
+        {/* Enhanced Form Content */}
+        <Card className="mb-6 border-0 shadow-xl bg-white/90 backdrop-blur-sm">
+          <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-white rounded-lg shadow-sm">
+                {React.createElement(steps[currentStep].component === BasicInfoStep ? Save : 
+                  steps[currentStep].component === MediaAssetsStep ? Eye :
+                  steps[currentStep].component === CreatorProfileStep ? Save :
+                  steps[currentStep].component === TokenizationStep ? Save :
+                  Save, { className: "h-5 w-5 text-blue-600" })}
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">{steps[currentStep].title}</h2>
+                <p className="text-sm text-gray-600 font-normal">
+                  {currentStep === 0 && "Enter basic information about your intellectual property"}
+                  {currentStep === 1 && "Upload and preview your media assets"}
+                  {currentStep === 2 && "Configure your creator profile settings"}
+                  {currentStep === 3 && "Set up tokenization and blockchain registration"}
+                  {currentStep === 4 && "Verify ownership and get certified"}
+                  {currentStep === 5 && "Define usage rights and licensing terms"}
+                  {currentStep === 6 && "Configure pricing tiers and revenue sharing"}
+                  {currentStep === 7 && "Review everything before submission"}
+                </p>
+              </div>
+            </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-8">
             <CurrentStepComponent 
               data={formData} 
               onChange={setFormData}
@@ -190,50 +293,61 @@ const IPListingForm: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Navigation */}
-        <div className="flex justify-between items-center">
-          <div className="flex space-x-3">
-            <Button 
-              variant="outline" 
-              onClick={handleSaveDraft}
-              className="flex items-center"
-            >
-              <Save className="h-4 w-4 mr-2" />
-              Save Draft
-            </Button>
-            <Button 
-              variant="outline" 
-              onClick={handlePreview}
-              className="flex items-center"
-            >
-              <Eye className="h-4 w-4 mr-2" />
-              Preview
-            </Button>
-          </div>
+        {/* Enhanced Navigation */}
+        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-center">
+              <div className="flex space-x-3">
+                <Button 
+                  variant="outline" 
+                  onClick={handleSaveDraft}
+                  className="flex items-center gap-2 hover:bg-blue-50 border-blue-200"
+                >
+                  <Save className="h-4 w-4" />
+                  Save Draft
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={handlePreview}
+                  className="flex items-center gap-2 hover:bg-purple-50 border-purple-200"
+                >
+                  <Eye className="h-4 w-4" />
+                  Preview
+                </Button>
+              </div>
 
-          <div className="flex space-x-3">
-            <Button 
-              variant="outline" 
-              onClick={handlePrevious}
-              disabled={currentStep === 0}
-              className="flex items-center"
-            >
-              <ChevronLeft className="h-4 w-4 mr-2" />
-              Previous
-            </Button>
-            
-            {currentStep === steps.length - 1 ? (
-              <Button onClick={handleSubmit} className="flex items-center">
-                Submit for Review
-              </Button>
-            ) : (
-              <Button onClick={handleNext} className="flex items-center">
-                Next
-                <ChevronRight className="h-4 w-4 ml-2" />
-              </Button>
-            )}
-          </div>
-        </div>
+              <div className="flex space-x-3">
+                <Button 
+                  variant="outline" 
+                  onClick={handlePrevious}
+                  disabled={currentStep === 0}
+                  className="flex items-center gap-2"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Previous
+                </Button>
+                
+                {currentStep === steps.length - 1 ? (
+                  <Button 
+                    onClick={handleSubmit} 
+                    className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg"
+                  >
+                    Submit for Review
+                    <Check className="h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button 
+                    onClick={handleNext} 
+                    className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  >
+                    Next Step
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

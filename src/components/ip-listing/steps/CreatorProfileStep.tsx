@@ -5,7 +5,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, MapPin, Globe, User } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Calendar, MapPin, Globe, User, Twitter, Instagram, Award } from 'lucide-react';
 
 interface CreatorProfileStepProps {
   data: any;
@@ -15,41 +16,68 @@ interface CreatorProfileStepProps {
 export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, onChange }) => {
   // Mock data that would come from user account
   const mockUserData = {
-    name: 'John Doe',
+    name: 'Alex Chen',
     profileImage: '/placeholder.svg',
-    bio: 'Digital artist specializing in cyberpunk and futuristic designs',
-    memberSince: '2023',
-    totalWorks: 47,
+    bio: 'Digital artist specializing in cyberpunk and futuristic designs with 5+ years of experience',
+    memberSince: '2019',
+    totalWorks: 156,
+    rating: 4.9,
     verificationStatus: 'verified'
   };
 
+  const updateSocialLink = (platform: string, url: string) => {
+    onChange({
+      ...data,
+      socialLinks: {
+        ...data.socialLinks,
+        [platform]: url
+      }
+    });
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Auto-populated Creator Info */}
-      <Card className="bg-blue-50 border-blue-200">
+      <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
         <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <img
-              src={mockUserData.profileImage}
-              alt="Creator"
-              className="w-16 h-16 rounded-full object-cover"
-            />
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
-                <h3 className="text-lg font-semibold">{mockUserData.name}</h3>
-                {mockUserData.verificationStatus === 'verified' && (
-                  <Badge className="bg-green-100 text-green-800">Verified Creator</Badge>
-                )}
-              </div>
-              <p className="text-gray-600 mb-3">{mockUserData.bio}</p>
-              <div className="flex items-center gap-4 text-sm text-gray-500">
-                <div className="flex items-center gap-1">
-                  <Calendar className="h-4 w-4" />
-                  Member since {mockUserData.memberSince}
+          <div className="flex items-start gap-6">
+            <div className="relative">
+              <img
+                src={mockUserData.profileImage}
+                alt="Creator"
+                className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg"
+              />
+              {mockUserData.verificationStatus === 'verified' && (
+                <div className="absolute -bottom-1 -right-1 p-1 bg-green-500 rounded-full">
+                  <Award className="h-4 w-4 text-white" />
                 </div>
-                <div className="flex items-center gap-1">
-                  <User className="h-4 w-4" />
-                  {mockUserData.totalWorks} works
+              )}
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-2">
+                <h3 className="text-xl font-bold text-gray-900">{mockUserData.name}</h3>
+                <Badge className="bg-green-100 text-green-800">Verified Creator</Badge>
+                <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
+                  ⭐ {mockUserData.rating}
+                </Badge>
+              </div>
+              <p className="text-gray-600 mb-4 leading-relaxed">{mockUserData.bio}</p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Calendar className="h-4 w-4 text-blue-500" />
+                  <span>Since {mockUserData.memberSince}</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-600">
+                  <User className="h-4 w-4 text-purple-500" />
+                  <span>{mockUserData.totalWorks} works</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Award className="h-4 w-4 text-green-500" />
+                  <span>Top Creator</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Globe className="h-4 w-4 text-orange-500" />
+                  <span>Global reach</span>
                 </div>
               </div>
             </div>
@@ -59,14 +87,15 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
 
       {/* Creator Name */}
       <div>
-        <Label htmlFor="creatorName" className="text-base font-medium">
+        <Label htmlFor="creatorName" className="text-base font-medium flex items-center gap-2">
+          <User className="h-4 w-4" />
           Creator Name
         </Label>
         <Input
           id="creatorName"
           value={data.creatorName || mockUserData.name}
           onChange={(e) => onChange({ ...data, creatorName: e.target.value })}
-          className="mt-2"
+          className="mt-2 bg-gray-50"
           disabled
         />
         <p className="text-sm text-gray-500 mt-1">
@@ -83,8 +112,8 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
           id="specialization"
           value={data.specialization}
           onChange={(e) => onChange({ ...data, specialization: e.target.value })}
-          placeholder="Describe your artistic specialization and unique style..."
-          rows={3}
+          placeholder="Describe your artistic specialization, unique style, and creative expertise..."
+          rows={4}
           className="mt-2"
         />
         <p className="text-sm text-gray-500 mt-1">
@@ -92,66 +121,137 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
         </p>
       </div>
 
-      {/* Location */}
-      <div>
-        <Label htmlFor="location" className="text-base font-medium">
-          Location
-        </Label>
-        <div className="relative mt-2">
-          <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+      {/* Location and Experience */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <Label htmlFor="location" className="text-base font-medium flex items-center gap-2">
+            <MapPin className="h-4 w-4" />
+            Location
+          </Label>
           <Input
             id="location"
             value={data.location}
             onChange={(e) => onChange({ ...data, location: e.target.value })}
             placeholder="City, Country"
-            className="pl-10"
+            className="mt-2"
           />
+          <p className="text-sm text-gray-500 mt-1">
+            Optional: Geographic location
+          </p>
         </div>
-        <p className="text-sm text-gray-500 mt-1">
-          Optional: Let buyers know your geographic location
-        </p>
+        <div>
+          <Label className="text-base font-medium flex items-center gap-2">
+            <Award className="h-4 w-4" />
+            Years of Experience
+          </Label>
+          <Select 
+            value={data.yearsExperience} 
+            onValueChange={(value) => onChange({ ...data, yearsExperience: value })}
+          >
+            <SelectTrigger className="mt-2">
+              <SelectValue placeholder="Select experience" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1-2 years">1-2 years</SelectItem>
+              <SelectItem value="3-5 years">3-5 years</SelectItem>
+              <SelectItem value="5-10 years">5-10 years</SelectItem>
+              <SelectItem value="10+ years">10+ years</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Portfolio Website */}
       <div>
-        <Label htmlFor="portfolioUrl" className="text-base font-medium">
+        <Label htmlFor="portfolioUrl" className="text-base font-medium flex items-center gap-2">
+          <Globe className="h-4 w-4" />
           Portfolio Website URL
         </Label>
-        <div className="relative mt-2">
-          <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input
-            id="portfolioUrl"
-            value={data.portfolioUrl}
-            onChange={(e) => onChange({ ...data, portfolioUrl: e.target.value })}
-            placeholder="https://yourportfolio.com"
-            className="pl-10"
-          />
-        </div>
+        <Input
+          id="portfolioUrl"
+          value={data.portfolioUrl}
+          onChange={(e) => onChange({ ...data, portfolioUrl: e.target.value })}
+          placeholder="https://yourportfolio.com"
+          className="mt-2"
+        />
         <p className="text-sm text-gray-500 mt-1">
           Optional: Link to your external portfolio or website
+        </p>
+      </div>
+
+      {/* Social Media Links */}
+      <div>
+        <Label className="text-base font-medium mb-4 block">Social Media Links</Label>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <Label htmlFor="twitter" className="text-sm font-medium flex items-center gap-2">
+              <Twitter className="h-4 w-4 text-blue-500" />
+              Twitter/X
+            </Label>
+            <Input
+              id="twitter"
+              value={data.socialLinks?.twitter || ''}
+              onChange={(e) => updateSocialLink('twitter', e.target.value)}
+              placeholder="https://twitter.com/username"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="instagram" className="text-sm font-medium flex items-center gap-2">
+              <Instagram className="h-4 w-4 text-pink-500" />
+              Instagram
+            </Label>
+            <Input
+              id="instagram"
+              value={data.socialLinks?.instagram || ''}
+              onChange={(e) => updateSocialLink('instagram', e.target.value)}
+              placeholder="https://instagram.com/username"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="behance" className="text-sm font-medium flex items-center gap-2">
+              <Globe className="h-4 w-4 text-blue-600" />
+              Behance
+            </Label>
+            <Input
+              id="behance"
+              value={data.socialLinks?.behance || ''}
+              onChange={(e) => updateSocialLink('behance', e.target.value)}
+              placeholder="https://behance.net/username"
+              className="mt-1"
+            />
+          </div>
+        </div>
+        <p className="text-sm text-gray-500 mt-2">
+          Optional: Link your social media profiles to build trust with buyers
         </p>
       </div>
 
       {/* Creator Stats Preview */}
       <Card>
         <CardContent className="p-6">
-          <h4 className="font-semibold mb-4">Creator Profile Preview</h4>
-          <div className="bg-white border rounded-lg p-4">
+          <h4 className="font-semibold mb-4 flex items-center gap-2">
+            <Eye className="h-4 w-4" />
+            Creator Profile Preview
+          </h4>
+          <div className="bg-white border-2 border-dashed border-gray-200 rounded-lg p-6">
             <div className="flex items-start gap-4">
               <img
                 src={mockUserData.profileImage}
                 alt="Creator"
-                className="w-12 h-12 rounded-full object-cover"
+                className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
               />
               <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <h5 className="font-medium">{data.creatorName || mockUserData.name}</h5>
-                  <Badge variant="secondary" className="text-xs">Verified</Badge>
+                <div className="flex items-center gap-2 mb-2">
+                  <h5 className="font-semibold text-lg">{data.creatorName || mockUserData.name}</h5>
+                  <Badge variant="secondary" className="text-xs bg-green-100 text-green-800">Verified</Badge>
+                  <Badge variant="outline" className="text-xs">⭐ {mockUserData.rating}</Badge>
                 </div>
                 {data.specialization && (
-                  <p className="text-sm text-gray-600 mb-2">{data.specialization}</p>
+                  <p className="text-sm text-gray-600 mb-3 leading-relaxed">{data.specialization}</p>
                 )}
-                <div className="flex items-center gap-4 text-xs text-gray-500">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
                   {data.location && (
                     <div className="flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
@@ -160,10 +260,36 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
                   )}
                   <div className="flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
-                    Member since {mockUserData.memberSince}
+                    Since {mockUserData.memberSince}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Award className="h-3 w-3" />
+                    {data.yearsExperience || '5+ years'}
                   </div>
                   <div>{mockUserData.totalWorks} works</div>
                 </div>
+                {(data.socialLinks?.twitter || data.socialLinks?.instagram || data.portfolioUrl) && (
+                  <div className="flex gap-2 mt-3">
+                    {data.socialLinks?.twitter && (
+                      <Badge variant="outline" className="text-xs">
+                        <Twitter className="h-3 w-3 mr-1" />
+                        Twitter
+                      </Badge>
+                    )}
+                    {data.socialLinks?.instagram && (
+                      <Badge variant="outline" className="text-xs">
+                        <Instagram className="h-3 w-3 mr-1" />
+                        Instagram
+                      </Badge>
+                    )}
+                    {data.portfolioUrl && (
+                      <Badge variant="outline" className="text-xs">
+                        <Globe className="h-3 w-3 mr-1" />
+                        Portfolio
+                      </Badge>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
