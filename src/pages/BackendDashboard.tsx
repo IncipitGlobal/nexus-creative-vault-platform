@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { 
   LayoutDashboard, 
@@ -34,6 +33,7 @@ const BackendDashboard = () => {
   const sidebarItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: null },
     { id: 'ip-portfolio', label: 'IP Portfolio', icon: Palette, badge: '12' },
+    { id: 'create-listing', label: 'Create IP Listing', icon: Plus, badge: 'New' },
     { id: 'market-valuations', label: 'Market Valuations', icon: DollarSign, badge: null },
     { id: 'co-creation', label: 'Co-Creation Projects', icon: Users, badge: '3' },
     { id: 'agreements', label: 'Agreements & Contracts', icon: FileText, badge: null },
@@ -103,6 +103,10 @@ const BackendDashboard = () => {
     { type: 'project', message: 'Co-creation project "Digital Art Series" updated', time: '6 hours ago' },
     { type: 'valuation', message: 'Portfolio valuation increased by 8.2%', time: '1 day ago' },
   ];
+
+  const handleCreateListing = () => {
+    window.location.href = '/ip-listing';
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -268,9 +272,13 @@ const BackendDashboard = () => {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 gap-4">
-                  <Button variant="outline" className="h-20 flex flex-col">
-                    <Plus className="h-6 w-6 mb-2" />
-                    Add New IP
+                  <Button 
+                    variant="outline" 
+                    className="h-20 flex flex-col bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 hover:from-blue-100 hover:to-blue-200"
+                    onClick={handleCreateListing}
+                  >
+                    <Plus className="h-6 w-6 mb-2 text-blue-600" />
+                    <span className="text-blue-900 font-medium">Create IP Listing</span>
                   </Button>
                   <Button variant="outline" className="h-20 flex flex-col">
                     <FileText className="h-6 w-6 mb-2" />
