@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Clock, Zap, Fire } from 'lucide-react';
+import { Clock, Zap, Flame } from 'lucide-react';
 
 interface CountdownTimerProps {
   title: string;
@@ -53,7 +53,7 @@ const CountdownTimer: React.FC<CountdownTimerProps> = ({
       case 'high':
         return {
           bg: 'bg-gradient-to-r from-red-500 to-pink-500',
-          icon: Fire,
+          icon: Flame,
           pulse: 'animate-pulse'
         };
       case 'medium':
