@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   Coins, 
@@ -18,7 +19,12 @@ import {
   Calculator,
   Sparkles,
   Lock,
-  Globe
+  Globe,
+  AlertTriangle,
+  CheckCircle,
+  Eye,
+  FileText,
+  Brain
 } from 'lucide-react';
 
 interface TokenizationStepProps {
@@ -27,10 +33,13 @@ interface TokenizationStepProps {
 }
 
 export const TokenizationStep: React.FC<TokenizationStepProps> = ({ data, onChange }) => {
+  const [showRuleAnalysis, setShowRuleAnalysis] = useState(false);
+  const [detectedRules, setDetectedRules] = useState([]);
+
   const generateTokenId = () => {
     const timestamp = Date.now();
     const creatorId = "AC001"; // This would come from user ID
-    return `IPT-2024-${creatorId}-${timestamp}`;
+    return `IGL-NEXUS-2024-${creatorId}-${timestamp}`;
   };
 
   const toggleTokenization = (enabled: boolean) => {
@@ -44,6 +53,39 @@ export const TokenizationStep: React.FC<TokenizationStepProps> = ({ data, onChan
     }
     
     onChange(newData);
+  };
+
+  const analyzeDescriptionRules = () => {
+    // Mock AI rule analysis - will be replaced with real AI API
+    const mockRules = [
+      {
+        type: 'Restriction',
+        rule: 'No adult content usage',
+        source: 'Description analysis',
+        confidence: 95
+      },
+      {
+        type: 'Permission',
+        rule: 'Gaming industry usage allowed',
+        source: 'Description analysis',
+        confidence: 88
+      },
+      {
+        type: 'Requirement',
+        rule: 'Attribution required for public display',
+        source: 'Description analysis',
+        confidence: 92
+      }
+    ];
+    
+    setDetectedRules(mockRules);
+    setShowRuleAnalysis(true);
+    
+    onChange({
+      ...data,
+      detectedRules: mockRules,
+      ruleEnforcementEnabled: true
+    });
   };
 
   const updateRoyalty = (percentage: number[]) => {
@@ -63,27 +105,30 @@ export const TokenizationStep: React.FC<TokenizationStepProps> = ({ data, onChan
       estimatedValue,
       aiConfidence: confidence,
       valuationFactors: [
-        'High visual quality',
+        'High visual quality detected',
         'Strong market demand for cyberpunk art',
-        'Creator reputation score',
-        'Trending category performance'
+        'Creator reputation score: Excellent',
+        'Trending category performance',
+        'Rule compliance score: Perfect'
       ]
     });
   };
 
   return (
     <div className="space-y-8">
-      {/* Tokenization Toggle */}
-      <Card className="border-2 border-dashed border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50">
+      {/* IGL Nexus Tokenization Toggle */}
+      <Card className="border-2 border-dashed border-purple-200 bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50">
         <CardHeader>
           <CardTitle className="flex items-center gap-3">
-            <div className="p-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full">
-              <Coins className="h-6 w-6 text-white" />
+            <div className="p-3 bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-500 rounded-full">
+              <Sparkles className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h3 className="text-xl font-bold">Enable Tokenization</h3>
+              <h3 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
+                Enable IGL Nexus Tokenization
+              </h3>
               <p className="text-sm font-normal text-gray-600">
-                Transform your IP into a blockchain token for enhanced protection and monetization
+                Transform your IP into an immutable digital asset with our proprietary Nexus system
               </p>
             </div>
             <Switch
@@ -96,68 +141,191 @@ export const TokenizationStep: React.FC<TokenizationStepProps> = ({ data, onChan
         
         {data.enableTokenization && (
           <CardContent className="pt-0">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="flex items-center gap-3 p-4 bg-white rounded-lg border">
-                <Shield className="h-8 w-8 text-green-500" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div className="flex items-center gap-3 p-4 bg-white rounded-lg border border-purple-200">
+                <Shield className="h-8 w-8 text-purple-500" />
                 <div>
-                  <h4 className="font-semibold">Protected Ownership</h4>
-                  <p className="text-sm text-gray-600">Blockchain verification</p>
+                  <h4 className="font-semibold">Nexus Protection</h4>
+                  <p className="text-sm text-gray-600">Immutable ownership proof</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-4 bg-white rounded-lg border">
+              <div className="flex items-center gap-3 p-4 bg-white rounded-lg border border-blue-200">
                 <TrendingUp className="h-8 w-8 text-blue-500" />
                 <div>
-                  <h4 className="font-semibold">Increased Value</h4>
-                  <p className="text-sm text-gray-600">Premium pricing potential</p>
+                  <h4 className="font-semibold">Enhanced Value</h4>
+                  <p className="text-sm text-gray-600">Premium digital certification</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-4 bg-white rounded-lg border">
-                <Globe className="h-8 w-8 text-purple-500" />
+              <div className="flex items-center gap-3 p-4 bg-white rounded-lg border border-indigo-200">
+                <Brain className="h-8 w-8 text-indigo-500" />
                 <div>
-                  <h4 className="font-semibold">Global Access</h4>
-                  <p className="text-sm text-gray-600">Worldwide marketplace</p>
+                  <h4 className="font-semibold">AI Rule Enforcement</h4>
+                  <p className="text-sm text-gray-600">Smart usage monitoring</p>
                 </div>
               </div>
             </div>
+
+            {/* What is IGL Nexus */}
+            <Card className="bg-gradient-to-r from-purple-100 to-indigo-100 border-purple-200">
+              <CardContent className="p-4">
+                <h4 className="font-semibold mb-2 text-purple-800">What is IGL Nexus Tokenization?</h4>
+                <p className="text-sm text-purple-700 leading-relaxed">
+                  IGL Nexus is our proprietary digital asset system that creates immutable certificates of ownership and authenticity. 
+                  Unlike traditional blockchain solutions, Nexus uses advanced cryptographic signatures combined with our global 
+                  registry network to ensure your intellectual property is protected, verifiable, and enforceable worldwide.
+                </p>
+              </CardContent>
+            </Card>
           </CardContent>
         )}
       </Card>
 
       {data.enableTokenization && (
         <>
-          {/* Token Preview */}
+          {/* AI Rule Enforcement System */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-purple-500" />
-                Token Preview
+                <Brain className="h-5 w-5 text-purple-500" />
+                AI-Powered Rule Enforcement
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between p-4 bg-purple-50 rounded-lg border border-purple-200">
+                <div>
+                  <h4 className="font-semibold text-purple-800">Smart Rule Analysis</h4>
+                  <p className="text-sm text-purple-600">
+                    Our AI analyzes your IP description to extract licensing rules and automatically enforce them
+                  </p>
+                </div>
+                <Button 
+                  onClick={analyzeDescriptionRules}
+                  className="bg-purple-600 hover:bg-purple-700"
+                  disabled={!data.description}
+                >
+                  <Brain className="h-4 w-4 mr-2" />
+                  Analyze Rules
+                </Button>
+              </div>
+
+              {showRuleAnalysis && detectedRules.length > 0 && (
+                <Card className="bg-gray-50">
+                  <CardContent className="p-4">
+                    <h4 className="font-semibold mb-3 flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      Detected Rules from Description
+                    </h4>
+                    <div className="space-y-3">
+                      {detectedRules.map((rule: any, index: number) => (
+                        <div key={index} className="flex items-start gap-3 p-3 bg-white rounded border">
+                          <div className={`p-1 rounded-full ${
+                            rule.type === 'Restriction' ? 'bg-red-100' :
+                            rule.type === 'Permission' ? 'bg-green-100' : 'bg-blue-100'
+                          }`}>
+                            {rule.type === 'Restriction' ? (
+                              <AlertTriangle className="h-3 w-3 text-red-600" />
+                            ) : rule.type === 'Permission' ? (
+                              <CheckCircle className="h-3 w-3 text-green-600" />
+                            ) : (
+                              <FileText className="h-3 w-3 text-blue-600" />
+                            )}
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <Badge variant="outline" className={
+                                rule.type === 'Restriction' ? 'border-red-200 text-red-800' :
+                                rule.type === 'Permission' ? 'border-green-200 text-green-800' :
+                                'border-blue-200 text-blue-800'
+                              }>
+                                {rule.type}
+                              </Badge>
+                              <span className="text-xs text-gray-500">{rule.confidence}% confidence</span>
+                            </div>
+                            <p className="text-sm text-gray-700">{rule.rule}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4 p-3 bg-blue-50 rounded border border-blue-200">
+                      <p className="text-sm text-blue-700">
+                        <strong>Auto-Enforcement:</strong> These rules will be automatically monitored and enforced 
+                        across all license tiers. Violations will trigger warnings, license reviews, or automatic restrictions.
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              <div>
+                <Label className="text-base font-medium">Custom Enforcement Rules</Label>
+                <Textarea
+                  value={data.customRules || ''}
+                  onChange={(e) => onChange({ ...data, customRules: e.target.value })}
+                  placeholder="Add specific enforcement rules (e.g., 'No usage in political campaigns', 'Require watermark for preview usage')"
+                  rows={3}
+                  className="mt-2"
+                />
+                <p className="text-sm text-gray-500 mt-1">
+                  Write additional rules that will be automatically enforced by the IGL Nexus system
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Nexus Token Preview */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-indigo-500" />
+                IGL Nexus Certificate Preview
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="bg-gradient-to-r from-purple-100 to-blue-100 p-6 rounded-lg border">
+              <div className="bg-gradient-to-r from-indigo-100 via-purple-100 to-blue-100 p-6 rounded-lg border-2 border-indigo-200">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <Label className="text-sm font-medium text-gray-600">Token ID</Label>
-                    <div className="mt-1 p-3 bg-white rounded border font-mono text-sm">
+                    <Label className="text-sm font-medium text-gray-600">Nexus Certificate ID</Label>
+                    <div className="mt-1 p-3 bg-white rounded border font-mono text-sm break-all">
                       {data.tokenId || generateTokenId()}
                     </div>
                   </div>
                   <div>
-                    <Label className="text-sm font-medium text-gray-600">Token Standard</Label>
+                    <Label className="text-sm font-medium text-gray-600">Certificate Type</Label>
                     <div className="mt-1 p-3 bg-white rounded border">
-                      <Badge className="bg-purple-100 text-purple-800">ERC-721 NFT</Badge>
+                      <Badge className="bg-indigo-100 text-indigo-800">IGL Nexus Digital Asset</Badge>
                     </div>
                   </div>
                   <div>
-                    <Label className="text-sm font-medium text-gray-600">Blockchain</Label>
+                    <Label className="text-sm font-medium text-gray-600">Protection Network</Label>
                     <div className="mt-1 p-3 bg-white rounded border">
-                      <Badge className="bg-blue-100 text-blue-800">Ethereum</Badge>
+                      <Badge className="bg-purple-100 text-purple-800">Global Registry</Badge>
                     </div>
                   </div>
                   <div>
-                    <Label className="text-sm font-medium text-gray-600">Metadata Storage</Label>
+                    <Label className="text-sm font-medium text-gray-600">Verification Status</Label>
                     <div className="mt-1 p-3 bg-white rounded border">
-                      <Badge className="bg-green-100 text-green-800">IPFS</Badge>
+                      <Badge className="bg-green-100 text-green-800">Cryptographically Verified</Badge>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 p-3 bg-white/80 rounded border border-indigo-200">
+                  <h4 className="font-semibold text-indigo-800 mb-2">Certificate Features</h4>
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <div className="flex items-center gap-1">
+                      <CheckCircle className="h-3 w-3 text-green-500" />
+                      <span>Immutable Ownership Record</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <CheckCircle className="h-3 w-3 text-green-500" />
+                      <span>Global Recognition</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <CheckCircle className="h-3 w-3 text-green-500" />
+                      <span>Smart Rule Enforcement</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <CheckCircle className="h-3 w-3 text-green-500" />
+                      <span>Legal Enforceability</span>
                     </div>
                   </div>
                 </div>
@@ -261,7 +429,7 @@ export const TokenizationStep: React.FC<TokenizationStepProps> = ({ data, onChan
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Zap className="h-5 w-5 text-yellow-500" />
-                AI Market Valuation
+                AI Market Valuation with Rule Impact
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -270,9 +438,9 @@ export const TokenizationStep: React.FC<TokenizationStepProps> = ({ data, onChan
                   <div className="p-4 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
                     <Zap className="h-10 w-10 text-yellow-600" />
                   </div>
-                  <h3 className="text-lg font-semibold mb-2">Get AI Valuation</h3>
+                  <h3 className="text-lg font-semibold mb-2">Get Enhanced AI Valuation</h3>
                   <p className="text-gray-600 mb-4">
-                    Our AI analyzes market trends, quality metrics, and creator reputation to estimate your IP value
+                    Our AI analyzes market trends, quality metrics, creator reputation, and rule complexity to estimate your IP value
                   </p>
                   <Button onClick={mockAIValuation} className="bg-gradient-to-r from-yellow-500 to-orange-500">
                     <Zap className="h-4 w-4 mr-2" />
@@ -329,25 +497,41 @@ export const TokenizationStep: React.FC<TokenizationStepProps> = ({ data, onChan
             </CardContent>
           </Card>
 
-          {/* Token Metadata Preview */}
+          {/* Enhanced Token Metadata Preview */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Lock className="h-5 w-5 text-gray-500" />
-                Token Metadata Preview
+                IGL Nexus Metadata & Rules Record
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm">
+              <div className="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm max-h-96 overflow-auto">
                 <div className="space-y-1">
                   <div>{"{"}</div>
-                  <div className="ml-4">"name": "{data.title || 'Your IP Title'}",</div>
+                  <div className="ml-4">"nexusId": "{data.tokenId}",</div>
+                  <div className="ml-4">"title": "{data.title || 'Your IP Title'}",</div>
                   <div className="ml-4">"description": "{data.description?.substring(0, 50) || 'IP Description'}...",</div>
-                  <div className="ml-4">"tokenId": "{data.tokenId}",</div>
                   <div className="ml-4">"creator": "{data.creatorName}",</div>
                   <div className="ml-4">"royalty": {data.royaltyPercentage},</div>
                   <div className="ml-4">"estimatedValue": {data.estimatedValue || 0},</div>
-                  <div className="ml-4">"timestamp": "{new Date().toISOString()}"</div>
+                  <div className="ml-4">"ruleEnforcement": {data.ruleEnforcementEnabled ? 'true' : 'false'},</div>
+                  {detectedRules.length > 0 && (
+                    <>
+                      <div className="ml-4">"detectedRules": [</div>
+                      {detectedRules.map((rule: any, index: number) => (
+                        <div key={index} className="ml-8">
+                          {"{"}"type": "{rule.type}", "rule": "{rule.rule}", "confidence": {rule.confidence}{"}"}
+                          {index < detectedRules.length - 1 && ","}
+                        </div>
+                      ))}
+                      <div className="ml-4">],</div>
+                    </>
+                  )}
+                  <div className="ml-4">"timestamp": "{new Date().toISOString()}",</div>
+                  <div className="ml-4">"nexusNetwork": "IGL Global Registry",</div>
+                  <div className="ml-4">"verificationHash": "0x{Math.random().toString(16).substr(2, 40)}",</div>
+                  <div className="ml-4">"legalStatus": "Enforceable Digital Certificate"</div>
                   <div>{"}"}</div>
                 </div>
               </div>

@@ -1,9 +1,9 @@
-
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Check, Edit, Image as ImageIcon, User, Shield, Settings, DollarSign } from 'lucide-react';
+import { Check, Edit, Eye, User, Shield, Settings, DollarSign, Sparkles } from 'lucide-react';
+import { MarketplacePreview } from '../MarketplacePreview';
 
 interface ReviewStepProps {
   data: any;
@@ -19,12 +19,13 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
         { label: 'Title', value: data.title || 'Not provided' },
         { label: 'Description', value: data.description ? `${data.description.substring(0, 100)}...` : 'Not provided' },
         { label: 'Primary Category', value: data.primaryCategory || 'Not selected' },
-        { label: 'Tags', value: data.categories.length > 0 ? `${data.categories.length} tags selected` : 'No tags' }
+        { label: 'Tags', value: data.categories.length > 0 ? `${data.categories.length} tags selected` : 'No tags' },
+        { label: 'Keywords', value: data.keywords?.length > 0 ? `${data.keywords.length} keywords` : 'No keywords' }
       ]
     },
     {
       title: 'Media Assets',
-      icon: ImageIcon,
+      icon: Eye,
       items: [
         { label: 'Hero Image', value: data.heroImage ? 'Uploaded' : 'Not uploaded' },
         { label: 'Gallery Images', value: `${data.galleryImages.length} images` }
@@ -67,6 +68,16 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
         { label: 'Extended License', value: data.extendedPrice ? `$${data.extendedPrice}` : 'Not set' },
         { label: 'Exclusive License', value: data.exclusivePrice ? `$${data.exclusivePrice}` : 'Not set' }
       ]
+    },
+    {
+      title: 'IGL Nexus Tokenization',
+      icon: Sparkles,
+      items: [
+        { label: 'Tokenization Enabled', value: data.enableTokenization ? 'Yes' : 'No' },
+        { label: 'Nexus Certificate ID', value: data.tokenId || 'Not generated' },
+        { label: 'Rule Enforcement', value: data.ruleEnforcementEnabled ? 'Active' : 'Disabled' },
+        { label: 'Detected Rules', value: data.detectedRules?.length > 0 ? `${data.detectedRules.length} rules found` : 'None detected' }
+      ]
     }
   ];
 
@@ -88,6 +99,9 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
 
   return (
     <div className="space-y-6">
+      {/* Marketplace Preview - Featured at Top */}
+      <MarketplacePreview data={data} />
+
       {/* Completion Status */}
       <Card className={`${isComplete ? 'bg-green-50 border-green-200' : 'bg-yellow-50 border-yellow-200'}`}>
         <CardContent className="p-6">
@@ -136,74 +150,6 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
           );
         })}
       </div>
-
-      {/* Preview Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Marketplace Preview</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="bg-white border rounded-lg p-6">
-            <div className="flex gap-6">
-              {/* Preview Image */}
-              <div className="w-48 h-32 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
-                {data.heroImage ? (
-                  <img
-                    src={URL.createObjectURL(data.heroImage)}
-                    alt="Preview"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <ImageIcon className="h-12 w-12 text-gray-400" />
-                )}
-              </div>
-
-              {/* Preview Content */}
-              <div className="flex-1">
-                <h3 className="text-xl font-bold mb-2">{data.title || 'IP Title'}</h3>
-                <p className="text-gray-600 text-sm mb-3">
-                  {data.description ? 
-                    `${data.description.substring(0, 150)}...` : 
-                    'IP description will appear here...'
-                  }
-                </p>
-                
-                <div className="flex items-center gap-4 mb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
-                    <span className="text-sm font-medium">{data.creatorName || 'Creator Name'}</span>
-                  </div>
-                  {data.verificationStatus === 'verified' && (
-                    <Badge className="bg-green-100 text-green-800 text-xs">Verified</Badge>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-4">
-                  {data.standardPrice > 0 && (
-                    <div className="text-lg font-bold text-blue-600">
-                      From ${data.standardPrice}
-                    </div>
-                  )}
-                  {data.categories.length > 0 && (
-                    <div className="flex gap-1">
-                      {data.categories.slice(0, 3).map((category: string, index: number) => (
-                        <Badge key={index} variant="outline" className="text-xs">
-                          {category}
-                        </Badge>
-                      ))}
-                      {data.categories.length > 3 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{data.categories.length - 3}
-                        </Badge>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Final Actions */}
       <Card className="bg-gray-50">
