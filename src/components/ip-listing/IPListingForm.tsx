@@ -9,8 +9,8 @@ import { MediaAssetsStep } from './steps/MediaAssetsStep';
 import { CreatorProfileStep } from './steps/CreatorProfileStep';
 import { TokenizationStep } from './steps/TokenizationStep';
 import { CertificateStep } from './steps/CertificateStep';
-import { UsageRightsStep } from './steps/UsageRightsStep';
-import { PricingStep } from './steps/PricingStep';
+import { AdvancedLicensingStep } from './steps/AdvancedLicensingStep';
+import { DynamicPricingStep } from './steps/DynamicPricingStep';
 import { ReviewStep } from './steps/ReviewStep';
 
 interface IPListingData {
@@ -81,6 +81,20 @@ interface IPListingData {
   // Status
   status: 'draft' | 'under-review' | 'published' | 'rejected';
   completionPercentage: number;
+  
+  // Advanced Licensing
+  globalLicense: boolean;
+  selectedRegions: string[];
+  selectedCountries: string[];
+  excludedTerritories: string[];
+  customConditions: string[];
+  numberOfTiers: number;
+  customTiers: string[];
+  territoryPricingEnabled: boolean;
+  autoRuleCheckingEnabled: boolean;
+  detectedRules: string[];
+  customRules: string[];
+  aiPricingSuggestions: string[];
 }
 
 const IPListingForm: React.FC = () => {
@@ -133,17 +147,29 @@ const IPListingForm: React.FC = () => {
     valuationFactors: [],
     trendIndicator: 'stable',
     status: 'draft',
-    completionPercentage: 0
+    completionPercentage: 0,
+    globalLicense: true,
+    selectedRegions: [],
+    selectedCountries: [],
+    excludedTerritories: [],
+    customConditions: [],
+    numberOfTiers: 2,
+    customTiers: [],
+    territoryPricingEnabled: false,
+    autoRuleCheckingEnabled: false,
+    detectedRules: [],
+    customRules: [],
+    aiPricingSuggestions: null
   });
 
   const steps = [
     { title: 'Basic Information', component: BasicInfoStep },
     { title: 'Media Assets', component: MediaAssetsStep },
     { title: 'Creator Profile', component: CreatorProfileStep },
-    { title: 'Tokenization Config', component: TokenizationStep },
+    { title: 'Tokenization & Rules', component: TokenizationStep },
     { title: 'Certificate & Verification', component: CertificateStep },
-    { title: 'Usage Rights', component: UsageRightsStep },
-    { title: 'Pricing Tiers', component: PricingStep },
+    { title: 'Advanced Licensing', component: AdvancedLicensingStep },
+    { title: 'Dynamic Pricing', component: DynamicPricingStep },
     { title: 'Review & Submit', component: ReviewStep }
   ];
 
@@ -276,10 +302,10 @@ const IPListingForm: React.FC = () => {
                   {currentStep === 0 && "Enter basic information about your intellectual property"}
                   {currentStep === 1 && "Upload and preview your media assets"}
                   {currentStep === 2 && "Configure your creator profile settings"}
-                  {currentStep === 3 && "Set up tokenization and blockchain registration"}
+                  {currentStep === 3 && "Set up tokenization with AI-powered rule enforcement"}
                   {currentStep === 4 && "Verify ownership and get certified"}
-                  {currentStep === 5 && "Define usage rights and licensing terms"}
-                  {currentStep === 6 && "Configure pricing tiers and revenue sharing"}
+                  {currentStep === 5 && "Define advanced licensing conditions and territories"}
+                  {currentStep === 6 && "Configure dynamic pricing tiers and revenue strategy"}
                   {currentStep === 7 && "Review everything before submission"}
                 </p>
               </div>
