@@ -6,16 +6,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { 
-  Sparkles, Shield, Globe, MapPin, CreditCard, Download, FileText, Brain,
+  Sparkles, Shield, Globe, MapPin, CreditCard, Upload, FileText, Brain,
   Plus, Trash2, Settings, CheckCircle, AlertTriangle, DollarSign, Search,
-  QrCode, Hash, Calendar, User, Building, Zap
+  QrCode, Hash, Calendar, User, Building, Zap, Lock
 } from 'lucide-react';
 import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
+import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
+import { TerritoryBasedPricing } from '../TerritoryBasedPricing';
+import { AIMarketValuation } from '../AIMarketValuation';
 
 interface EnhancedTokenizationStepProps {
   data: any;
@@ -27,18 +29,16 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
   const [detectedRules, setDetectedRules] = useState(data.detectedRules || []);
   const [customRules, setCustomRules] = useState(data.customRules || []);
   const [territorySearch, setTerritorySearch] = useState('');
-  const [customConditions, setCustomConditions] = useState(data.customConditions || []);
-
-  const regions = [
-    'North America', 'Europe', 'Asia-Pacific', 'Latin America', 
-    'Middle East & Africa', 'Eastern Europe', 'Southeast Asia', 'Oceania'
-  ];
 
   const countries = [
     'United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Italy', 'Spain',
     'Netherlands', 'Sweden', 'Norway', 'Denmark', 'Japan', 'South Korea', 'China',
     'India', 'Australia', 'New Zealand', 'Brazil', 'Mexico', 'Argentina', 'Russia',
-    'South Africa', 'Egypt', 'UAE', 'Saudi Arabia', 'Israel', 'Turkey', 'Poland'
+    'South Africa', 'Egypt', 'UAE', 'Saudi Arabia', 'Israel', 'Turkey', 'Poland',
+    'Switzerland', 'Austria', 'Belgium', 'Portugal', 'Ireland', 'Finland', 'Czech Republic',
+    'Hungary', 'Romania', 'Bulgaria', 'Croatia', 'Greece', 'Slovakia', 'Slovenia',
+    'Lithuania', 'Latvia', 'Estonia', 'Luxembourg', 'Malta', 'Cyprus', 'Iceland',
+    'Thailand', 'Vietnam', 'Philippines', 'Indonesia', 'Malaysia', 'Taiwan', 'Hong Kong'
   ];
 
   const generateTokenId = () => {
@@ -84,20 +84,9 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
     });
   };
 
-  const toggleRegion = (region: string) => {
-    const currentRegions = data.territorySettings?.selectedRegions || [];
-    const updatedRegions = currentRegions.includes(region)
-      ? currentRegions.filter((r: string) => r !== region)
-      : [...currentRegions, region];
-    
-    onChange({
-      ...data,
-      territorySettings: {
-        ...data.territorySettings,
-        selectedRegions: updatedRegions
-      }
-    });
-  };
+  const filteredCountries = countries.filter(country => 
+    country.toLowerCase().includes(territorySearch.toLowerCase())
+  );
 
   const toggleCountry = (country: string) => {
     const currentCountries = data.territorySettings?.selectedCountries || [];
@@ -114,25 +103,71 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
     });
   };
 
-  const addCustomCondition = () => {
-    const newCondition = {
-      id: Date.now(),
-      type: 'Restriction',
-      condition: '',
-      priority: customConditions.length + 1,
-      territorySpecific: false
-    };
-    const updatedConditions = [...customConditions, newCondition];
-    setCustomConditions(updatedConditions);
-    onChange({ ...data, customConditions: updatedConditions });
-  };
-
-  const filteredCountries = countries.filter(country => 
-    country.toLowerCase().includes(territorySearch.toLowerCase())
-  );
-
   return (
     <div className="space-y-8">
+      {/* Critical Instruction */}
+      <Card className="border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-50">
+        <CardContent className="p-6">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-6 w-6 text-amber-600 mt-1" />
+            <div>
+              <h3 className="text-lg font-bold text-amber-800 mb-2">
+                Critical Instruction - Step 1
+              </h3>
+              <p className="text-amber-700">
+                <strong>Before tokenizing your IP, it must first be certified by the IGL Nexus IP Global Registration System.</strong> 
+                This ensures legal and verifiable ownership before any licensing or revenue operations begin. 
+                Upload your IP Registration Certificate Hash below to proceed.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* IP Registration Certificate Hash */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Lock className="h-5 w-5 text-red-600" />
+            IP Registration Certificate Hash
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-start gap-2">
+              <Shield className="h-5 w-5 text-blue-600 mt-0.5" />
+              <div>
+                <h4 className="font-semibold text-blue-800">Security & Verification Note</h4>
+                <p className="text-sm text-blue-700 mt-1">
+                  This hash links your registered IP to its ownership certificate, providing extra security for IP owners and buyers. 
+                  This is separate from the Digital Certificate of Ownership that will be generated upon completion.
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="space-y-3">
+            <Label htmlFor="registrationHash">Registration Certificate Hash</Label>
+            <div className="flex gap-2">
+              <Input
+                id="registrationHash"
+                value={data.registrationCertificateHash || ''}
+                onChange={(e) => onChange({ ...data, registrationCertificateHash: e.target.value })}
+                placeholder="Enter your IP registration certificate hash..."
+                className="font-mono text-sm"
+              />
+              <Button variant="outline" size="sm">
+                <Upload className="h-4 w-4 mr-2" />
+                Upload
+              </Button>
+            </div>
+            <p className="text-xs text-gray-500">
+              Obtain this hash from your original IP registration documentation or legal filing.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* IGL Nexus Tokenization Header */}
       <Card className="border-2 border-dashed border-purple-200 bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50">
         <CardHeader>
@@ -234,6 +269,15 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
             </CardContent>
           </Card>
 
+          {/* Rules Syntax Assistant */}
+          <RulesSyntaxAssistant 
+            customRules={customRules}
+            onRulesChange={(rules) => {
+              setCustomRules(rules);
+              onChange({ ...data, customRules: rules });
+            }}
+          />
+
           {/* Comprehensive Territory & Licensing System */}
           <Card>
             <CardHeader>
@@ -262,44 +306,19 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
 
               {data.territorySettings?.globalLicense === false && (
                 <>
-                  {/* Geographic Regions */}
+                  {/* Worldwide Country Selection */}
                   <div>
-                    <Label className="text-base font-medium mb-3 block">Geographic Regions</Label>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      {regions.map((region) => (
-                        <div
-                          key={region}
-                          onClick={() => toggleRegion(region)}
-                          className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                            data.territorySettings?.selectedRegions?.includes(region)
-                              ? 'border-blue-500 bg-blue-50 text-blue-700'
-                              : 'border-gray-200 hover:border-gray-300'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <div className={`w-3 h-3 rounded-full ${
-                              data.territorySettings?.selectedRegions?.includes(region) ? 'bg-blue-500' : 'bg-gray-300'
-                            }`} />
-                            <span className="text-sm font-medium">{region}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Country Selection */}
-                  <div>
-                    <Label className="text-base font-medium mb-3 block">Individual Countries</Label>
+                    <Label className="text-base font-medium mb-3 block">Individual Countries (Worldwide)</Label>
                     <div className="relative mb-3">
                       <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                       <Input
                         value={territorySearch}
                         onChange={(e) => setTerritorySearch(e.target.value)}
-                        placeholder="Search countries..."
+                        placeholder="Search countries worldwide..."
                         className="pl-10"
                       />
                     </div>
-                    <div className="max-h-40 overflow-y-auto border rounded-lg p-3">
+                    <div className="max-h-60 overflow-y-auto border rounded-lg p-3">
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                         {filteredCountries.map((country) => (
                           <div key={country} className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded">
@@ -315,62 +334,13 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   </div>
                 </>
               )}
-
-              {/* Custom Licensing Conditions */}
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <Label className="text-base font-medium">Custom Licensing Conditions</Label>
-                  <Button onClick={addCustomCondition} variant="outline" size="sm">
-                    <Plus className="h-3 w-3 mr-1" />
-                    Add Condition
-                  </Button>
-                </div>
-                
-                {customConditions.length > 0 && (
-                  <div className="space-y-3">
-                    {customConditions.map((condition: any, index: number) => (
-                      <Card key={condition.id} className="border border-gray-200">
-                        <CardContent className="p-3">
-                          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                            <Select value={condition.type}>
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="Restriction">Restriction</SelectItem>
-                                <SelectItem value="Permission">Permission</SelectItem>
-                                <SelectItem value="Requirement">Requirement</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <div className="md:col-span-2">
-                              <Textarea
-                                value={condition.condition}
-                                placeholder="Enter licensing condition..."
-                                rows={1}
-                              />
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Input
-                                type="number"
-                                value={condition.priority}
-                                placeholder="Priority"
-                                className="w-20"
-                              />
-                              <Button variant="outline" size="sm" className="text-red-600">
-                                <Trash2 className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                )}
-              </div>
             </CardContent>
           </Card>
 
-          {/* Payment Method Selection for Royalties */}
+          {/* Territory-Based Pricing */}
+          <TerritoryBasedPricing data={data} onChange={onChange} />
+
+          {/* Payment Method Selection with Bank Details */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -380,7 +350,11 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {['stripe', 'bank', 'paypal'].map((method) => (
+                {[
+                  { method: 'stripe', title: 'Stripe', description: 'Fast, secure payments' },
+                  { method: 'bank', title: 'Bank Transfer', description: 'Direct bank transfer' },
+                  { method: 'paypal', title: 'PayPal', description: 'PayPal account' }
+                ].map(({ method, title, description }) => (
                   <Card 
                     key={method}
                     className={`cursor-pointer transition-all ${
@@ -392,40 +366,136 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                       <div className="p-3 bg-blue-100 rounded-full w-fit mx-auto mb-2">
                         <CreditCard className="h-6 w-6 text-blue-600" />
                       </div>
-                      <h4 className="font-semibold capitalize">{method}</h4>
-                      <p className="text-sm text-gray-600">
-                        {method === 'stripe' && 'Fast, secure payments'}
-                        {method === 'bank' && 'Direct bank transfer'}
-                        {method === 'paypal' && 'PayPal account'}
-                      </p>
+                      <h4 className="font-semibold">{title}</h4>
+                      <p className="text-sm text-gray-600">{description}</p>
                     </CardContent>
                   </Card>
                 ))}
               </div>
 
-              {/* Royalty Percentage */}
-              <div>
-                <Label className="text-base font-medium">Creator Royalty Percentage</Label>
-                <div className="mt-4 space-y-4">
-                  <Slider
-                    value={[data.royaltyPercentage || 10]}
-                    onValueChange={(value) => onChange({ ...data, royaltyPercentage: value[0] })}
-                    max={15}
-                    min={1}
-                    step={0.5}
-                    className="w-full"
-                  />
-                  <div className="flex justify-between text-sm text-gray-600">
-                    <span>1%</span>
-                    <span className="font-semibold text-lg text-blue-600">
-                      {data.royaltyPercentage || 10}%
-                    </span>
-                    <span>15%</span>
-                  </div>
-                </div>
-              </div>
+              {/* Payment Details Forms */}
+              {data.paymentMethod && (
+                <Card className="bg-gray-50">
+                  <CardHeader>
+                    <CardTitle className="text-lg">
+                      {data.paymentMethod === 'stripe' && 'Stripe Account Details'}
+                      {data.paymentMethod === 'bank' && 'Bank Account Details'}
+                      {data.paymentMethod === 'paypal' && 'PayPal Account Details'}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {data.paymentMethod === 'stripe' && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label>Stripe Account ID</Label>
+                          <Input 
+                            placeholder="acct_..." 
+                            value={data.paymentDetails?.stripeAccountId || ''}
+                            onChange={(e) => onChange({
+                              ...data,
+                              paymentDetails: { ...data.paymentDetails, stripeAccountId: e.target.value }
+                            })}
+                          />
+                        </div>
+                        <div>
+                          <Label>Connected Account Email</Label>
+                          <Input 
+                            type="email" 
+                            placeholder="your@stripe-email.com"
+                            value={data.paymentDetails?.stripeEmail || ''}
+                            onChange={(e) => onChange({
+                              ...data,
+                              paymentDetails: { ...data.paymentDetails, stripeEmail: e.target.value }
+                            })}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {data.paymentMethod === 'bank' && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label>Bank Name</Label>
+                          <Input 
+                            placeholder="Bank of America"
+                            value={data.paymentDetails?.bankName || ''}
+                            onChange={(e) => onChange({
+                              ...data,
+                              paymentDetails: { ...data.paymentDetails, bankName: e.target.value }
+                            })}
+                          />
+                        </div>
+                        <div>
+                          <Label>Account Number</Label>
+                          <Input 
+                            placeholder="**** **** **** 1234"
+                            value={data.paymentDetails?.accountNumber || ''}
+                            onChange={(e) => onChange({
+                              ...data,
+                              paymentDetails: { ...data.paymentDetails, accountNumber: e.target.value }
+                            })}
+                          />
+                        </div>
+                        <div>
+                          <Label>Routing Number</Label>
+                          <Input 
+                            placeholder="123456789"
+                            value={data.paymentDetails?.routingNumber || ''}
+                            onChange={(e) => onChange({
+                              ...data,
+                              paymentDetails: { ...data.paymentDetails, routingNumber: e.target.value }
+                            })}
+                          />
+                        </div>
+                        <div>
+                          <Label>SWIFT Code (International)</Label>
+                          <Input 
+                            placeholder="BOFAUS3N"
+                            value={data.paymentDetails?.swiftCode || ''}
+                            onChange={(e) => onChange({
+                              ...data,
+                              paymentDetails: { ...data.paymentDetails, swiftCode: e.target.value }
+                            })}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {data.paymentMethod === 'paypal' && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label>PayPal Email</Label>
+                          <Input 
+                            type="email" 
+                            placeholder="your@paypal-email.com"
+                            value={data.paymentDetails?.paypalEmail || ''}
+                            onChange={(e) => onChange({
+                              ...data,
+                              paymentDetails: { ...data.paymentDetails, paypalEmail: e.target.value }
+                            })}
+                          />
+                        </div>
+                        <div>
+                          <Label>PayPal Merchant ID (Optional)</Label>
+                          <Input 
+                            placeholder="merchant-id-123"
+                            value={data.paymentDetails?.paypalMerchantId || ''}
+                            onChange={(e) => onChange({
+                              ...data,
+                              paymentDetails: { ...data.paymentDetails, paypalMerchantId: e.target.value }
+                            })}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
             </CardContent>
           </Card>
+
+          {/* AI Market Valuation */}
+          <AIMarketValuation data={data} onChange={onChange} />
 
           {/* Digital Certificate of Ownership Preview */}
           <DigitalCertificatePreview data={data} />
@@ -444,16 +514,18 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   <div>{"{"}</div>
                   <div className="ml-4">"nexusId": "{data.tokenId || generateTokenId()}",</div>
                   <div className="ml-4">"certificateId": "{data.certificateId || 'CERT-' + Date.now()}",</div>
+                  <div className="ml-4">"registrationHash": "{data.registrationCertificateHash || 'PENDING'}",</div>
                   <div className="ml-4">"title": "{data.title || 'Your IP Title'}",</div>
                   <div className="ml-4">"creator": "{data.creatorName}",</div>
                   <div className="ml-4">"paymentMethod": "{data.paymentMethod || 'stripe'}",</div>
                   <div className="ml-4">"royalty": {data.royaltyPercentage || 10},</div>
                   <div className="ml-4">"globalLicense": {data.territorySettings?.globalLicense !== false ? 'true' : 'false'},</div>
-                  <div className="ml-4">"territories": {JSON.stringify(data.territorySettings?.selectedRegions || [])},</div>
+                  <div className="ml-4">"territories": {JSON.stringify(data.territorySettings?.selectedCountries || [])},</div>
                   <div className="ml-4">"ruleEnforcement": {data.autoRuleCheckingEnabled ? 'true' : 'false'},</div>
                   <div className="ml-4">"detectedRules": {JSON.stringify(detectedRules.length)},</div>
-                  <div className="ml-4">"customConditions": {JSON.stringify(customConditions.length)},</div>
+                  <div className="ml-4">"customRules": {JSON.stringify(customRules.length)},</div>
                   <div className="ml-4">"certificateGenerated": {data.certificateGenerated ? 'true' : 'false'},</div>
+                  <div className="ml-4">"estimatedValue": {data.estimatedValue || 0},</div>
                   <div className="ml-4">"timestamp": "{new Date().toISOString()}",</div>
                   <div className="ml-4">"nexusNetwork": "IGL Global Registry",</div>
                   <div className="ml-4">"legalStatus": "Enforceable Digital Certificate"</div>
