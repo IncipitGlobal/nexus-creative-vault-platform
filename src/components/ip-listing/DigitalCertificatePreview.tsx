@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { QrCode, Download, Shield, Calendar, Hash, User, FileText } from 'lucide-react';
+import { CertificatePreviewModal } from './CertificatePreviewModal';
 
 interface DigitalCertificatePreviewProps {
   data: any;
@@ -19,7 +20,7 @@ export const DigitalCertificatePreview: React.FC<DigitalCertificatePreviewProps>
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Shield className="h-5 w-5 text-gold-500" />
+          <Shield className="h-5 w-5 text-blue-600" />
           Digital Certificate of Ownership Preview
         </CardTitle>
       </CardHeader>
@@ -44,7 +45,7 @@ export const DigitalCertificatePreview: React.FC<DigitalCertificatePreviewProps>
                 <p className="text-blue-600">IGL Nexus Global Registry</p>
               </div>
             </div>
-            <Badge className="bg-gold-100 text-gold-800 border-gold-300">
+            <Badge className="bg-blue-100 text-blue-800 border-blue-300">
               Blockchain-Verified • Legally Enforceable
             </Badge>
           </div>
@@ -153,10 +154,12 @@ export const DigitalCertificatePreview: React.FC<DigitalCertificatePreviewProps>
             <Download className="h-4 w-4 mr-2" />
             Download PDF Certificate
           </Button>
-          <Button variant="outline" className="flex-1">
-            <FileText className="h-4 w-4 mr-2" />
-            Preview Full Certificate
-          </Button>
+          <CertificatePreviewModal data={data}>
+            <Button variant="outline" className="flex-1">
+              <FileText className="h-4 w-4 mr-2" />
+              Preview Full Certificate
+            </Button>
+          </CertificatePreviewModal>
         </div>
 
         {!data.certificateGenerated && (

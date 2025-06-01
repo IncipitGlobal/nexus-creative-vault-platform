@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Check, Edit, Eye, User, Shield, Settings, DollarSign, Sparkles } from 'lucide-react';
+import { Check, Edit, Eye, User, Shield, Settings, DollarSign, Sparkles, AlertTriangle } from 'lucide-react';
 import { MarketplacePreview } from '../MarketplacePreview';
+import { toast } from '@/components/ui/sonner';
 
 interface ReviewStepProps {
   data: any;
@@ -11,6 +12,8 @@ interface ReviewStepProps {
 }
 
 export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
+  const [isTokenizing, setIsTokenizing] = useState(false);
+
   const sections = [
     {
       title: 'Basic Information',
@@ -131,6 +134,57 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
   const { completed, total } = getCompletionStatus();
   const isComplete = completed === total;
 
+  const handleTokenizeIP = async () => {
+    setIsTokenizing(true);
+    
+    // Show minting process toast
+    toast("🚀 Tokenization Process Started", {
+      description: "Creating immutable blockchain record...",
+      duration: 4000,
+    });
+
+    try {
+      // Simulate tokenization process
+      await new Promise(resolve => setTimeout(resolve, 4000));
+      
+      // Generate unique token hash
+      const tokenHash = `0x${Math.random().toString(16).substr(2, 64)}`;
+      const certificateId = `CERT-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      // Update data with tokenization results
+      onChange({
+        ...data,
+        tokenHash,
+        certificateId,
+        certificateGenerated: true,
+        status: 'tokenized',
+        tokenizationDate: new Date().toISOString()
+      });
+
+      // Success toast with styled hash
+      toast("✅ IP Successfully Tokenized!", {
+        description: (
+          <div className="space-y-2">
+            <p>Your intellectual property has been permanently recorded on the blockchain.</p>
+            <div className="bg-gray-100 p-2 rounded font-mono text-xs">
+              {tokenHash}
+            </div>
+          </div>
+        ),
+        duration: 8000,
+      });
+
+    } catch (error) {
+      // Error toast
+      toast("❌ Tokenization Failed", {
+        description: "Please try again or contact support if the issue persists.",
+        duration: 5000,
+      });
+    } finally {
+      setIsTokenizing(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Marketplace Preview - Featured at Top */}
@@ -145,16 +199,16 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
             </div>
             <div className="flex-1">
               <h3 className={`text-lg font-semibold ${isComplete ? 'text-green-900' : 'text-yellow-900'}`}>
-                {isComplete ? (data.userVerified ? 'Ready for Direct Publishing!' : 'Ready for Review!') : 'Almost There!'}
+                {isComplete ? (data.userVerified ? 'Ready for Direct Publishing!' : 'Ready for Tokenization!') : 'Almost There!'}
               </h3>
               <p className={`${isComplete ? 'text-green-700' : 'text-yellow-700'}`}>
                 {completed}/{total} required fields completed
-                {!isComplete && ' - Please complete the missing information before submitting'}
+                {!isComplete && ' - Please complete the missing information before tokenizing'}
               </p>
               {isComplete && data.userVerified && (
                 <div className="mt-2">
                   <Badge className="bg-blue-100 text-blue-800">
-                    Verified Creator - Skip Review Process
+                    Verified Creator - Direct Tokenization
                   </Badge>
                 </div>
               )}
@@ -227,22 +281,45 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
         })}
       </div>
 
-      {/* Enhanced Final Actions with Verification Flow */}
+      {/* Tokenization Warning */}
+      {isComplete && (
+        <Card className="bg-amber-50 border-amber-200">
+          <CardContent className="p-6">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="h-6 w-6 text-amber-600 mt-0.5" />
+              <div>
+                <h4 className="font-semibold text-amber-800 mb-2">Important: Tokenization is Final</h4>
+                <p className="text-sm text-amber-700 mb-4">
+                  Please verify all licensing and agreement information before proceeding. Once tokenized, your IP content becomes an immutable blockchain record and cannot be edited. Ensure all details are accurate as this will be permanently recorded.
+                </p>
+                <ul className="text-sm text-amber-700 space-y-1">
+                  <li>• All pricing tiers and territory selections will be locked</li>
+                  <li>• Payment methods and royalty percentages become final</li>
+                  <li>• Usage rights and licensing terms cannot be modified</li>
+                  <li>• Digital certificate will be immediately generated and distributed</li>
+                </ul>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Enhanced Final Actions with Tokenization Flow */}
       <Card className="bg-gray-50">
         <CardContent className="p-6">
           <h4 className="font-semibold mb-3">
-            {data.userVerified ? 'Direct Publishing' : 'Review Process'}
+            {data.userVerified ? 'Direct Tokenization' : 'IP Tokenization Process'}
           </h4>
           
           {data.userVerified ? (
             <div className="space-y-2 text-sm text-gray-600 mb-4">
               <div className="flex items-start gap-2">
                 <Check className="h-4 w-4 text-green-600 mt-0.5" />
-                <span>Verified creator status - immediate marketplace publishing</span>
+                <span>Verified creator status - immediate blockchain tokenization</span>
               </div>
               <div className="flex items-start gap-2">
                 <Check className="h-4 w-4 text-green-600 mt-0.5" />
-                <span>Digital certificate generated instantly upon submission</span>
+                <span>Digital certificate generated instantly upon tokenization</span>
               </div>
               <div className="flex items-start gap-2">
                 <Check className="h-4 w-4 text-green-600 mt-0.5" />
@@ -253,15 +330,15 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
             <div className="space-y-2 text-sm text-gray-600 mb-4">
               <div className="flex items-start gap-2">
                 <Check className="h-4 w-4 text-blue-600 mt-0.5" />
-                <span>Your IP will be reviewed by our team within 24-48 hours</span>
+                <span>IP tokenized immediately with immutable blockchain record</span>
               </div>
               <div className="flex items-start gap-2">
                 <Check className="h-4 w-4 text-blue-600 mt-0.5" />
-                <span>Certificate generated upon approval</span>
+                <span>Certificate generated upon successful tokenization</span>
               </div>
               <div className="flex items-start gap-2">
                 <Check className="h-4 w-4 text-blue-600 mt-0.5" />
-                <span>Email notifications about review status</span>
+                <span>Automatic email delivery with download links</span>
               </div>
             </div>
           )}
@@ -271,10 +348,21 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
               Save as Draft
             </Button>
             <Button 
-              className={`flex-1 ${data.userVerified ? 'bg-green-600 hover:bg-green-700' : ''}`}
-              disabled={!isComplete}
+              className={`flex-1 ${data.userVerified ? 'bg-green-600 hover:bg-green-700' : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700'}`}
+              disabled={!isComplete || isTokenizing}
+              onClick={handleTokenizeIP}
             >
-              {data.userVerified ? 'Publish to Marketplace' : 'Submit for Review'}
+              {isTokenizing ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  Tokenizing...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  Tokenize IP License
+                </>
+              )}
             </Button>
           </div>
         </CardContent>

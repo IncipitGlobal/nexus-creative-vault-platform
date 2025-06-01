@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Globe, MapPin, Search, Info, Zap, Calculator } from 'lucide-react';
+import { Globe, MapPin, Search, Info, Zap, Calculator, X } from 'lucide-react';
 
 interface TerritorySelectorProps {
   data: any;
@@ -22,6 +22,8 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
   const [countrySearch, setCountrySearch] = useState('');
   const [exclusionSearch, setExclusionSearch] = useState('');
   const [aiSuggestions, setAiSuggestions] = useState<any>(null);
+  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
+  const [selectedExclusionRegions, setSelectedExclusionRegions] = useState<string[]>([]);
 
   const geographicZones = [
     {
@@ -86,23 +88,81 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
     country.toLowerCase().includes(exclusionSearch.toLowerCase())
   );
 
-  const selectRegion = (zone: any) => {
+  const toggleRegion = (zone: any) => {
     if (data.territorySettings?.globalLicense) return;
 
     const currentCountries = data.territorySettings?.selectedCountries || [];
-    const newCountries = [...new Set([...currentCountries, ...zone.countries])];
+    const isRegionSelected = selectedRegions.includes(zone.name);
 
-    onChange({
-      ...data,
-      territorySettings: {
-        ...data.territorySettings,
-        selectedCountries: newCountries,
-        selectedRegions: [...(data.territorySettings?.selectedRegions || []), zone.name]
-      }
+    if (isRegionSelected) {
+      // Deselect region - remove all countries from this region
+      const updatedCountries = currentCountries.filter((country: string) => 
+        !zone.countries.includes(country)
+      );
+      const updatedRegions = selectedRegions.filter(r => r !== zone.name);
+      
+      setSelectedRegions(updatedRegions);
+      updateTerritoryData(updatedCountries, updatedRegions);
+    } else {
+      // Select region - add all countries from this region
+      const newCountries = [...new Set([...currentCountries, ...zone.countries])];
+      const updatedRegions = [...selectedRegions, zone.name];
+      
+      setSelectedRegions(updatedRegions);
+      updateTerritoryData(newCountries, updatedRegions);
+      generateAISuggestions(newCountries, zone);
+    }
+  };
+
+  const toggleExclusionRegion = (zone: any) => {
+    const currentExclusions = data.territorySettings?.excludedTerritories || [];
+    const isRegionSelected = selectedExclusionRegions.includes(zone.name);
+
+    if (isRegionSelected) {
+      // Deselect region - remove all countries from exclusion
+      const updatedExclusions = currentExclusions.filter((country: string) => 
+        !zone.countries.includes(country)
+      );
+      const updatedRegions = selectedExclusionRegions.filter(r => r !== zone.name);
+      
+      setSelectedExclusionRegions(updatedRegions);
+      updateExclusionData(updatedExclusions);
+    } else {
+      // Select region - add all countries to exclusion
+      const newExclusions = [...new Set([...currentExclusions, ...zone.countries])];
+      const updatedRegions = [...selectedExclusionRegions, zone.name];
+      
+      setSelectedExclusionRegions(updatedRegions);
+      updateExclusionData(newExclusions);
+    }
+  };
+
+  const removeCountryTag = (country: string) => {
+    const currentCountries = data.territorySettings?.selectedCountries || [];
+    const updatedCountries = currentCountries.filter((c: string) => c !== country);
+    
+    // Check if this affects any selected regions
+    const updatedRegions = selectedRegions.filter(regionName => {
+      const region = geographicZones.find(z => z.name === regionName);
+      return region ? region.countries.every(c => updatedCountries.includes(c)) : false;
     });
+    
+    setSelectedRegions(updatedRegions);
+    updateTerritoryData(updatedCountries, updatedRegions);
+  };
 
-    // Trigger AI suggestions
-    generateAISuggestions(newCountries, zone);
+  const removeExclusionTag = (country: string) => {
+    const currentExclusions = data.territorySettings?.excludedTerritories || [];
+    const updatedExclusions = currentExclusions.filter((c: string) => c !== country);
+    
+    // Check if this affects any selected exclusion regions
+    const updatedRegions = selectedExclusionRegions.filter(regionName => {
+      const region = geographicZones.find(z => z.name === regionName);
+      return region ? region.countries.every(c => updatedExclusions.includes(c)) : false;
+    });
+    
+    setSelectedExclusionRegions(updatedRegions);
+    updateExclusionData(updatedExclusions);
   };
 
   const toggleCountry = (country: string) => {
@@ -113,13 +173,13 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
       ? currentCountries.filter((c: string) => c !== country)
       : [...currentCountries, country];
 
-    onChange({
-      ...data,
-      territorySettings: {
-        ...data.territorySettings,
-        selectedCountries: updatedCountries
-      }
-    });
+    // Update region selections based on country changes
+    const updatedRegions = geographicZones
+      .filter(zone => zone.countries.every(c => updatedCountries.includes(c)))
+      .map(zone => zone.name);
+
+    setSelectedRegions(updatedRegions);
+    updateTerritoryData(updatedCountries, updatedRegions);
   };
 
   const toggleExcludedCountry = (country: string) => {
@@ -128,11 +188,26 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
       ? currentExclusions.filter((c: string) => c !== country)
       : [...currentExclusions, country];
 
+    updateExclusionData(updatedExclusions);
+  };
+
+  const updateTerritoryData = (countries: string[], regions: string[]) => {
     onChange({
       ...data,
       territorySettings: {
         ...data.territorySettings,
-        excludedTerritories: updatedExclusions
+        selectedCountries: countries,
+        selectedRegions: regions
+      }
+    });
+  };
+
+  const updateExclusionData = (exclusions: string[]) => {
+    onChange({
+      ...data,
+      territorySettings: {
+        ...data.territorySettings,
+        excludedTerritories: exclusions
       }
     });
   };
@@ -230,45 +305,74 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
                 Select entire regions to automatically include all countries within that zone.
               </p>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {geographicZones.map((zone) => (
-                  <TooltipProvider key={zone.name}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="outline"
-                          onClick={() => selectRegion(zone)}
-                          className={`p-4 h-auto flex flex-col items-center gap-2 ${zone.color} hover:opacity-80`}
-                          disabled={data.territorySettings?.globalLicense}
-                        >
-                          <div className="font-semibold text-center text-xs leading-tight">
-                            {zone.name}
-                          </div>
-                          <Badge variant="secondary" className="text-xs">
-                            {zone.countries.length} countries
-                          </Badge>
-                          {zone.adjustment !== 0 && (
-                            <div className="flex items-center gap-1 text-xs">
-                              <Info className="h-3 w-3" />
-                              {zone.adjustment > 0 ? '+' : ''}{zone.adjustment}%
+                {geographicZones.map((zone) => {
+                  const isSelected = selectedRegions.includes(zone.name);
+                  return (
+                    <TooltipProvider key={zone.name}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="outline"
+                            onClick={() => toggleRegion(zone)}
+                            className={`p-4 h-auto flex flex-col items-center gap-2 transition-all ${
+                              isSelected 
+                                ? 'ring-2 ring-blue-500 bg-blue-50 border-blue-300' 
+                                : zone.color
+                            } hover:opacity-80`}
+                            disabled={data.territorySettings?.globalLicense}
+                          >
+                            <div className="font-semibold text-center text-xs leading-tight">
+                              {zone.name}
                             </div>
-                          )}
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <div className="max-w-xs">
-                          <p className="font-semibold mb-1">{zone.name}</p>
-                          <p className="text-xs mb-2">Includes: {zone.countries.slice(0, 5).join(', ')}{zone.countries.length > 5 ? '...' : ''}</p>
-                          {zone.adjustment !== 0 && (
-                            <p className="text-xs">Default adjustment: {zone.adjustment > 0 ? '+' : ''}{zone.adjustment}% based on regional market conditions</p>
-                          )}
-                        </div>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                ))}
+                            <Badge variant="secondary" className="text-xs">
+                              {zone.countries.length} countries
+                            </Badge>
+                            {zone.adjustment !== 0 && (
+                              <div className="flex items-center gap-1 text-xs">
+                                <Info className="h-3 w-3" />
+                                {zone.adjustment > 0 ? '+' : ''}{zone.adjustment}%
+                              </div>
+                            )}
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <div className="max-w-xs">
+                            <p className="font-semibold mb-1">{zone.name}</p>
+                            <p className="text-xs mb-2">Includes: {zone.countries.slice(0, 5).join(', ')}{zone.countries.length > 5 ? '...' : ''}</p>
+                            {zone.adjustment !== 0 && (
+                              <p className="text-xs">Default adjustment: {zone.adjustment > 0 ? '+' : ''}{zone.adjustment}% based on regional market conditions</p>
+                            )}
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  );
+                })}
               </div>
             </CardContent>
           </Card>
+
+          {/* Selected Countries Tags */}
+          {data.territorySettings?.selectedCountries?.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Selected Countries ({data.territorySettings.selectedCountries.length})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-2">
+                  {data.territorySettings.selectedCountries.map((country: string) => (
+                    <Badge key={country} variant="secondary" className="text-xs flex items-center gap-1">
+                      {country}
+                      <X 
+                        className="h-3 w-3 cursor-pointer hover:text-red-500" 
+                        onClick={() => removeCountryTag(country)}
+                      />
+                    </Badge>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Individual Countries */}
           <Card>
@@ -304,24 +408,6 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
                   ))}
                 </div>
               </div>
-
-              {data.territorySettings?.selectedCountries?.length > 0 && (
-                <div className="mt-4">
-                  <Label className="text-sm font-medium">Selected Countries ({data.territorySettings.selectedCountries.length}):</Label>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {data.territorySettings.selectedCountries.slice(0, 10).map((country: string) => (
-                      <Badge key={country} variant="secondary" className="text-xs">
-                        {country}
-                      </Badge>
-                    ))}
-                    {data.territorySettings.selectedCountries.length > 10 && (
-                      <Badge variant="outline" className="text-xs">
-                        +{data.territorySettings.selectedCountries.length - 10} more
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              )}
             </CardContent>
           </Card>
 
@@ -337,6 +423,32 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
               <p className="text-sm text-gray-600">
                 Explicitly exclude specific countries from licensing, even if selected in regions or globally.
               </p>
+              
+              {/* Exclusion Regions */}
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Exclude Entire Regions</Label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {geographicZones.map((zone) => {
+                    const isSelected = selectedExclusionRegions.includes(zone.name);
+                    return (
+                      <Button
+                        key={zone.name}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => toggleExclusionRegion(zone)}
+                        className={`text-xs ${
+                          isSelected 
+                            ? 'ring-2 ring-red-500 bg-red-50 border-red-300 text-red-700' 
+                            : 'text-gray-600 hover:bg-red-50'
+                        }`}
+                        disabled={data.territorySettings?.globalLicense}
+                      >
+                        {zone.name}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
               
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
@@ -364,13 +476,20 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
                 </div>
               </div>
 
+              {/* Excluded Countries Tags */}
               {data.territorySettings?.excludedTerritories?.length > 0 && (
                 <div className="mt-4">
-                  <Label className="text-sm font-medium text-red-600">Excluded Countries ({data.territorySettings.excludedTerritories.length}):</Label>
-                  <div className="flex flex-wrap gap-2 mt-2">
+                  <Label className="text-sm font-medium text-red-600 mb-2 block">
+                    Excluded Countries ({data.territorySettings.excludedTerritories.length})
+                  </Label>
+                  <div className="flex flex-wrap gap-2">
                     {data.territorySettings.excludedTerritories.map((country: string) => (
-                      <Badge key={country} variant="destructive" className="text-xs">
+                      <Badge key={country} variant="destructive" className="text-xs flex items-center gap-1">
                         {country}
+                        <X 
+                          className="h-3 w-3 cursor-pointer hover:text-white" 
+                          onClick={() => removeExclusionTag(country)}
+                        />
                       </Badge>
                     ))}
                   </div>
