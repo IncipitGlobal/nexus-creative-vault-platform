@@ -178,7 +178,6 @@ const IPListingForm: React.FC = () => {
     autoRuleCheckingEnabled: false,
     detectedRules: [],
     customRules: [],
-    aiPricingSuggestions: null,
     
     // New consolidated fields
     paymentMethod: 'stripe',
