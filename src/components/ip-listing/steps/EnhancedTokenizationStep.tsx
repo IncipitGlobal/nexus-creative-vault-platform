@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -6,9 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
 import { 
   Sparkles, Shield, Globe, MapPin, CreditCard, Upload, FileText, Brain,
   Plus, Trash2, Settings, CheckCircle, AlertTriangle, DollarSign, Search,
@@ -16,6 +12,7 @@ import {
 } from 'lucide-react';
 import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
 import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
+import { TerritorySelector } from '../TerritorySelector';
 import { TerritoryBasedPricing } from '../TerritoryBasedPricing';
 import { AIMarketValuation } from '../AIMarketValuation';
 
@@ -28,18 +25,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
   const [showRuleAnalysis, setShowRuleAnalysis] = useState(false);
   const [detectedRules, setDetectedRules] = useState(data.detectedRules || []);
   const [customRules, setCustomRules] = useState(data.customRules || []);
-  const [territorySearch, setTerritorySearch] = useState('');
-
-  const countries = [
-    'United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Italy', 'Spain',
-    'Netherlands', 'Sweden', 'Norway', 'Denmark', 'Japan', 'South Korea', 'China',
-    'India', 'Australia', 'New Zealand', 'Brazil', 'Mexico', 'Argentina', 'Russia',
-    'South Africa', 'Egypt', 'UAE', 'Saudi Arabia', 'Israel', 'Turkey', 'Poland',
-    'Switzerland', 'Austria', 'Belgium', 'Portugal', 'Ireland', 'Finland', 'Czech Republic',
-    'Hungary', 'Romania', 'Bulgaria', 'Croatia', 'Greece', 'Slovakia', 'Slovenia',
-    'Lithuania', 'Latvia', 'Estonia', 'Luxembourg', 'Malta', 'Cyprus', 'Iceland',
-    'Thailand', 'Vietnam', 'Philippines', 'Indonesia', 'Malaysia', 'Taiwan', 'Hong Kong'
-  ];
 
   const generateTokenId = () => {
     const timestamp = Date.now();
@@ -81,25 +66,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
       ...data,
       detectedRules: mockRules,
       autoRuleCheckingEnabled: true
-    });
-  };
-
-  const filteredCountries = countries.filter(country => 
-    country.toLowerCase().includes(territorySearch.toLowerCase())
-  );
-
-  const toggleCountry = (country: string) => {
-    const currentCountries = data.territorySettings?.selectedCountries || [];
-    const updatedCountries = currentCountries.includes(country)
-      ? currentCountries.filter((c: string) => c !== country)
-      : [...currentCountries, country];
-    
-    onChange({
-      ...data,
-      territorySettings: {
-        ...data.territorySettings,
-        selectedCountries: updatedCountries
-      }
     });
   };
 
@@ -278,64 +244,8 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
             }}
           />
 
-          {/* Comprehensive Territory & Licensing System */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Globe className="h-5 w-5 text-green-500" />
-                Territory Selection & Licensing Control
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Global License Toggle */}
-              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
-                <div>
-                  <h4 className="font-semibold text-green-800">Global Worldwide License</h4>
-                  <p className="text-sm text-green-600">
-                    Allow unrestricted worldwide use (overrides territorial selections)
-                  </p>
-                </div>
-                <Switch
-                  checked={data.territorySettings?.globalLicense !== false}
-                  onCheckedChange={(checked) => onChange({ 
-                    ...data, 
-                    territorySettings: { ...data.territorySettings, globalLicense: checked }
-                  })}
-                />
-              </div>
-
-              {data.territorySettings?.globalLicense === false && (
-                <>
-                  {/* Worldwide Country Selection */}
-                  <div>
-                    <Label className="text-base font-medium mb-3 block">Individual Countries (Worldwide)</Label>
-                    <div className="relative mb-3">
-                      <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        value={territorySearch}
-                        onChange={(e) => setTerritorySearch(e.target.value)}
-                        placeholder="Search countries worldwide..."
-                        className="pl-10"
-                      />
-                    </div>
-                    <div className="max-h-60 overflow-y-auto border rounded-lg p-3">
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                        {filteredCountries.map((country) => (
-                          <div key={country} className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded">
-                            <Checkbox
-                              checked={data.territorySettings?.selectedCountries?.includes(country)}
-                              onCheckedChange={() => toggleCountry(country)}
-                            />
-                            <span className="text-sm">{country}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
+          {/* Territory Selection & Licensing Control */}
+          <TerritorySelector data={data} onChange={onChange} />
 
           {/* Territory-Based Pricing */}
           <TerritoryBasedPricing data={data} onChange={onChange} />
@@ -526,6 +436,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   <div className="ml-4">"customRules": {JSON.stringify(customRules.length)},</div>
                   <div className="ml-4">"certificateGenerated": {data.certificateGenerated ? 'true' : 'false'},</div>
                   <div className="ml-4">"estimatedValue": {data.estimatedValue || 0},</div>
+                  <div className="ml-4">"estimatedTerritoryRevenue": {data.estimatedTerritoryRevenue || 0},</div>
                   <div className="ml-4">"timestamp": "{new Date().toISOString()}",</div>
                   <div className="ml-4">"nexusNetwork": "IGL Global Registry",</div>
                   <div className="ml-4">"legalStatus": "Enforceable Digital Certificate"</div>
