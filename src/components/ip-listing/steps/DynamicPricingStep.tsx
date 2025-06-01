@@ -202,7 +202,20 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
         territoryImpact: `Territory settings ${data.territorySettings?.globalLicense ? 'increase' : 'maintain'} base pricing`,
         paymentMethodFees: data.paymentMethod === 'stripe' ? '2.9%' : data.paymentMethod === 'paypal' ? '3.5%' : '0%',
         recommendedAdjustment: data.territorySettings?.globalLicense ? '+20-30%' : 'Base pricing'
-      }
+      },
+      // Add the missing properties that the UI expects
+      market_position: 'Premium',
+      competitor_average: '$450-850',
+      recommended_adjustments: [
+        'Consider territory-based pricing adjustments',
+        'Factor in payment method fees',
+        'Align with global vs regional licensing'
+      ],
+      price_psychology: [
+        'Use charm pricing (e.g., $299 vs $300)',
+        'Create clear value tiers',
+        'Highlight most popular option'
+      ]
     };
     
     onChange({
@@ -296,15 +309,15 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                     <div>
                       <strong>Territory Impact:</strong>
-                      <p className="text-gray-600">{data.aiPricingSuggestions.marketAnalysis.territoryImpact}</p>
+                      <p className="text-gray-600">{data.aiPricingSuggestions.marketAnalysis?.territoryImpact}</p>
                     </div>
                     <div>
                       <strong>Payment Method Fees:</strong>
-                      <p className="text-gray-600">{data.aiPricingSuggestions.marketAnalysis.paymentMethodFees}</p>
+                      <p className="text-gray-600">{data.aiPricingSuggestions.marketAnalysis?.paymentMethodFees}</p>
                     </div>
                     <div>
                       <strong>Recommended Adjustment:</strong>
-                      <p className="text-gray-600">{data.aiPricingSuggestions.marketAnalysis.recommendedAdjustment}</p>
+                      <p className="text-gray-600">{data.aiPricingSuggestions.marketAnalysis?.recommendedAdjustment}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -313,6 +326,72 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
           )}
         </CardContent>
       </Card>
+
+      {/* AI Pricing Assistant */}
+      {showPricingAssistant && data.aiPricingSuggestions && (
+        <Card className="border-2 border-blue-200 bg-blue-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Brain className="h-5 w-5 text-blue-600" />
+              AI Pricing Intelligence
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="bg-white">
+                <CardContent className="p-4">
+                  <h4 className="font-semibold text-blue-800 mb-2">Market Position</h4>
+                  <div className="text-2xl font-bold text-blue-600">
+                    {data.aiPricingSuggestions.market_position || 'Premium'}
+                  </div>
+                  <p className="text-sm text-gray-600">Based on feature analysis</p>
+                </CardContent>
+              </Card>
+              <Card className="bg-white">
+                <CardContent className="p-4">
+                  <h4 className="font-semibold text-blue-800 mb-2">Competitor Range</h4>
+                  <div className="text-2xl font-bold text-blue-600">
+                    {data.aiPricingSuggestions.competitor_average || '$450-850'}
+                  </div>
+                  <p className="text-sm text-gray-600">Similar IP pricing</p>
+                </CardContent>
+              </Card>
+              <Card className="bg-white">
+                <CardContent className="p-4">
+                  <h4 className="font-semibold text-blue-800 mb-2">Optimization</h4>
+                  <div className="text-2xl font-bold text-green-600">+23%</div>
+                  <p className="text-sm text-gray-600">Revenue potential</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <h4 className="font-semibold mb-2">AI Recommendations</h4>
+                <div className="space-y-2">
+                  {(data.aiPricingSuggestions.recommended_adjustments || []).map((rec: string, index: number) => (
+                    <div key={index} className="flex items-start gap-2 text-sm">
+                      <TrendingUp className="h-3 w-3 text-green-500 mt-1" />
+                      <span>{rec}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-2">Price Psychology Tips</h4>
+                <div className="space-y-2">
+                  {(data.aiPricingSuggestions.price_psychology || []).map((tip: string, index: number) => (
+                    <div key={index} className="flex items-start gap-2 text-sm">
+                      <Target className="h-3 w-3 text-blue-500 mt-1" />
+                      <span>{tip}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Tier Selection & Management */}
       <Card>
@@ -406,72 +485,6 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
           </div>
         </CardContent>
       </Card>
-
-      {/* AI Pricing Assistant */}
-      {showPricingAssistant && data.aiPricingSuggestions && (
-        <Card className="border-2 border-blue-200 bg-blue-50">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Brain className="h-5 w-5 text-blue-600" />
-              AI Pricing Intelligence
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="bg-white">
-                <CardContent className="p-4">
-                  <h4 className="font-semibold text-blue-800 mb-2">Market Position</h4>
-                  <div className="text-2xl font-bold text-blue-600">
-                    {data.aiPricingSuggestions.market_position}
-                  </div>
-                  <p className="text-sm text-gray-600">Based on feature analysis</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-white">
-                <CardContent className="p-4">
-                  <h4 className="font-semibold text-blue-800 mb-2">Competitor Range</h4>
-                  <div className="text-2xl font-bold text-blue-600">
-                    {data.aiPricingSuggestions.competitor_average}
-                  </div>
-                  <p className="text-sm text-gray-600">Similar IP pricing</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-white">
-                <CardContent className="p-4">
-                  <h4 className="font-semibold text-blue-800 mb-2">Optimization</h4>
-                  <div className="text-2xl font-bold text-green-600">+23%</div>
-                  <p className="text-sm text-gray-600">Revenue potential</p>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <h4 className="font-semibold mb-2">AI Recommendations</h4>
-                <div className="space-y-2">
-                  {data.aiPricingSuggestions.recommended_adjustments.map((rec: string, index: number) => (
-                    <div key={index} className="flex items-start gap-2 text-sm">
-                      <TrendingUp className="h-3 w-3 text-green-500 mt-1" />
-                      <span>{rec}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <h4 className="font-semibold mb-2">Price Psychology Tips</h4>
-                <div className="space-y-2">
-                  {data.aiPricingSuggestions.price_psychology.map((tip: string, index: number) => (
-                    <div key={index} className="flex items-start gap-2 text-sm">
-                      <Target className="h-3 w-3 text-blue-500 mt-1" />
-                      <span>{tip}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Custom Tier Builder */}
       {customTiers.length > 0 && (
