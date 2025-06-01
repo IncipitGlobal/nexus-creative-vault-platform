@@ -7,9 +7,7 @@ import { Check, ChevronLeft, ChevronRight, Save, Eye } from 'lucide-react';
 import { BasicInfoStep } from './steps/BasicInfoStep';
 import { MediaAssetsStep } from './steps/MediaAssetsStep';
 import { CreatorProfileStep } from './steps/CreatorProfileStep';
-import { TokenizationStep } from './steps/TokenizationStep';
-import { CertificateStep } from './steps/CertificateStep';
-import { AdvancedLicensingStep } from './steps/AdvancedLicensingStep';
+import { EnhancedTokenizationStep } from './steps/EnhancedTokenizationStep';
 import { DynamicPricingStep } from './steps/DynamicPricingStep';
 import { ReviewStep } from './steps/ReviewStep';
 
@@ -95,6 +93,28 @@ interface IPListingData {
   detectedRules: string[];
   customRules: string[];
   aiPricingSuggestions: string[];
+  
+  // Enhanced tokenization fields
+  paymentMethod: 'stripe' | 'bank' | 'paypal';
+  paymentDetails: object;
+  certificateId: string;
+  certificateGenerated: boolean;
+  userVerified: boolean;
+  
+  // Territory and licensing consolidation
+  territorySettings: {
+    globalLicense: boolean;
+    selectedRegions: string[];
+    selectedCountries: string[];
+    excludedTerritories: string[];
+  };
+  
+  // AI pricing suggestions with territory data
+  aiPricingSuggestions: {
+    territories: string[];
+    suggestions: object[];
+    marketAnalysis: object;
+  };
 }
 
 const IPListingForm: React.FC = () => {
@@ -159,18 +179,36 @@ const IPListingForm: React.FC = () => {
     autoRuleCheckingEnabled: false,
     detectedRules: [],
     customRules: [],
-    aiPricingSuggestions: null
+    aiPricingSuggestions: null,
+    
+    // New consolidated fields
+    paymentMethod: 'stripe',
+    paymentDetails: {},
+    certificateId: '',
+    certificateGenerated: false,
+    userVerified: false, // This would come from Supabase user profile
+    
+    territorySettings: {
+      globalLicense: true,
+      selectedRegions: [],
+      selectedCountries: [],
+      excludedTerritories: []
+    },
+    
+    aiPricingSuggestions: {
+      territories: [],
+      suggestions: [],
+      marketAnalysis: {}
+    }
   });
 
   const steps = [
     { title: 'Basic Information', component: BasicInfoStep },
     { title: 'Media Assets', component: MediaAssetsStep },
     { title: 'Creator Profile', component: CreatorProfileStep },
-    { title: 'Tokenization & Rules', component: TokenizationStep },
-    { title: 'Certificate & Verification', component: CertificateStep },
-    { title: 'Advanced Licensing', component: AdvancedLicensingStep },
-    { title: 'Dynamic Pricing', component: DynamicPricingStep },
-    { title: 'Review & Submit', component: ReviewStep }
+    { title: 'Enhanced Tokenization & Licensing', component: EnhancedTokenizationStep },
+    { title: 'Dynamic Pricing & Territory', component: DynamicPricingStep },
+    { title: 'Review & Certificate Generation', component: ReviewStep }
   ];
 
   const progress = ((currentStep + 1) / steps.length) * 100;
@@ -199,7 +237,30 @@ const IPListingForm: React.FC = () => {
 
   const handleSubmit = () => {
     console.log('Submitting form...', formData);
-    // Submit for review implementation
+    
+    // Enhanced submission logic based on user verification
+    if (formData.userVerified) {
+      console.log('Verified user - Direct listing to marketplace');
+      // Direct marketplace publishing
+    } else {
+      console.log('Unverified user - Submitting for review');
+      // Standard review process
+    }
+    
+    // Generate certificate and send via email (Resend integration)
+    generateCertificate();
+  };
+
+  const generateCertificate = () => {
+    const certificateId = `CERT-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    setFormData(prev => ({
+      ...prev,
+      certificateId,
+      certificateGenerated: true
+    }));
+    
+    console.log('Certificate generated:', certificateId);
+    // This would integrate with Supabase storage and Resend email
   };
 
   const CurrentStepComponent = steps[currentStep].component;
@@ -293,7 +354,7 @@ const IPListingForm: React.FC = () => {
                 {React.createElement(steps[currentStep].component === BasicInfoStep ? Save : 
                   steps[currentStep].component === MediaAssetsStep ? Eye :
                   steps[currentStep].component === CreatorProfileStep ? Save :
-                  steps[currentStep].component === TokenizationStep ? Save :
+                  steps[currentStep].component === EnhancedTokenizationStep ? Save :
                   Save, { className: "h-5 w-5 text-blue-600" })}
               </div>
               <div>
@@ -302,11 +363,9 @@ const IPListingForm: React.FC = () => {
                   {currentStep === 0 && "Enter basic information about your intellectual property"}
                   {currentStep === 1 && "Upload and preview your media assets"}
                   {currentStep === 2 && "Configure your creator profile settings"}
-                  {currentStep === 3 && "Set up tokenization with AI-powered rule enforcement"}
-                  {currentStep === 4 && "Verify ownership and get certified"}
-                  {currentStep === 5 && "Define advanced licensing conditions and territories"}
-                  {currentStep === 6 && "Configure dynamic pricing tiers and revenue strategy"}
-                  {currentStep === 7 && "Review everything before submission"}
+                  {currentStep === 3 && "Complete tokenization with AI-powered rules, territory selection, and payment setup"}
+                  {currentStep === 4 && "Configure dynamic pricing with territory adjustments and market analysis"}
+                  {currentStep === 5 && "Review everything and generate your Digital Certificate of Ownership"}
                 </p>
               </div>
             </CardTitle>

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,7 +24,10 @@ import {
   Brain,
   Settings,
   Copy,
-  Move
+  Move,
+  Sparkles,
+  MapPin,
+  CreditCard
 } from 'lucide-react';
 
 interface DynamicPricingStepProps {
@@ -165,29 +167,151 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
     onChange({ ...data, customTiers: updatedTiers });
   };
 
-  const getAIPricingSuggestions = () => {
-    // Mock AI pricing analysis
+  const generateAIPricingSuggestions = () => {
+    // Enhanced AI pricing with territory integration
+    const territoryCount = data.territorySettings?.globalLicense ? 'Global' : 
+      (data.territorySettings?.selectedRegions?.length + data.territorySettings?.selectedCountries?.length) || 0;
+    
     const suggestions = {
-      market_position: 'Premium',
-      competitor_average: '$450-$800',
-      recommended_adjustments: [
-        'Consider 20% markup for cyberpunk niche demand',
-        'Extended license showing strong value at current price',
-        'Enterprise tier could support 15% increase based on feature set'
+      territories: data.territorySettings?.globalLicense ? ['Global'] : 
+        [...(data.territorySettings?.selectedRegions || []), ...(data.territorySettings?.selectedCountries || [])],
+      suggestions: [
+        {
+          tier: 'Standard',
+          basePrice: 299,
+          territoryAdjustment: data.territorySettings?.globalLicense ? 1.2 : 1.0,
+          finalPrice: data.territorySettings?.globalLicense ? 359 : 299,
+          reasoning: `Base pricing ${data.territorySettings?.globalLicense ? 'with global premium' : 'for selected territories'}`
+        },
+        {
+          tier: 'Extended',
+          basePrice: 679,
+          territoryAdjustment: data.territorySettings?.globalLicense ? 1.25 : 1.0,
+          finalPrice: data.territorySettings?.globalLicense ? 849 : 679,
+          reasoning: `Enhanced features ${data.territorySettings?.globalLicense ? 'with worldwide rights' : 'for territorial licensing'}`
+        },
+        {
+          tier: 'Exclusive',
+          basePrice: 2499,
+          territoryAdjustment: data.territorySettings?.globalLicense ? 1.3 : 1.0,
+          finalPrice: data.territorySettings?.globalLicense ? 3249 : 2499,
+          reasoning: `Exclusive rights ${data.territorySettings?.globalLicense ? 'with global exclusivity premium' : 'for specified territories'}`
+        }
       ],
-      price_psychology: [
-        'End prices with 9 for perceived value (e.g., $299 → $299)',
-        'Create clear value gap between tiers (3x multiplier optimal)',
-        'Popular badge increases conversion by 40%'
-      ]
+      marketAnalysis: {
+        territoryImpact: `Territory settings ${data.territorySettings?.globalLicense ? 'increase' : 'maintain'} base pricing`,
+        paymentMethodFees: data.paymentMethod === 'stripe' ? '2.9%' : data.paymentMethod === 'paypal' ? '3.5%' : '0%',
+        recommendedAdjustment: data.territorySettings?.globalLicense ? '+20-30%' : 'Base pricing'
+      }
     };
     
-    onChange({ ...data, aiPricingSuggestions: suggestions });
-    setShowPricingAssistant(true);
+    onChange({
+      ...data,
+      aiPricingSuggestions: suggestions
+    });
   };
 
   return (
     <div className="space-y-8">
+      {/* Territory-Enhanced Pricing Header */}
+      <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+        <CardContent className="p-6">
+          <div className="flex items-start gap-4">
+            <div className="p-3 bg-green-100 rounded-full">
+              <DollarSign className="h-6 w-6 text-green-600" />
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-green-900 mb-2">
+                Dynamic Pricing with Territory Integration
+              </h3>
+              <p className="text-green-700">
+                AI-powered pricing that adjusts based on your territory selections, payment method, and market analysis.
+              </p>
+              <div className="flex gap-4 mt-3 text-sm">
+                <div className="flex items-center gap-1">
+                  <Globe className="h-3 w-3" />
+                  <span>Territory: {data.territorySettings?.globalLicense ? 'Global' : 'Restricted'}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <CreditCard className="h-3 w-3" />
+                  <span>Payment: {data.paymentMethod || 'Stripe'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* AI Pricing Suggestions with Territory Impact */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-purple-500" />
+            AI Pricing Analysis with Territory Impact
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <Button 
+            onClick={generateAIPricingSuggestions}
+            className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
+          >
+            <Brain className="h-4 w-4 mr-2" />
+            Generate Territory-Aware Pricing Suggestions
+          </Button>
+
+          {data.aiPricingSuggestions?.suggestions && (
+            <div className="space-y-4">
+              <h4 className="font-semibold">AI-Generated Pricing with Territory Adjustments</h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {data.aiPricingSuggestions.suggestions.map((suggestion: any, index: number) => (
+                  <Card key={index} className="border-purple-200">
+                    <CardContent className="p-4">
+                      <h5 className="font-semibold text-purple-800">{suggestion.tier} License</h5>
+                      <div className="space-y-2 mt-2">
+                        <div className="flex justify-between text-sm">
+                          <span>Base Price:</span>
+                          <span>${suggestion.basePrice}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Territory Adjustment:</span>
+                          <span>{suggestion.territoryAdjustment}x</span>
+                        </div>
+                        <div className="flex justify-between text-sm font-semibold text-purple-700 border-t pt-2">
+                          <span>Final Price:</span>
+                          <span>${suggestion.finalPrice}</span>
+                        </div>
+                        <p className="text-xs text-gray-600 mt-2">{suggestion.reasoning}</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Market Analysis */}
+              <Card className="bg-gray-50">
+                <CardContent className="p-4">
+                  <h4 className="font-semibold mb-3">Market Analysis & Factors</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <strong>Territory Impact:</strong>
+                      <p className="text-gray-600">{data.aiPricingSuggestions.marketAnalysis.territoryImpact}</p>
+                    </div>
+                    <div>
+                      <strong>Payment Method Fees:</strong>
+                      <p className="text-gray-600">{data.aiPricingSuggestions.marketAnalysis.paymentMethodFees}</p>
+                    </div>
+                    <div>
+                      <strong>Recommended Adjustment:</strong>
+                      <p className="text-gray-600">{data.aiPricingSuggestions.marketAnalysis.recommendedAdjustment}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Tier Selection & Management */}
       <Card>
         <CardHeader>
@@ -654,6 +778,75 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
               </Card>
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Territory-Based Pricing Adjustments */}
+      {!data.territorySettings?.globalLicense && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-orange-500" />
+              Territory-Based Pricing Adjustments
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-gray-600 mb-4">
+              Set different pricing for different territories based on your licensing selections.
+            </p>
+            
+            {/* Selected territories pricing */}
+            {data.territorySettings?.selectedRegions?.map((region: string) => (
+              <div key={region} className="flex items-center justify-between p-3 border rounded-lg">
+                <div>
+                  <span className="font-medium">{region}</span>
+                  <p className="text-sm text-gray-600">Regional pricing adjustment</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Select defaultValue="1.0">
+                    <SelectTrigger className="w-24">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="0.8">0.8x</SelectItem>
+                      <SelectItem value="1.0">1.0x</SelectItem>
+                      <SelectItem value="1.2">1.2x</SelectItem>
+                      <SelectItem value="1.5">1.5x</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <span className="text-sm text-gray-500">multiplier</span>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Payment Integration Summary */}
+      <Card className="bg-blue-50 border-blue-200">
+        <CardContent className="p-4">
+          <h4 className="font-semibold mb-3 flex items-center gap-2">
+            <CreditCard className="h-4 w-4 text-blue-600" />
+            Payment & Fee Summary
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div>
+              <strong>Selected Payment Method:</strong>
+              <p className="text-gray-600 capitalize">{data.paymentMethod || 'Stripe'}</p>
+            </div>
+            <div>
+              <strong>Processing Fees:</strong>
+              <p className="text-gray-600">
+                {data.paymentMethod === 'stripe' ? '2.9% + $0.30' : 
+                 data.paymentMethod === 'paypal' ? '3.5% + $0.50' : 
+                 'No processing fees'}
+              </p>
+            </div>
+            <div>
+              <strong>Royalty Distribution:</strong>
+              <p className="text-gray-600">{data.royaltyPercentage || 10}% on secondary sales</p>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
