@@ -167,7 +167,7 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
     onChange({ ...data, customTiers: updatedTiers });
   };
 
-  const generateAIPricingSuggestions = () => {
+  const getAIPricingSuggestions = () => {
     // Enhanced AI pricing with territory integration
     const territoryCount = data.territorySettings?.globalLicense ? 'Global' : 
       (data.territorySettings?.selectedRegions?.length + data.territorySettings?.selectedCountries?.length) || 0;
@@ -209,6 +209,8 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
       ...data,
       aiPricingSuggestions: suggestions
     });
+    
+    setShowPricingAssistant(true);
   };
 
   return (
@@ -252,7 +254,7 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
         </CardHeader>
         <CardContent className="space-y-6">
           <Button 
-            onClick={generateAIPricingSuggestions}
+            onClick={getAIPricingSuggestions}
             className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
           >
             <Brain className="h-4 w-4 mr-2" />

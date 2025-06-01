@@ -92,7 +92,6 @@ interface IPListingData {
   autoRuleCheckingEnabled: boolean;
   detectedRules: string[];
   customRules: string[];
-  aiPricingSuggestions: string[];
   
   // Enhanced tokenization fields
   paymentMethod: 'stripe' | 'bank' | 'paypal';

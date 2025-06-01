@@ -3,6 +3,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { QrCode, Download, Shield, Calendar, Hash, User, FileText } from 'lucide-react';
 
 interface DigitalCertificatePreviewProps {
