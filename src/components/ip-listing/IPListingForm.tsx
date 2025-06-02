@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -295,6 +293,20 @@ const IPListingForm: React.FC = () => {
 
   const CurrentStepComponent = steps[currentStep].component;
 
+  const renderCurrentStepComponent = () => {
+    const baseProps = {
+      data: formData,
+      onChange: setFormData
+    };
+
+    // Only pass validationErrors to BasicInfoStep (step 0)
+    if (currentStep === 0) {
+      return <CurrentStepComponent {...baseProps} validationErrors={validationErrors} />;
+    }
+
+    return <CurrentStepComponent {...baseProps} />;
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-8">
       <div className="max-w-5xl mx-auto px-4">
@@ -418,11 +430,7 @@ const IPListingForm: React.FC = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-8">
-            <CurrentStepComponent 
-              data={formData} 
-              onChange={setFormData}
-              validationErrors={currentStep === 0 ? validationErrors : undefined}
-            />
+            {renderCurrentStepComponent()}
           </CardContent>
         </Card>
 
