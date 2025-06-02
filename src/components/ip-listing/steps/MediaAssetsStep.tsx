@@ -4,14 +4,17 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Upload, X, Eye, Image as ImageIcon } from 'lucide-react';
+import { Upload, X, Eye, Image as ImageIcon, AlertCircle } from 'lucide-react';
 
 interface MediaAssetsStepProps {
   data: any;
   onChange: (data: any) => void;
+  validationErrors?: {
+    heroImage?: string;
+  };
 }
 
-export const MediaAssetsStep: React.FC<MediaAssetsStepProps> = ({ data, onChange }) => {
+export const MediaAssetsStep: React.FC<MediaAssetsStepProps> = ({ data, onChange, validationErrors = {} }) => {
   const heroImageRef = useRef<HTMLInputElement>(null);
   const galleryImagesRef = useRef<HTMLInputElement>(null);
 
@@ -46,11 +49,15 @@ export const MediaAssetsStep: React.FC<MediaAssetsStepProps> = ({ data, onChange
         <CardContent className="p-4">
           <h4 className="font-semibold text-blue-900 mb-2">Image Upload Guidelines</h4>
           <ul className="text-sm text-blue-800 space-y-1">
-            <li>• Hero image: Minimum 1200x800px, maximum 10MB</li>
+            <li>• Hero image: Minimum 1200x800px, maximum 10MB *</li>
             <li>• Gallery images: Minimum 800x600px, maximum 5MB each</li>
             <li>• Supported formats: JPG, PNG, WebP</li>
             <li>• High-quality images improve conversion rates</li>
           </ul>
+          <div className="mt-3 flex items-center gap-2 text-sm text-red-600">
+            <AlertCircle className="h-4 w-4" />
+            <span>Hero image is required to proceed</span>
+          </div>
         </CardContent>
       </Card>
 
@@ -93,13 +100,25 @@ export const MediaAssetsStep: React.FC<MediaAssetsStepProps> = ({ data, onChange
             </CardContent>
           </Card>
         ) : (
-          <div
-            onClick={() => heroImageRef.current?.click()}
-            className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-colors"
-          >
-            <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h4 className="text-lg font-medium text-gray-900 mb-2">Upload Hero Image</h4>
-            <p className="text-gray-500">Click to browse or drag and drop</p>
+          <div>
+            <div
+              onClick={() => heroImageRef.current?.click()}
+              className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+                validationErrors.heroImage 
+                  ? "border-red-300 bg-red-50 hover:border-red-500" 
+                  : "border-gray-300 hover:border-blue-500 hover:bg-blue-50"
+              }`}
+            >
+              <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h4 className="text-lg font-medium text-gray-900 mb-2">Upload Hero Image</h4>
+              <p className="text-gray-500">Click to browse or drag and drop</p>
+            </div>
+            {validationErrors.heroImage && (
+              <p className="text-sm text-red-600 flex items-center gap-1 mt-2">
+                <AlertCircle className="h-3 w-3" />
+                {validationErrors.heroImage}
+              </p>
+            )}
           </div>
         )}
 

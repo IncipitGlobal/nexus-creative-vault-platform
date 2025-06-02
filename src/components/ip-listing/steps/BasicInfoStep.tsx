@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -6,11 +5,17 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, Plus, Hash, Type, Tag } from 'lucide-react';
+import { X, Plus, Hash, Type, Tag, AlertCircle } from 'lucide-react';
 
 interface BasicInfoStepProps {
   data: any;
   onChange: (data: any) => void;
+  validationErrors?: {
+    title?: string;
+    description?: string;
+    primaryCategory?: string;
+    heroImage?: string;
+  };
 }
 
 const availableCategories = [
@@ -24,7 +29,7 @@ const primaryCategories = [
   'UI/UX Design', 'Animation', 'Music', 'Video Production', 'NFT', '3D Art'
 ];
 
-export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange }) => {
+export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, validationErrors = {} }) => {
   const [newCategory, setNewCategory] = React.useState('');
   const [newKeyword, setNewKeyword] = React.useState('');
 
@@ -76,11 +81,16 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange }) 
           <div>
             <h3 className="text-lg font-semibold text-blue-900 mb-2">Content Guidelines</h3>
             <ul className="text-sm text-blue-800 space-y-1">
-              <li>• Choose a compelling, descriptive title (max 100 characters)</li>
-              <li>• Write detailed description highlighting unique features (max 500 words)</li>
-              <li>• Select relevant categories to improve discoverability</li>
+              <li>• Choose a compelling, descriptive title (max 100 characters) *</li>
+              <li>• Write detailed description highlighting unique features (max 500 words) *</li>
+              <li>• Select relevant primary category *</li>
+              <li>• Upload a high-quality hero image *</li>
               <li>• Add keywords for better search optimization (max 10 tags)</li>
             </ul>
+            <div className="mt-3 flex items-center gap-2 text-sm text-red-600">
+              <AlertCircle className="h-4 w-4" />
+              <span>Fields marked with * are required to proceed</span>
+            </div>
           </div>
         </div>
       </div>
@@ -99,11 +109,20 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange }) 
             placeholder="Enter a compelling title for your IP"
             maxLength={100}
             required
+            className={validationErrors.title ? "border-red-500 focus:border-red-500" : ""}
           />
           <div className="flex justify-between items-center">
-            <p className="text-sm text-gray-500">
-              This will be the main headline visible to buyers
-            </p>
+            <div className="flex flex-col">
+              <p className="text-sm text-gray-500">
+                This will be the main headline visible to buyers
+              </p>
+              {validationErrors.title && (
+                <p className="text-sm text-red-600 flex items-center gap-1 mt-1">
+                  <AlertCircle className="h-3 w-3" />
+                  {validationErrors.title}
+                </p>
+              )}
+            </div>
             <Badge variant={titleLength > 80 ? "destructive" : "secondary"}>
               {titleLength}/100
             </Badge>
@@ -125,11 +144,20 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange }) 
             placeholder="Provide a comprehensive description of your intellectual property. Include details about creation process, inspiration, unique features, and potential use cases..."
             rows={8}
             required
+            className={validationErrors.description ? "border-red-500 focus:border-red-500" : ""}
           />
           <div className="flex justify-between items-center">
-            <p className="text-sm text-gray-500">
-              Include creation process, inspiration, and unique features
-            </p>
+            <div className="flex flex-col">
+              <p className="text-sm text-gray-500">
+                Include creation process, inspiration, and unique features
+              </p>
+              {validationErrors.description && (
+                <p className="text-sm text-red-600 flex items-center gap-1 mt-1">
+                  <AlertCircle className="h-3 w-3" />
+                  {validationErrors.description}
+                </p>
+              )}
+            </div>
             <Badge variant={descriptionWords > 450 ? "destructive" : "secondary"}>
               {descriptionWords}/500 words
             </Badge>
@@ -144,7 +172,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange }) 
           value={data.primaryCategory} 
           onValueChange={(value) => onChange({ ...data, primaryCategory: value })}
         >
-          <SelectTrigger className="mt-2">
+          <SelectTrigger className={`mt-2 ${validationErrors.primaryCategory ? "border-red-500 focus:border-red-500" : ""}`}>
             <SelectValue placeholder="Select primary category" />
           </SelectTrigger>
           <SelectContent>
@@ -155,9 +183,17 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange }) 
             ))}
           </SelectContent>
         </Select>
-        <p className="text-sm text-gray-500 mt-1">
-          Choose the main category that best describes your IP
-        </p>
+        <div className="flex flex-col">
+          <p className="text-sm text-gray-500 mt-1">
+            Choose the main category that best describes your IP
+          </p>
+          {validationErrors.primaryCategory && (
+            <p className="text-sm text-red-600 flex items-center gap-1 mt-1">
+              <AlertCircle className="h-3 w-3" />
+              {validationErrors.primaryCategory}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Tags/Categories */}

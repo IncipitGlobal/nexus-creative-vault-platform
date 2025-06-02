@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { Check, ChevronLeft, ChevronRight, Save, Eye } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Save, Eye, AlertCircle } from 'lucide-react';
 import { BasicInfoStep } from './steps/BasicInfoStep';
 import { MediaAssetsStep } from './steps/MediaAssetsStep';
 import { CreatorProfileStep } from './steps/CreatorProfileStep';
@@ -118,6 +118,7 @@ interface IPListingData {
 
 const IPListingForm: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(0);
+  const [validationErrors, setValidationErrors] = useState<any>({});
   const [formData, setFormData] = useState<IPListingData>({
     title: '',
     description: '',
@@ -211,15 +212,44 @@ const IPListingForm: React.FC = () => {
 
   const progress = ((currentStep + 1) / steps.length) * 100;
 
+  const validateCurrentStep = () => {
+    const errors: any = {};
+    
+    if (currentStep === 0) {
+      // Basic Information validation
+      if (!formData.title || formData.title.trim() === '') {
+        errors.title = 'IP title is required';
+      }
+      if (!formData.description || formData.description.trim() === '') {
+        errors.description = 'Detailed description is required';
+      }
+      if (!formData.primaryCategory) {
+        errors.primaryCategory = 'Primary category is required';
+      }
+    } else if (currentStep === 1) {
+      // Media Assets validation
+      if (!formData.heroImage) {
+        errors.heroImage = 'Hero image is required';
+      }
+    }
+    
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleNext = () => {
-    if (currentStep < steps.length - 1) {
-      setCurrentStep(currentStep + 1);
+    if (validateCurrentStep()) {
+      if (currentStep < steps.length - 1) {
+        setCurrentStep(currentStep + 1);
+        setValidationErrors({});
+      }
     }
   };
 
   const handlePrevious = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
+      setValidationErrors({});
     }
   };
 
@@ -344,6 +374,23 @@ const IPListingForm: React.FC = () => {
           </CardContent>
         </Card>
 
+        {/* Validation Error Alert */}
+        {Object.keys(validationErrors).length > 0 && (
+          <Card className="mb-6 border-red-200 bg-red-50">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <AlertCircle className="h-5 w-5 text-red-600" />
+                <div>
+                  <h4 className="font-medium text-red-900">Please complete required fields</h4>
+                  <p className="text-sm text-red-700 mt-1">
+                    Complete all mandatory fields marked with * to proceed to the next step.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Enhanced Form Content */}
         <Card className="mb-6 border-0 shadow-xl bg-white/90 backdrop-blur-sm">
           <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b">
@@ -372,6 +419,7 @@ const IPListingForm: React.FC = () => {
             <CurrentStepComponent 
               data={formData} 
               onChange={setFormData}
+              validationErrors={validationErrors}
             />
           </CardContent>
         </Card>
