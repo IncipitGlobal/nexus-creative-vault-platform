@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -299,11 +300,12 @@ const IPListingForm: React.FC = () => {
       onChange: setFormData
     };
 
-    // Only pass validationErrors to BasicInfoStep (step 0)
+    // Only BasicInfoStep accepts validationErrors
     if (currentStep === 0) {
-      return <CurrentStepComponent {...baseProps} validationErrors={validationErrors} />;
+      return <BasicInfoStep {...baseProps} validationErrors={validationErrors} />;
     }
 
+    // All other steps use the CurrentStepComponent without validationErrors
     return <CurrentStepComponent {...baseProps} />;
   };
 
