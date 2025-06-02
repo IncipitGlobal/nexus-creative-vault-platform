@@ -1,4 +1,5 @@
 
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -420,7 +421,7 @@ const IPListingForm: React.FC = () => {
             <CurrentStepComponent 
               data={formData} 
               onChange={setFormData}
-              validationErrors={currentStep === 0 || currentStep === 1 ? validationErrors : undefined}
+              validationErrors={currentStep === 0 ? validationErrors : undefined}
             />
           </CardContent>
         </Card>
