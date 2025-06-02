@@ -46,7 +46,7 @@ export const DigitalCertificatePreview: React.FC<DigitalCertificatePreviewProps>
               </div>
             </div>
             <Badge className="bg-blue-100 text-blue-800 border-blue-300">
-              Blockchain-Verified • Legally Enforceable
+              Cryptographically Secured • Legally Enforceable
             </Badge>
           </div>
 
@@ -137,7 +137,7 @@ export const DigitalCertificatePreview: React.FC<DigitalCertificatePreviewProps>
           {/* Footer */}
           <div className="text-center mt-8 pt-6 border-t border-blue-200 relative z-10">
             <p className="text-sm text-blue-600 mb-2">
-              This certificate is issued by IGL Nexus Global Registry and is legally enforceable worldwide.
+              This certificate is issued by IGL Nexus Global Registry with advanced cryptographic security and is legally enforceable worldwide.
             </p>
             <p className="text-xs text-gray-500">
               Certificate authenticity can be verified at verify.iglnexus.com using the certificate ID above.
@@ -165,7 +165,7 @@ export const DigitalCertificatePreview: React.FC<DigitalCertificatePreviewProps>
         {!data.certificateGenerated && (
           <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
             <p className="text-sm text-amber-800">
-              <strong>Note:</strong> Certificate will be automatically generated and emailed to you upon form submission and approval.
+              <strong>Note:</strong> Certificate will be automatically generated and emailed to you upon tokenization completion.
             </p>
           </div>
         )}

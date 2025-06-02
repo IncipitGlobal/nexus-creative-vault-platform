@@ -3,472 +3,375 @@ import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Badge } from '@/components/ui/badge';
 import { 
-  Sparkles, Shield, Globe, MapPin, CreditCard, Upload, FileText, Brain,
-  Plus, Trash2, Settings, CheckCircle, AlertTriangle, DollarSign, Search,
-  QrCode, Hash, Calendar, User, Building, Zap, Lock, Info
+  Zap, 
+  Globe, 
+  Settings, 
+  CreditCard, 
+  Shield, 
+  AlertTriangle, 
+  CheckCircle, 
+  Hash,
+  Store,
+  DollarSign,
+  TrendingUp
 } from 'lucide-react';
-import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
-import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
 import { TerritorySelector } from '../TerritorySelector';
-import { TerritoryBasedPricing } from '../TerritoryBasedPricing';
-import { AIMarketValuation } from '../AIMarketValuation';
+import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
 
 interface EnhancedTokenizationStepProps {
   data: any;
   onChange: (data: any) => void;
+  validationErrors?: any;
 }
 
-export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> = ({ data, onChange }) => {
-  const [showRuleAnalysis, setShowRuleAnalysis] = useState(false);
-  const [detectedRules, setDetectedRules] = useState(data.detectedRules || []);
-  const [customRules, setCustomRules] = useState(data.customRules || []);
+export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> = ({ 
+  data, 
+  onChange, 
+  validationErrors 
+}) => {
+  const [showRulesAssistant, setShowRulesAssistant] = useState(false);
 
-  const generateTokenId = () => {
-    const timestamp = Date.now();
-    const creatorId = "AC001";
-    return `IGL-NEXUS-2024-${creatorId}-${timestamp}`;
-  };
+  const monetizationPlatforms = [
+    { id: 'amazon', name: 'Amazon', icon: '🛒' },
+    { id: 'walmart', name: 'Walmart', icon: '🏪' },
+    { id: 'ebay', name: 'eBay', icon: '🏷️' },
+    { id: 'tiktok', name: 'TikTok Shop', icon: '🎵' },
+    { id: 'meta', name: 'Meta/Facebook Shop', icon: '📘' },
+    { id: 'shopify', name: 'Shopify', icon: '🛍️' },
+    { id: 'woocommerce', name: 'WooCommerce', icon: '💼' },
+    { id: 'etsy', name: 'Etsy', icon: '🎨' }
+  ];
 
-  const analyzeDescriptionRules = () => {
-    const mockRules = [
-      {
-        type: 'Restriction',
-        rule: 'No adult content usage detected from description context',
-        source: 'AI Description Analysis',
-        confidence: 95,
-        enforceable: true,
-        category: 'Content Guidelines'
-      },
-      {
-        type: 'Permission',
-        rule: 'Gaming industry usage explicitly allowed',
-        source: 'AI Description Analysis',
-        confidence: 88,
-        enforceable: true,
-        category: 'Commercial Use'
-      },
-      {
-        type: 'Territory',
-        rule: 'Global licensing with EU commercial restrictions',
-        source: 'AI Description Analysis',
-        confidence: 82,
-        enforceable: true,
-        category: 'Geographic'
-      }
-    ];
-    
-    setDetectedRules(mockRules);
-    setShowRuleAnalysis(true);
-    onChange({
-      ...data,
-      detectedRules: mockRules,
-      autoRuleCheckingEnabled: true
-    });
+  const handlePlatformChange = (platformId: string, checked: boolean) => {
+    const currentPlatforms = data.selectedMonetizationPlatforms || [];
+    if (checked) {
+      onChange({
+        ...data,
+        selectedMonetizationPlatforms: [...currentPlatforms, platformId]
+      });
+    } else {
+      onChange({
+        ...data,
+        selectedMonetizationPlatforms: currentPlatforms.filter((p: string) => p !== platformId)
+      });
+    }
   };
 
   return (
     <div className="space-y-8">
-      {/* Critical Instruction */}
-      <Card className="border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-50">
-        <CardContent className="p-6">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="h-6 w-6 text-amber-600 mt-1" />
-            <div>
-              <h3 className="text-lg font-bold text-amber-800 mb-2">
-                Critical Instruction - Step 1
-              </h3>
-              <p className="text-amber-700">
-                <strong>Before tokenizing your IP, it must first be certified by the IGL Nexus IP Global Registration System.</strong> 
-                This ensures legal and verifiable ownership before any licensing or revenue operations begin. 
-                Upload your IP Registration Certificate Hash below to proceed.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* IP Registration Certificate Hash - Required Field */}
-      <Card>
+      {/* IP Certificate Hash - Required Field */}
+      <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-red-600" />
-            IP Certificate Hash *
-            <Badge variant="destructive" className="text-xs">Required</Badge>
+          <CardTitle className="flex items-center gap-2 text-amber-800">
+            <Hash className="h-5 w-5" />
+            IP Certificate Registration
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="space-y-3">
-            <Label htmlFor="ipCertificateHash" className="flex items-center gap-1">
+          <div>
+            <Label htmlFor="ipCertificateHash" className="text-base font-medium">
               IP Certificate Hash *
-              <span className="text-red-500">*</span>
             </Label>
-            <div className="flex gap-2">
-              <Input
-                id="ipCertificateHash"
-                value={data.ipCertificateHash || ''}
-                onChange={(e) => onChange({ ...data, ipCertificateHash: e.target.value })}
-                placeholder="0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f..."
-                className="font-mono text-sm"
-                required
-              />
-              <Button variant="outline" size="sm">
-                <Upload className="h-4 w-4 mr-2" />
-                Upload
-              </Button>
-            </div>
-            {!data.ipCertificateHash && (
-              <p className="text-sm text-red-600 flex items-center gap-1">
-                <AlertTriangle className="h-4 w-4" />
-                This field is required to proceed with tokenization
-              </p>
+            <Input
+              id="ipCertificateHash"
+              type="text"
+              value={data.ipCertificateHash || ''}
+              onChange={(e) => onChange({ ...data, ipCertificateHash: e.target.value })}
+              placeholder="IGLNX-ABC123-DEF456-GHI789 (Development placeholder)"
+              className={`mt-2 ${validationErrors?.ipCertificateHash ? 'border-red-500' : ''}`}
+              required
+            />
+            {validationErrors?.ipCertificateHash && (
+              <p className="text-red-500 text-sm mt-1">{validationErrors.ipCertificateHash}</p>
             )}
-          </div>
-          
-          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <div className="flex items-start gap-2">
-              <Info className="h-5 w-5 text-blue-600 mt-0.5" />
-              <div>
-                <h4 className="font-semibold text-blue-800">Important Note</h4>
-                <p className="text-sm text-blue-700 mt-1">
-                  This hash must correspond to your previously registered IP certificate. It is not the same as the digital certificate of ownership. 
-                  Linking the two ensures enhanced authenticity and security for both owners and buyers.
-                </p>
-              </div>
+            <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <p className="text-sm text-blue-800">
+                <strong>Important:</strong> This hash must correspond to your previously registered IP certificate. 
+                It is not the same as the digital certificate of ownership. Linking the two ensures enhanced 
+                authenticity and security for both owners and buyers.
+              </p>
+              <p className="text-xs text-blue-600 mt-2">
+                In production, this field will be automatically filled with the verified hash from the 
+                IGL Nexus IP Global Registration System.
+              </p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* IGL Nexus Tokenization Header */}
-      <Card className="border-2 border-dashed border-purple-200 bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50">
+      {/* Tokenization Toggle */}
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-3">
-            <div className="p-3 bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-500 rounded-full">
-              <Sparkles className="h-6 w-6 text-white" />
-            </div>
+          <CardTitle className="flex items-center gap-2">
+            <Zap className="h-5 w-5 text-blue-500" />
+            IGL Nexus Tokenization
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
             <div>
-              <h3 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
-                IGL Nexus Enhanced Tokenization
-              </h3>
-              <p className="text-sm font-normal text-gray-600">
-                Complete tokenization with AI rules, territory licensing, and digital certificate generation
+              <h4 className="font-semibold text-blue-800">Enable IP Tokenization</h4>
+              <p className="text-sm text-blue-600">
+                Create an immutable digital record of your intellectual property rights
               </p>
             </div>
             <Switch
               checked={data.enableTokenization}
-              onCheckedChange={(enabled) => onChange({ 
-                ...data, 
-                enableTokenization: enabled,
-                tokenId: enabled ? generateTokenId() : ''
-              })}
-              className="ml-auto"
+              onCheckedChange={(enabled) => onChange({ ...data, enableTokenization: enabled })}
             />
-          </CardTitle>
-        </CardHeader>
+          </div>
+
+          {data.enableTokenization && (
+            <div className="space-y-6">
+              {/* Token ID Preview */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <Label className="text-sm font-medium text-gray-600">Token ID Preview</Label>
+                <div className="mt-2 font-mono text-sm bg-white p-3 rounded border">
+                  {data.tokenId || `IGLNX-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`}
+                </div>
+              </div>
+
+              {/* Advanced Rule Settings */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-semibold">Automatic Rule Detection & Enforcement</h4>
+                    <p className="text-sm text-gray-600">AI-powered compliance monitoring</p>
+                  </div>
+                  <Switch
+                    checked={data.autoRuleCheckingEnabled}
+                    onCheckedChange={(enabled) => onChange({ ...data, autoRuleCheckingEnabled: enabled })}
+                  />
+                </div>
+
+                {data.autoRuleCheckingEnabled && (
+                  <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle className="h-4 w-4 text-green-600" />
+                      <span className="font-medium text-green-800">
+                        {data.detectedRules?.length || 3} licensing rules detected automatically
+                      </span>
+                    </div>
+                    <div className="text-sm text-green-700 space-y-1">
+                      <div>✓ Commercial use restrictions</div>
+                      <div>✓ Attribution requirements</div>
+                      <div>✓ Territory limitations</div>
+                      {data.detectedRules?.length > 3 && (
+                        <div>✓ {data.detectedRules.length - 3} additional custom rules</div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <Button
+                  onClick={() => setShowRulesAssistant(true)}
+                  variant="outline"
+                  className="w-full"
+                >
+                  <Settings className="h-4 w-4 mr-2" />
+                  Configure Custom Rules & Conditions
+                </Button>
+              </div>
+
+              {/* Custom Conditions */}
+              <div>
+                <Label>Custom Licensing Conditions</Label>
+                <Textarea
+                  value={data.customConditions?.join('\n') || ''}
+                  onChange={(e) => onChange({
+                    ...data,
+                    customConditions: e.target.value.split('\n').filter(c => c.trim())
+                  })}
+                  placeholder="Enter additional licensing terms, one per line..."
+                  className="mt-2"
+                  rows={3}
+                />
+              </div>
+            </div>
+          )}
+        </CardContent>
       </Card>
 
-      {data.enableTokenization && (
-        <>
-          {/* AI-Powered Rule Enforcement System */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Brain className="h-5 w-5 text-purple-500" />
-                AI-Powered Rule Enforcement & Analysis
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Description Analysis */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-3">
-                  <h4 className="font-semibold">Intelligent Description Analysis</h4>
-                  <Button 
-                    onClick={analyzeDescriptionRules}
-                    className="w-full bg-purple-600 hover:bg-purple-700"
-                    disabled={!data.description}
-                  >
-                    <Brain className="h-4 w-4 mr-2" />
-                    Analyze IP Description for Rules
-                  </Button>
-                  <p className="text-xs text-gray-500">
-                    AI parses your description for licensing rules, restrictions, and permissions
-                  </p>
-                </div>
+      {/* Territory & Global Licensing */}
+      <TerritorySelector 
+        data={data}
+        onChange={onChange}
+      />
 
-                <div className="space-y-3">
-                  <h4 className="font-semibold">Auto Rule Enforcement</h4>
-                  <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
-                    <span className="text-sm font-medium">Enable Smart Enforcement</span>
-                    <Switch
-                      checked={data.autoRuleCheckingEnabled}
-                      onCheckedChange={(enabled) => onChange({ ...data, autoRuleCheckingEnabled: enabled })}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-500">
-                    Automatically enforce rules through the IGL Nexus system
-                  </p>
-                </div>
+      {/* Payment Integration */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <CreditCard className="h-5 w-5 text-green-500" />
+            Payment & Revenue Setup
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <Label>Payment Method</Label>
+            <Select
+              value={data.paymentMethod}
+              onValueChange={(value) => onChange({ ...data, paymentMethod: value })}
+            >
+              <SelectTrigger className="mt-2">
+                <SelectValue placeholder="Select payment method" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="stripe">Stripe (2.9% + $0.30)</SelectItem>
+                <SelectItem value="paypal">PayPal (3.5% + $0.50)</SelectItem>
+                <SelectItem value="bank">Direct Bank Transfer (No fees)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label>Royalty Percentage</Label>
+              <div className="flex items-center gap-2 mt-2">
+                <Input
+                  type="number"
+                  value={data.royaltyPercentage}
+                  onChange={(e) => onChange({ ...data, royaltyPercentage: Number(e.target.value) })}
+                  min="0"
+                  max="50"
+                  className="flex-1"
+                />
+                <span className="text-sm text-gray-500">%</span>
               </div>
-
-              {/* Detected Rules Display */}
-              {showRuleAnalysis && detectedRules.length > 0 && (
-                <Card className="bg-gray-50">
-                  <CardContent className="p-4">
-                    <h4 className="font-semibold mb-3 flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-green-500" />
-                      AI-Detected Rules from Description
-                    </h4>
-                    <div className="space-y-3">
-                      {detectedRules.map((rule: any, index: number) => (
-                        <div key={index} className="flex items-start gap-3 p-3 bg-white rounded border">
-                          <Badge variant="outline" className="border-purple-200 text-purple-800">
-                            {rule.type}
-                          </Badge>
-                          <div className="flex-1">
-                            <p className="text-sm text-gray-700">{rule.rule}</p>
-                            <div className="flex items-center gap-2 mt-1">
-                              <span className="text-xs text-gray-500">{rule.confidence}% confidence</span>
-                              <Badge className="bg-green-100 text-green-800 text-xs">Enforceable</Badge>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Rules Syntax Assistant */}
-          <RulesSyntaxAssistant 
-            customRules={customRules}
-            onRulesChange={(rules) => {
-              setCustomRules(rules);
-              onChange({ ...data, customRules: rules });
-            }}
-          />
-
-          {/* Territory Selection & Licensing Control */}
-          <TerritorySelector data={data} onChange={onChange} />
-
-          {/* Territory-Based Pricing */}
-          <TerritoryBasedPricing data={data} onChange={onChange} />
-
-          {/* Payment Method Selection with Bank Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <CreditCard className="h-5 w-5 text-blue-500" />
-                Payment Method for Royalties & Secondary Sales *
-                <Badge variant="destructive" className="text-xs">Required</Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                  { method: 'stripe', title: 'Stripe', description: 'Fast, secure payments' },
-                  { method: 'bank', title: 'Bank Transfer', description: 'Direct bank transfer' },
-                  { method: 'paypal', title: 'PayPal', description: 'PayPal account' }
-                ].map(({ method, title, description }) => (
-                  <Card 
-                    key={method}
-                    className={`cursor-pointer transition-all ${
-                      data.paymentMethod === method ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:shadow-md'
-                    }`}
-                    onClick={() => onChange({ ...data, paymentMethod: method })}
-                  >
-                    <CardContent className="p-4 text-center">
-                      <div className="p-3 bg-blue-100 rounded-full w-fit mx-auto mb-2">
-                        <CreditCard className="h-6 w-6 text-blue-600" />
-                      </div>
-                      <h4 className="font-semibold">{title}</h4>
-                      <p className="text-sm text-gray-600">{description}</p>
-                    </CardContent>
-                  </Card>
-                ))}
+            </div>
+            <div>
+              <Label>Platform Fee</Label>
+              <div className="flex items-center gap-2 mt-2">
+                <Input
+                  type="number"
+                  value={data.platformFee}
+                  onChange={(e) => onChange({ ...data, platformFee: Number(e.target.value) })}
+                  min="0"
+                  max="15"
+                  className="flex-1"
+                />
+                <span className="text-sm text-gray-500">%</span>
               </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-              {!data.paymentMethod && (
-                <p className="text-sm text-red-600 flex items-center gap-1">
-                  <AlertTriangle className="h-4 w-4" />
-                  Please select a payment method to continue
+      {/* Connect Monetization Platforms (Optional) */}
+      <Card className="border-green-200 bg-green-50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-green-800">
+            <Store className="h-5 w-5" />
+            Connect Monetization Platforms (Optional)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+            <div className="flex items-start gap-3">
+              <TrendingUp className="h-5 w-5 text-blue-600 mt-0.5" />
+              <div>
+                <p className="text-sm text-blue-800 font-medium mb-2">
+                  Supercharge Your IP Monetization
                 </p>
-              )}
+                <p className="text-sm text-blue-700">
+                  By selecting these platforms, your token will automatically track real-world product usage 
+                  and sales to enforce licensing agreements and calculate royalties on secondary sales. 
+                  Once tokenized, intelligent tracking becomes active across all connected platforms, 
+                  maximizing your revenue potential and protecting your IP rights.
+                </p>
+              </div>
+            </div>
+          </div>
 
-              {/* Payment Details Forms */}
-              {data.paymentMethod && (
-                <Card className="bg-gray-50">
-                  <CardHeader>
-                    <CardTitle className="text-lg">
-                      {data.paymentMethod === 'stripe' && 'Stripe Account Details'}
-                      {data.paymentMethod === 'bank' && 'Bank Account Details'}
-                      {data.paymentMethod === 'paypal' && 'PayPal Account Details'}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {data.paymentMethod === 'stripe' && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <Label>Stripe Account ID *</Label>
-                          <Input 
-                            placeholder="acct_..." 
-                            value={data.paymentDetails?.stripeAccountId || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, stripeAccountId: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>Connected Account Email *</Label>
-                          <Input 
-                            type="email" 
-                            placeholder="your@stripe-email.com"
-                            value={data.paymentDetails?.stripeEmail || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, stripeEmail: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                      </div>
-                    )}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {monetizationPlatforms.map((platform) => (
+              <div key={platform.id} className="flex items-center space-x-2 p-3 bg-white rounded-lg border">
+                <Checkbox
+                  id={platform.id}
+                  checked={data.selectedMonetizationPlatforms?.includes(platform.id) || false}
+                  onCheckedChange={(checked) => handlePlatformChange(platform.id, checked as boolean)}
+                />
+                <label
+                  htmlFor={platform.id}
+                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex items-center gap-2"
+                >
+                  <span className="text-lg">{platform.icon}</span>
+                  {platform.name}
+                </label>
+              </div>
+            ))}
+          </div>
 
-                    {data.paymentMethod === 'bank' && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <Label>Bank Name *</Label>
-                          <Input 
-                            placeholder="Bank of America"
-                            value={data.paymentDetails?.bankName || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, bankName: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>Account Number *</Label>
-                          <Input 
-                            placeholder="**** **** **** 1234"
-                            value={data.paymentDetails?.accountNumber || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, accountNumber: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>Routing Number *</Label>
-                          <Input 
-                            placeholder="123456789"
-                            value={data.paymentDetails?.routingNumber || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, routingNumber: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>SWIFT Code (International)</Label>
-                          <Input 
-                            placeholder="BOFAUS3N"
-                            value={data.paymentDetails?.swiftCode || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, swiftCode: e.target.value }
-                            })}
-                          />
-                        </div>
-                      </div>
-                    )}
+          {(data.selectedMonetizationPlatforms?.length > 0) && (
+            <div className="bg-green-50 p-3 rounded-lg border border-green-200">
+              <div className="flex items-center gap-2 mb-1">
+                <DollarSign className="h-4 w-4 text-green-600" />
+                <span className="font-medium text-green-800">
+                  {data.selectedMonetizationPlatforms.length} platforms connected
+                </span>
+              </div>
+              <p className="text-sm text-green-700">
+                Automatic tracking and royalty collection will be activated upon tokenization.
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
-                    {data.paymentMethod === 'paypal' && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <Label>PayPal Email *</Label>
-                          <Input 
-                            type="email" 
-                            placeholder="your@paypal-email.com"
-                            value={data.paymentDetails?.paypalEmail || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, paypalEmail: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>PayPal Merchant ID (Optional)</Label>
-                          <Input 
-                            placeholder="merchant-id-123"
-                            value={data.paymentDetails?.paypalMerchantId || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, paypalMerchantId: e.target.value }
-                            })}
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* AI Market Valuation */}
-          <AIMarketValuation data={data} onChange={onChange} />
-
-          {/* Digital Certificate of Ownership Preview */}
-          <DigitalCertificatePreview data={data} />
-
-          {/* Enhanced Token Metadata Preview */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-gray-500" />
-                Complete IGL Nexus Metadata & Certificate Record
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm max-h-96 overflow-auto">
-                <div className="space-y-1">
-                  <div>{"{"}</div>
-                  <div className="ml-4">"nexusId": "{data.tokenId || generateTokenId()}",</div>
-                  <div className="ml-4">"certificateId": "{data.certificateId || 'CERT-' + Date.now()}",</div>
-                  <div className="ml-4">"ipCertificateHash": "{data.ipCertificateHash || 'REQUIRED'}",</div>
-                  <div className="ml-4">"title": "{data.title || 'Your IP Title'}",</div>
-                  <div className="ml-4">"creator": "{data.creatorName}",</div>
-                  <div className="ml-4">"paymentMethod": "{data.paymentMethod || 'stripe'}",</div>
-                  <div className="ml-4">"royalty": {data.royaltyPercentage || 10},</div>
-                  <div className="ml-4">"globalLicense": {data.territorySettings?.globalLicense !== false ? 'true' : 'false'},</div>
-                  <div className="ml-4">"territories": {JSON.stringify(data.territorySettings?.selectedCountries || [])},</div>
-                  <div className="ml-4">"ruleEnforcement": {data.autoRuleCheckingEnabled ? 'true' : 'false'},</div>
-                  <div className="ml-4">"detectedRules": {JSON.stringify(detectedRules.length)},</div>
-                  <div className="ml-4">"customRules": {JSON.stringify(customRules.length)},</div>
-                  <div className="ml-4">"certificateGenerated": {data.certificateGenerated ? 'true' : 'false'},</div>
-                  <div className="ml-4">"estimatedValue": {data.estimatedValue || 0},</div>
-                  <div className="ml-4">"estimatedTerritoryRevenue": {data.estimatedTerritoryRevenue || 0},</div>
-                  <div className="ml-4">"timestamp": "{new Date().toISOString()}",</div>
-                  <div className="ml-4">"nexusNetwork": "IGL Global Registry",</div>
-                  <div className="ml-4">"legalStatus": "Enforceable Digital Certificate"</div>
-                  <div>{"}"}</div>
+      {/* Certificate Generation Preview */}
+      <Card className="bg-purple-50 border-purple-200">
+        <CardContent className="p-6">
+          <div className="flex items-start gap-4">
+            <div className="p-3 bg-purple-100 rounded-full">
+              <Shield className="h-6 w-6 text-purple-600" />
+            </div>
+            <div>
+              <h4 className="font-semibold text-purple-800 mb-2">Digital Certificate Preview</h4>
+              <p className="text-purple-700 text-sm mb-3">
+                Upon tokenization, a comprehensive Digital Certificate of Ownership will be generated 
+                and delivered via email, containing all licensing details, territory information, 
+                and verification codes.
+              </p>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <strong>Certificate will include:</strong>
+                  <ul className="list-disc list-inside mt-1 space-y-1 text-purple-600">
+                    <li>Creator verification details</li>
+                    <li>Territory & licensing scope</li>
+                    <li>Payment & royalty settings</li>
+                    <li>Connected platform tracking</li>
+                  </ul>
+                </div>
+                <div>
+                  <strong>Delivery & Storage:</strong>
+                  <ul className="list-disc list-inside mt-1 space-y-1 text-purple-600">
+                    <li>PDF via email</li>
+                    <li>Account storage</li>
+                    <li>Verification hash</li>
+                    <li>Download links</li>
+                  </ul>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Rules Assistant Modal */}
+      {showRulesAssistant && (
+        <RulesSyntaxAssistant 
+          isOpen={showRulesAssistant}
+          onClose={() => setShowRulesAssistant(false)}
+          data={data}
+          onChange={onChange}
+        />
       )}
     </div>
   );

@@ -41,7 +41,7 @@ interface IPListingData {
   tokenMetadata: object;
   
   // Certificate
-  certificateHash: string;
+  ipCertificateHash: string;
   registrationDate: Date;
   verificationStatus: 'pending' | 'verified' | 'rejected';
   
@@ -140,7 +140,7 @@ const IPListingForm: React.FC = () => {
     enableTokenization: false,
     tokenId: '',
     tokenMetadata: {},
-    certificateHash: '',
+    ipCertificateHash: '',
     registrationDate: new Date(),
     verificationStatus: 'pending',
     commercialUse: false,
@@ -231,6 +231,11 @@ const IPListingForm: React.FC = () => {
       if (!formData.heroImage) {
         errors.heroImage = 'Hero image is required';
       }
+    } else if (currentStep === 3) {
+      // Enhanced Tokenization validation
+      if (!formData.ipCertificateHash || formData.ipCertificateHash.trim() === '') {
+        errors.ipCertificateHash = 'IP Certificate Hash is required';
+      }
     }
     
     setValidationErrors(errors);
@@ -292,6 +297,24 @@ const IPListingForm: React.FC = () => {
   };
 
   const CurrentStepComponent = steps[currentStep].component;
+
+  // Helper function to get props for current step
+  const getStepProps = () => {
+    const baseProps = {
+      data: formData,
+      onChange: setFormData
+    };
+
+    // Only add validationErrors for steps that need it
+    if (currentStep === 0 || currentStep === 1 || currentStep === 3) {
+      return {
+        ...baseProps,
+        validationErrors
+      };
+    }
+
+    return baseProps;
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-8">
@@ -416,11 +439,7 @@ const IPListingForm: React.FC = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-8">
-            <CurrentStepComponent 
-              data={formData} 
-              onChange={setFormData}
-              validationErrors={currentStep === 0 || currentStep === 1 || currentStep === 3 ? validationErrors : undefined}
-            />
+            <CurrentStepComponent {...getStepProps()} />
           </CardContent>
         </Card>
 

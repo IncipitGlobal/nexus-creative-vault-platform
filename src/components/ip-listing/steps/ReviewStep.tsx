@@ -51,8 +51,8 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       items: [
         { label: 'IP Certificate Hash', value: data.ipCertificateHash || 'Not provided' },
         { label: 'Registration Date', value: data.registrationDate?.toLocaleDateString() || new Date().toLocaleDateString() },
-        { label: 'Certificate Hash', value: data.certificateHash || 'Not provided' },
-        { label: 'Verification Status', value: data.verificationStatus || 'Pending' }
+        { label: 'Certificate Hash', value: data.certificateHash || 'Auto-generated upon tokenization' },
+        { label: 'Verification Status', value: data.verificationStatus || 'Ready for tokenization' }
       ]
     },
     {
@@ -79,9 +79,10 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       icon: Sparkles,
       items: [
         { label: 'Tokenization Enabled', value: data.enableTokenization ? 'Yes' : 'No' },
-        { label: 'Nexus Certificate ID', value: data.tokenId || 'Not generated' },
-        { label: 'Rule Enforcement', value: data.ruleEnforcementEnabled ? 'Active' : 'Disabled' },
-        { label: 'Detected Rules', value: data.detectedRules?.length > 0 ? `${data.detectedRules.length} rules found` : 'None detected' }
+        { label: 'Nexus Certificate ID', value: data.tokenId || 'Will be generated' },
+        { label: 'Rule Enforcement', value: data.autoRuleCheckingEnabled ? 'Active' : 'Disabled' },
+        { label: 'Detected Rules', value: data.detectedRules?.length > 0 ? `${data.detectedRules.length} rules found` : 'None detected' },
+        { label: 'Connected Platforms', value: data.selectedMonetizationPlatforms?.length > 0 ? `${data.selectedMonetizationPlatforms.length} platforms` : 'None' }
       ]
     },
     {
@@ -101,20 +102,9 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       icon: Shield,
       items: [
         { label: 'Certificate ID', value: data.certificateId || 'Will be generated' },
-        { label: 'Certificate Status', value: data.certificateGenerated ? 'Generated' : 'Pending submission' },
-        { label: 'User Verification', value: data.userVerified ? 'Verified Creator' : 'Standard Review Required' },
+        { label: 'Certificate Status', value: data.certificateGenerated ? 'Generated' : 'Pending tokenization' },
+        { label: 'User Verification', value: data.userVerified ? 'Verified Creator' : 'Standard Process' },
         { label: 'Hash Code', value: data.certificateHash || 'Auto-generated' }
-      ]
-    },
-    {
-      title: 'Territory-Enhanced Pricing',
-      icon: DollarSign,
-      items: [
-        { label: 'Standard License', value: data.standardPrice ? `$${data.standardPrice}` : 'Not set' },
-        { label: 'Extended License', value: data.extendedPrice ? `$${data.extendedPrice}` : 'Not set' },
-        { label: 'Exclusive License', value: data.exclusivePrice ? `$${data.exclusivePrice}` : 'Not set' },
-        { label: 'Territory Pricing', value: data.territorySettings?.globalLicense !== false ? 'Global rates' : 'Regional adjustments' },
-        { label: 'AI Pricing Applied', value: data.aiPricingSuggestions?.suggestions ? 'Yes' : 'No' }
       ]
     }
   ];
@@ -125,10 +115,10 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       data.description,
       data.primaryCategory,
       data.heroImage,
+      data.ipCertificateHash,
       data.enableTokenization,
       data.paymentMethod,
-      data.standardPrice > 0,
-      data.ipCertificateHash // Added the new required field
+      data.standardPrice > 0
     ];
     const completed = required.filter(Boolean).length;
     return { completed, total: required.length };
@@ -138,11 +128,19 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
   const isComplete = completed === total;
 
   const handleTokenizeIP = async () => {
+    if (!isComplete) {
+      toast("⚠️ Missing Required Fields", {
+        description: "Please complete all required fields before tokenizing your IP.",
+        duration: 4000,
+      });
+      return;
+    }
+
     setIsTokenizing(true);
     
     // Show minting process toast
     toast("🚀 Tokenization Process Started", {
-      description: "Creating immutable blockchain record...",
+      description: "Creating immutable digital record with enhanced security...",
       duration: 4000,
     });
 
@@ -150,32 +148,44 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       // Simulate tokenization process
       await new Promise(resolve => setTimeout(resolve, 4000));
       
-      // Generate unique token hash
-      const tokenHash = `0x${Math.random().toString(16).substr(2, 64)}`;
+      // Generate unique token hash and certificate
+      const tokenHash = `IGLNX-${Math.random().toString(16).substr(2, 16).toUpperCase()}`;
       const certificateId = `CERT-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const certificateHash = `0x${Math.random().toString(16).substr(2, 64)}`;
       
       // Update data with tokenization results
       onChange({
         ...data,
         tokenHash,
         certificateId,
+        certificateHash,
         certificateGenerated: true,
         status: 'tokenized',
-        tokenizationDate: new Date().toISOString()
+        tokenizationDate: new Date().toISOString(),
+        verificationStatus: 'verified'
       });
 
-      // Success toast with styled hash
+      // Success toast with detailed information
       toast("✅ IP Successfully Tokenized!", {
         description: (
           <div className="space-y-2">
-            <p>Your intellectual property has been permanently recorded on the blockchain.</p>
+            <p>Your intellectual property has been permanently secured with advanced cryptographic protection.</p>
             <div className="bg-gray-100 p-2 rounded font-mono text-xs">
-              {tokenHash}
+              Certificate: {certificateId}
             </div>
+            <p className="text-xs">Digital Certificate of Ownership will be emailed shortly.</p>
           </div>
         ),
         duration: 8000,
       });
+
+      // Simulate certificate generation and email
+      setTimeout(() => {
+        toast("📧 Certificate Delivered", {
+          description: "Your Digital Certificate of Ownership has been sent to your email and saved to your account.",
+          duration: 5000,
+        });
+      }, 2000);
 
     } catch (error) {
       // Error toast
@@ -239,15 +249,17 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
                   <li>Territory licensing information</li>
                   <li>Payment and royalty settings</li>
                   <li>QR code for verification</li>
+                  <li>Enhanced security validation</li>
                 </ul>
               </div>
               <div>
                 <strong>Delivery method:</strong>
                 <ul className="list-disc list-inside mt-2 space-y-1 text-gray-600">
                   <li>PDF certificate via email</li>
-                  <li>Stored in your Supabase account</li>
+                  <li>Stored in your account</li>
                   <li>Download link on IP detail page</li>
-                  <li>Blockchain verification hash</li>
+                  <li>Cryptographic verification hash</li>
+                  <li>Legal enforceability worldwide</li>
                 </ul>
               </div>
             </div>
@@ -293,13 +305,14 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
               <div>
                 <h4 className="font-semibold text-amber-800 mb-2">Important: Tokenization is Final</h4>
                 <p className="text-sm text-amber-700 mb-4">
-                  Please verify all licensing and agreement information before proceeding. Once tokenized, your IP content becomes an immutable blockchain record and cannot be edited. Ensure all details are accurate as this will be permanently recorded.
+                  Please verify all licensing and agreement information before proceeding. Once tokenized, your IP content becomes an immutable digital record with cryptographic protection and cannot be edited. Ensure all details are accurate as this will be permanently secured.
                 </p>
                 <ul className="text-sm text-amber-700 space-y-1">
                   <li>• All pricing tiers and territory selections will be locked</li>
                   <li>• Payment methods and royalty percentages become final</li>
                   <li>• Usage rights and licensing terms cannot be modified</li>
                   <li>• Digital certificate will be immediately generated and distributed</li>
+                  <li>• Connected platform tracking will be activated</li>
                 </ul>
               </div>
             </div>
@@ -317,7 +330,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
           <div className="space-y-2 text-sm text-gray-600 mb-4">
             <div className="flex items-start gap-2">
               <Check className="h-4 w-4 text-blue-600 mt-0.5" />
-              <span>IP tokenized immediately with immutable blockchain record</span>
+              <span>IP tokenized immediately with immutable digital record</span>
             </div>
             <div className="flex items-start gap-2">
               <Check className="h-4 w-4 text-blue-600 mt-0.5" />
@@ -327,6 +340,10 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
               <Check className="h-4 w-4 text-blue-600 mt-0.5" />
               <span>Automatic email delivery with download links</span>
             </div>
+            <div className="flex items-start gap-2">
+              <Check className="h-4 w-4 text-blue-600 mt-0.5" />
+              <span>Platform tracking activated for connected monetization channels</span>
+            </div>
           </div>
           
           <div className="flex gap-3">
@@ -335,7 +352,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
             </Button>
             <Button 
               className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg"
-              disabled={!isComplete || isTokenizing}
+              disabled={isTokenizing}
               onClick={handleTokenizeIP}
             >
               {isTokenizing ? (
