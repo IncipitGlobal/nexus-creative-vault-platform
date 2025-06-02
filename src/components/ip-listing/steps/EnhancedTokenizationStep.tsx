@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,7 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { 
   Sparkles, Shield, Globe, MapPin, CreditCard, Upload, FileText, Brain,
   Plus, Trash2, Settings, CheckCircle, AlertTriangle, DollarSign, Search,
-  QrCode, Hash, Calendar, User, Building, Zap, Lock
+  QrCode, Hash, Calendar, User, Building, Zap, Lock, Info
 } from 'lucide-react';
 import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
 import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
@@ -90,46 +91,54 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
         </CardContent>
       </Card>
 
-      {/* IP Registration Certificate Hash */}
+      {/* IP Registration Certificate Hash - Required Field */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Lock className="h-5 w-5 text-red-600" />
-            IP Registration Certificate Hash
+            IP Certificate Hash *
+            <Badge variant="destructive" className="text-xs">Required</Badge>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <div className="flex items-start gap-2">
-              <Shield className="h-5 w-5 text-blue-600 mt-0.5" />
-              <div>
-                <h4 className="font-semibold text-blue-800">Security & Verification Note</h4>
-                <p className="text-sm text-blue-700 mt-1">
-                  This hash links your registered IP to its ownership certificate, providing extra security for IP owners and buyers. 
-                  This is separate from the Digital Certificate of Ownership that will be generated upon completion.
-                </p>
-              </div>
-            </div>
-          </div>
-          
           <div className="space-y-3">
-            <Label htmlFor="registrationHash">Registration Certificate Hash</Label>
+            <Label htmlFor="ipCertificateHash" className="flex items-center gap-1">
+              IP Certificate Hash *
+              <span className="text-red-500">*</span>
+            </Label>
             <div className="flex gap-2">
               <Input
-                id="registrationHash"
-                value={data.registrationCertificateHash || ''}
-                onChange={(e) => onChange({ ...data, registrationCertificateHash: e.target.value })}
-                placeholder="Enter your IP registration certificate hash..."
+                id="ipCertificateHash"
+                value={data.ipCertificateHash || ''}
+                onChange={(e) => onChange({ ...data, ipCertificateHash: e.target.value })}
+                placeholder="0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f..."
                 className="font-mono text-sm"
+                required
               />
               <Button variant="outline" size="sm">
                 <Upload className="h-4 w-4 mr-2" />
                 Upload
               </Button>
             </div>
-            <p className="text-xs text-gray-500">
-              Obtain this hash from your original IP registration documentation or legal filing.
-            </p>
+            {!data.ipCertificateHash && (
+              <p className="text-sm text-red-600 flex items-center gap-1">
+                <AlertTriangle className="h-4 w-4" />
+                This field is required to proceed with tokenization
+              </p>
+            )}
+          </div>
+          
+          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-start gap-2">
+              <Info className="h-5 w-5 text-blue-600 mt-0.5" />
+              <div>
+                <h4 className="font-semibold text-blue-800">Important Note</h4>
+                <p className="text-sm text-blue-700 mt-1">
+                  This hash must correspond to your previously registered IP certificate. It is not the same as the digital certificate of ownership. 
+                  Linking the two ensures enhanced authenticity and security for both owners and buyers.
+                </p>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -255,7 +264,8 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5 text-blue-500" />
-                Payment Method for Royalties & Secondary Sales
+                Payment Method for Royalties & Secondary Sales *
+                <Badge variant="destructive" className="text-xs">Required</Badge>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -283,6 +293,13 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                 ))}
               </div>
 
+              {!data.paymentMethod && (
+                <p className="text-sm text-red-600 flex items-center gap-1">
+                  <AlertTriangle className="h-4 w-4" />
+                  Please select a payment method to continue
+                </p>
+              )}
+
               {/* Payment Details Forms */}
               {data.paymentMethod && (
                 <Card className="bg-gray-50">
@@ -297,7 +314,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                     {data.paymentMethod === 'stripe' && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <Label>Stripe Account ID</Label>
+                          <Label>Stripe Account ID *</Label>
                           <Input 
                             placeholder="acct_..." 
                             value={data.paymentDetails?.stripeAccountId || ''}
@@ -305,10 +322,11 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                               ...data,
                               paymentDetails: { ...data.paymentDetails, stripeAccountId: e.target.value }
                             })}
+                            required
                           />
                         </div>
                         <div>
-                          <Label>Connected Account Email</Label>
+                          <Label>Connected Account Email *</Label>
                           <Input 
                             type="email" 
                             placeholder="your@stripe-email.com"
@@ -317,6 +335,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                               ...data,
                               paymentDetails: { ...data.paymentDetails, stripeEmail: e.target.value }
                             })}
+                            required
                           />
                         </div>
                       </div>
@@ -325,7 +344,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                     {data.paymentMethod === 'bank' && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <Label>Bank Name</Label>
+                          <Label>Bank Name *</Label>
                           <Input 
                             placeholder="Bank of America"
                             value={data.paymentDetails?.bankName || ''}
@@ -333,10 +352,11 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                               ...data,
                               paymentDetails: { ...data.paymentDetails, bankName: e.target.value }
                             })}
+                            required
                           />
                         </div>
                         <div>
-                          <Label>Account Number</Label>
+                          <Label>Account Number *</Label>
                           <Input 
                             placeholder="**** **** **** 1234"
                             value={data.paymentDetails?.accountNumber || ''}
@@ -344,10 +364,11 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                               ...data,
                               paymentDetails: { ...data.paymentDetails, accountNumber: e.target.value }
                             })}
+                            required
                           />
                         </div>
                         <div>
-                          <Label>Routing Number</Label>
+                          <Label>Routing Number *</Label>
                           <Input 
                             placeholder="123456789"
                             value={data.paymentDetails?.routingNumber || ''}
@@ -355,6 +376,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                               ...data,
                               paymentDetails: { ...data.paymentDetails, routingNumber: e.target.value }
                             })}
+                            required
                           />
                         </div>
                         <div>
@@ -374,7 +396,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                     {data.paymentMethod === 'paypal' && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <Label>PayPal Email</Label>
+                          <Label>PayPal Email *</Label>
                           <Input 
                             type="email" 
                             placeholder="your@paypal-email.com"
@@ -383,6 +405,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                               ...data,
                               paymentDetails: { ...data.paymentDetails, paypalEmail: e.target.value }
                             })}
+                            required
                           />
                         </div>
                         <div>
@@ -424,7 +447,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   <div>{"{"}</div>
                   <div className="ml-4">"nexusId": "{data.tokenId || generateTokenId()}",</div>
                   <div className="ml-4">"certificateId": "{data.certificateId || 'CERT-' + Date.now()}",</div>
-                  <div className="ml-4">"registrationHash": "{data.registrationCertificateHash || 'PENDING'}",</div>
+                  <div className="ml-4">"ipCertificateHash": "{data.ipCertificateHash || 'REQUIRED'}",</div>
                   <div className="ml-4">"title": "{data.title || 'Your IP Title'}",</div>
                   <div className="ml-4">"creator": "{data.creatorName}",</div>
                   <div className="ml-4">"paymentMethod": "{data.paymentMethod || 'stripe'}",</div>

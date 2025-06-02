@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -48,6 +49,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       title: 'Certificate & Verification',
       icon: Shield,
       items: [
+        { label: 'IP Certificate Hash', value: data.ipCertificateHash || 'Not provided' },
         { label: 'Registration Date', value: data.registrationDate?.toLocaleDateString() || new Date().toLocaleDateString() },
         { label: 'Certificate Hash', value: data.certificateHash || 'Not provided' },
         { label: 'Verification Status', value: data.verificationStatus || 'Pending' }
@@ -125,7 +127,8 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       data.heroImage,
       data.enableTokenization,
       data.paymentMethod,
-      data.standardPrice > 0
+      data.standardPrice > 0,
+      data.ipCertificateHash // Added the new required field
     ];
     const completed = required.filter(Boolean).length;
     return { completed, total: required.length };
@@ -190,7 +193,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       {/* Marketplace Preview - Featured at Top */}
       <MarketplacePreview data={data} />
 
-      {/* Enhanced Completion Status with User Verification */}
+      {/* Enhanced Completion Status */}
       <Card className={`${isComplete ? 'bg-green-50 border-green-200' : 'bg-yellow-50 border-yellow-200'}`}>
         <CardContent className="p-6">
           <div className="flex items-center gap-4">
@@ -199,16 +202,16 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
             </div>
             <div className="flex-1">
               <h3 className={`text-lg font-semibold ${isComplete ? 'text-green-900' : 'text-yellow-900'}`}>
-                {isComplete ? (data.userVerified ? 'Ready for Direct Publishing!' : 'Ready for Tokenization!') : 'Almost There!'}
+                {isComplete ? 'Ready for Tokenization!' : 'Almost There!'}
               </h3>
               <p className={`${isComplete ? 'text-green-700' : 'text-yellow-700'}`}>
                 {completed}/{total} required fields completed
                 {!isComplete && ' - Please complete the missing information before tokenizing'}
               </p>
-              {isComplete && data.userVerified && (
+              {isComplete && (
                 <div className="mt-2">
                   <Badge className="bg-blue-100 text-blue-800">
-                    Verified Creator - Direct Tokenization
+                    All Requirements Met - Ready to Tokenize
                   </Badge>
                 </div>
               )}
@@ -308,47 +311,30 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       <Card className="bg-gray-50">
         <CardContent className="p-6">
           <h4 className="font-semibold mb-3">
-            {data.userVerified ? 'Direct Tokenization' : 'IP Tokenization Process'}
+            IP Tokenization Process
           </h4>
           
-          {data.userVerified ? (
-            <div className="space-y-2 text-sm text-gray-600 mb-4">
-              <div className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-green-600 mt-0.5" />
-                <span>Verified creator status - immediate blockchain tokenization</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-green-600 mt-0.5" />
-                <span>Digital certificate generated instantly upon tokenization</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-green-600 mt-0.5" />
-                <span>Certificate emailed automatically via Resend</span>
-              </div>
+          <div className="space-y-2 text-sm text-gray-600 mb-4">
+            <div className="flex items-start gap-2">
+              <Check className="h-4 w-4 text-blue-600 mt-0.5" />
+              <span>IP tokenized immediately with immutable blockchain record</span>
             </div>
-          ) : (
-            <div className="space-y-2 text-sm text-gray-600 mb-4">
-              <div className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-blue-600 mt-0.5" />
-                <span>IP tokenized immediately with immutable blockchain record</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-blue-600 mt-0.5" />
-                <span>Certificate generated upon successful tokenization</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-blue-600 mt-0.5" />
-                <span>Automatic email delivery with download links</span>
-              </div>
+            <div className="flex items-start gap-2">
+              <Check className="h-4 w-4 text-blue-600 mt-0.5" />
+              <span>Certificate generated upon successful tokenization</span>
             </div>
-          )}
+            <div className="flex items-start gap-2">
+              <Check className="h-4 w-4 text-blue-600 mt-0.5" />
+              <span>Automatic email delivery with download links</span>
+            </div>
+          </div>
           
           <div className="flex gap-3">
             <Button variant="outline" className="flex-1">
               Save as Draft
             </Button>
             <Button 
-              className={`flex-1 ${data.userVerified ? 'bg-green-600 hover:bg-green-700' : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700'}`}
+              className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg"
               disabled={!isComplete || isTokenizing}
               onClick={handleTokenizeIP}
             >
