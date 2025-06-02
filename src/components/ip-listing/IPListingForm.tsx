@@ -419,7 +419,7 @@ const IPListingForm: React.FC = () => {
             <CurrentStepComponent 
               data={formData} 
               onChange={setFormData}
-              validationErrors={validationErrors}
+              validationErrors={currentStep === 0 || currentStep === 1 || currentStep === 3 ? validationErrors : undefined}
             />
           </CardContent>
         </Card>
