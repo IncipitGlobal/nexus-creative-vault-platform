@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Check, Edit, Eye, User, Shield, Settings, DollarSign, Sparkles, AlertTriangle } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Check, Edit, Eye, User, Shield, Settings, DollarSign, Sparkles, AlertTriangle, Download, Copy } from 'lucide-react';
 import { MarketplacePreview } from '../MarketplacePreview';
 import { toast } from '@/components/ui/sonner';
 
@@ -14,6 +15,9 @@ interface ReviewStepProps {
 
 export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
   const [isTokenizing, setIsTokenizing] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [tokenHash, setTokenHash] = useState('');
+  const [showCertificateModal, setShowCertificateModal] = useState(false);
 
   const sections = [
     {
@@ -58,13 +62,13 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       ]
     },
     {
-      title: 'Territory-Enhanced Pricing',
+      title: 'Royalty & Revenue Sharing',
       icon: DollarSign,
       items: [
-        { label: 'Standard License', value: data.standardPrice ? `$${data.standardPrice}` : 'Not set' },
-        { label: 'Extended License', value: data.extendedPrice ? `$${data.extendedPrice}` : 'Not set' },
-        { label: 'Exclusive License', value: data.exclusivePrice ? `$${data.exclusivePrice}` : 'Not set' },
         { label: 'Royalty Percentage', value: data.royaltyPercentage ? `${data.royaltyPercentage}%` : 'Not set' },
+        { label: 'Payment Schedule', value: data.paymentSchedule || 'Not set' },
+        { label: 'Minimum Payout', value: data.minimumPayout ? `$${data.minimumPayout}` : 'Not set' },
+        { label: 'License Tiers', value: data.licenseTiers?.length > 0 ? `${data.licenseTiers.length} tiers configured` : 'Not configured' },
         { label: 'Monetization Platforms', value: data.monetizationPlatforms?.length > 0 ? `${data.monetizationPlatforms.length} platforms connected` : 'None selected' }
       ]
     },
@@ -88,7 +92,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       data.heroImage,
       data.enableTokenization,
       data.paymentMethod,
-      data.standardPrice > 0
+      data.royaltyPercentage > 0
     ];
     const completed = required.filter(Boolean).length;
     return { completed, total: required.length };
@@ -115,50 +119,74 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
     });
 
     try {
-      // Simulate tokenization process
+      // Simulate 4-second tokenization process
       await new Promise(resolve => setTimeout(resolve, 4000));
       
       // Generate unique token hash
-      const tokenHash = `0x${Math.random().toString(16).substr(2, 64)}`;
+      const generatedTokenHash = `0x${Math.random().toString(16).substr(2, 64)}`;
       const certificateId = `CERT-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      setTokenHash(generatedTokenHash);
       
       // Update data with tokenization results
       onChange({
         ...data,
-        tokenHash,
+        tokenHash: generatedTokenHash,
         certificateId,
         certificateGenerated: true,
         status: 'tokenized',
         tokenizationDate: new Date().toISOString()
       });
 
-      // Success toast with styled hash
-      toast("✅ IP Successfully Tokenized!", {
-        description: (
-          <div className="space-y-2">
-            <p>Your intellectual property has been permanently secured with advanced cryptographic protection.</p>
-            <div className="bg-gray-100 p-2 rounded font-mono text-xs">
-              {tokenHash}
-            </div>
-          </div>
-        ),
-        duration: 8000,
-      });
+      setIsTokenizing(false);
+      setShowSuccessModal(true);
 
     } catch (error) {
-      // Error toast
+      setIsTokenizing(false);
       toast("❌ Tokenization Failed", {
         description: "Please try again or contact support if the issue persists.",
         duration: 5000,
       });
-    } finally {
-      setIsTokenizing(false);
     }
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast("✅ Copied to clipboard", {
+      description: "Token hash copied successfully",
+      duration: 2000,
+    });
+  };
+
+  const downloadCertificate = () => {
+    // Simulate certificate download
+    const certificateData = {
+      certificateId: data.certificateId,
+      title: data.title,
+      creator: data.creatorName,
+      tokenHash: tokenHash,
+      generatedAt: new Date().toISOString()
+    };
+    
+    const blob = new Blob([JSON.stringify(certificateData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ip-certificate-${data.certificateId}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    toast("📄 Certificate Downloaded", {
+      description: "Digital certificate downloaded successfully",
+      duration: 3000,
+    });
   };
 
   return (
     <div className="space-y-6">
-      {/* Marketplace Preview - Featured at Top */}
+      {/* Marketplace Preview */}
       <MarketplacePreview data={data} />
 
       {/* Enhanced Completion Status */}
@@ -262,8 +290,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
                 <h4 className="font-semibold text-amber-800 mb-2">Important: Tokenization is Final</h4>
                 <p className="text-sm text-amber-700 mb-4">
                   Please verify all licensing and agreement information before proceeding. Once tokenized, your IP content becomes 
-                  an immutable record secured with advanced cryptographic protection and cannot be edited. Ensure all details are accurate 
-                  as this will be permanently recorded.
+                  an immutable record secured with advanced cryptographic protection and cannot be edited.
                 </p>
                 <ul className="text-sm text-amber-700 space-y-1">
                   <li>• All pricing tiers and territory selections will be locked</li>
@@ -323,6 +350,125 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Success Modal */}
+      <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                <Check className="h-5 w-5 text-green-600" />
+              </div>
+              IP Successfully Tokenized!
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-gray-600">
+              Your intellectual property has been permanently secured with advanced cryptographic protection.
+            </p>
+            
+            <div className="bg-gray-100 p-4 rounded-lg">
+              <Label className="text-sm font-medium text-gray-700">Token Hash:</Label>
+              <div className="flex items-center gap-2 mt-2">
+                <div className="bg-white p-2 rounded font-mono text-xs break-all flex-1 border">
+                  {tokenHash}
+                </div>
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => copyToClipboard(tokenHash)}
+                >
+                  <Copy className="h-3 w-3" />
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <Button 
+                variant="outline" 
+                className="flex-1"
+                onClick={() => setShowCertificateModal(true)}
+              >
+                <Eye className="h-4 w-4 mr-2" />
+                View Certificate
+              </Button>
+              <Button 
+                className="flex-1 bg-green-600 hover:bg-green-700"
+                onClick={downloadCertificate}
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Download
+              </Button>
+            </div>
+            
+            <Button 
+              variant="ghost" 
+              className="w-full"
+              onClick={() => setShowSuccessModal(false)}
+            >
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Certificate Modal */}
+      <Dialog open={showCertificateModal} onOpenChange={setShowCertificateModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5 text-blue-600" />
+              Digital Certificate of Ownership
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-lg border">
+              <div className="text-center mb-4">
+                <h3 className="text-xl font-bold text-gray-900">{data.title}</h3>
+                <p className="text-gray-600">Created by {data.creatorName}</p>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <strong>Certificate ID:</strong>
+                  <p className="font-mono">{data.certificateId}</p>
+                </div>
+                <div>
+                  <strong>Token Hash:</strong>
+                  <p className="font-mono text-xs break-all">{tokenHash}</p>
+                </div>
+                <div>
+                  <strong>Royalty Rate:</strong>
+                  <p>{data.royaltyPercentage}%</p>
+                </div>
+                <div>
+                  <strong>Generated:</strong>
+                  <p>{new Date().toLocaleDateString()}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex gap-3">
+              <Button 
+                variant="outline" 
+                className="flex-1"
+                onClick={downloadCertificate}
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Download PDF
+              </Button>
+              <Button 
+                variant="outline" 
+                className="flex-1"
+                onClick={() => copyToClipboard(tokenHash)}
+              >
+                <Copy className="h-4 w-4 mr-2" />
+                Copy Hash
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
