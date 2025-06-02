@@ -64,6 +64,13 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
     }
   };
 
+  const handleCustomRulesChange = (rules: any[]) => {
+    onChange({
+      ...data,
+      customRules: rules
+    });
+  };
+
   return (
     <div className="space-y-8">
       {/* IP Certificate Hash - Required Field */}
@@ -171,12 +178,12 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                 )}
 
                 <Button
-                  onClick={() => setShowRulesAssistant(true)}
+                  onClick={() => setShowRulesAssistant(!showRulesAssistant)}
                   variant="outline"
                   className="w-full"
                 >
                   <Settings className="h-4 w-4 mr-2" />
-                  Configure Custom Rules & Conditions
+                  {showRulesAssistant ? 'Hide' : 'Configure'} Custom Rules & Conditions
                 </Button>
               </div>
 
@@ -364,13 +371,11 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
         </CardContent>
       </Card>
 
-      {/* Rules Assistant Modal */}
+      {/* Rules Assistant */}
       {showRulesAssistant && (
         <RulesSyntaxAssistant 
-          isOpen={showRulesAssistant}
-          onClose={() => setShowRulesAssistant(false)}
-          data={data}
-          onChange={onChange}
+          customRules={data.customRules || []}
+          onRulesChange={handleCustomRulesChange}
         />
       )}
     </div>
