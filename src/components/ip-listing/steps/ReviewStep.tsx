@@ -46,45 +46,6 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       ]
     },
     {
-      title: 'Certificate & Verification',
-      icon: Shield,
-      items: [
-        { label: 'IP Certificate Hash', value: data.ipCertificateHash || 'Not provided' },
-        { label: 'Registration Date', value: data.registrationDate?.toLocaleDateString() || new Date().toLocaleDateString() },
-        { label: 'Certificate Hash', value: data.certificateHash || 'Not provided' },
-        { label: 'Verification Status', value: data.verificationStatus || 'Pending' }
-      ]
-    },
-    {
-      title: 'Usage Rights',
-      icon: Settings,
-      items: [
-        { label: 'Commercial Use', value: data.commercialUse ? 'Allowed' : 'Not allowed' },
-        { label: 'Personal Use', value: data.personalUse ? 'Allowed' : 'Not allowed' },
-        { label: 'Worldwide Licensing', value: data.worldwideLicensing ? 'Available' : 'Restricted' },
-        { label: 'Resale Rights', value: data.resaleRights ? 'Transferable' : 'Non-transferable' }
-      ]
-    },
-    {
-      title: 'Pricing Tiers',
-      icon: DollarSign,
-      items: [
-        { label: 'Standard License', value: data.standardPrice ? `$${data.standardPrice}` : 'Not set' },
-        { label: 'Extended License', value: data.extendedPrice ? `$${data.extendedPrice}` : 'Not set' },
-        { label: 'Exclusive License', value: data.exclusivePrice ? `$${data.exclusivePrice}` : 'Not set' }
-      ]
-    },
-    {
-      title: 'IGL Nexus Tokenization',
-      icon: Sparkles,
-      items: [
-        { label: 'Tokenization Enabled', value: data.enableTokenization ? 'Yes' : 'No' },
-        { label: 'Nexus Certificate ID', value: data.tokenId || 'Not generated' },
-        { label: 'Rule Enforcement', value: data.ruleEnforcementEnabled ? 'Active' : 'Disabled' },
-        { label: 'Detected Rules', value: data.detectedRules?.length > 0 ? `${data.detectedRules.length} rules found` : 'None detected' }
-      ]
-    },
-    {
       title: 'Enhanced Tokenization & Territory',
       icon: Sparkles,
       items: [
@@ -97,24 +58,24 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       ]
     },
     {
-      title: 'Digital Certificate & Verification',
-      icon: Shield,
-      items: [
-        { label: 'Certificate ID', value: data.certificateId || 'Will be generated' },
-        { label: 'Certificate Status', value: data.certificateGenerated ? 'Generated' : 'Pending submission' },
-        { label: 'User Verification', value: data.userVerified ? 'Verified Creator' : 'Standard Review Required' },
-        { label: 'Hash Code', value: data.certificateHash || 'Auto-generated' }
-      ]
-    },
-    {
       title: 'Territory-Enhanced Pricing',
       icon: DollarSign,
       items: [
         { label: 'Standard License', value: data.standardPrice ? `$${data.standardPrice}` : 'Not set' },
         { label: 'Extended License', value: data.extendedPrice ? `$${data.extendedPrice}` : 'Not set' },
         { label: 'Exclusive License', value: data.exclusivePrice ? `$${data.exclusivePrice}` : 'Not set' },
-        { label: 'Territory Pricing', value: data.territorySettings?.globalLicense !== false ? 'Global rates' : 'Regional adjustments' },
-        { label: 'AI Pricing Applied', value: data.aiPricingSuggestions?.suggestions ? 'Yes' : 'No' }
+        { label: 'Royalty Percentage', value: data.royaltyPercentage ? `${data.royaltyPercentage}%` : 'Not set' },
+        { label: 'Monetization Platforms', value: data.monetizationPlatforms?.length > 0 ? `${data.monetizationPlatforms.length} platforms connected` : 'None selected' }
+      ]
+    },
+    {
+      title: 'Digital Certificate & Verification',
+      icon: Shield,
+      items: [
+        { label: 'Certificate ID', value: data.certificateId || 'Will be generated' },
+        { label: 'Certificate Status', value: data.certificateGenerated ? 'Generated' : 'Pending tokenization' },
+        { label: 'IP Certificate Hash', value: data.ipCertificateHash || 'Optional for testing' },
+        { label: 'Hash Code', value: data.certificateHash || 'Auto-generated' }
       ]
     }
   ];
@@ -127,8 +88,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       data.heroImage,
       data.enableTokenization,
       data.paymentMethod,
-      data.standardPrice > 0,
-      data.ipCertificateHash // Added the new required field
+      data.standardPrice > 0
     ];
     const completed = required.filter(Boolean).length;
     return { completed, total: required.length };
@@ -138,11 +98,19 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
   const isComplete = completed === total;
 
   const handleTokenizeIP = async () => {
+    if (!isComplete) {
+      toast("⚠️ Incomplete Form", {
+        description: "Please complete all required fields before tokenizing.",
+        duration: 5000,
+      });
+      return;
+    }
+
     setIsTokenizing(true);
     
     // Show minting process toast
     toast("🚀 Tokenization Process Started", {
-      description: "Creating immutable blockchain record...",
+      description: "Creating immutable record with advanced cryptographic security...",
       duration: 4000,
     });
 
@@ -168,7 +136,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
       toast("✅ IP Successfully Tokenized!", {
         description: (
           <div className="space-y-2">
-            <p>Your intellectual property has been permanently recorded on the blockchain.</p>
+            <p>Your intellectual property has been permanently secured with advanced cryptographic protection.</p>
             <div className="bg-gray-100 p-2 rounded font-mono text-xs">
               {tokenHash}
             </div>
@@ -245,9 +213,9 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
                 <strong>Delivery method:</strong>
                 <ul className="list-disc list-inside mt-2 space-y-1 text-gray-600">
                   <li>PDF certificate via email</li>
-                  <li>Stored in your Supabase account</li>
+                  <li>Stored in your account</li>
                   <li>Download link on IP detail page</li>
-                  <li>Blockchain verification hash</li>
+                  <li>Cryptographic verification hash</li>
                 </ul>
               </div>
             </div>
@@ -293,7 +261,9 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
               <div>
                 <h4 className="font-semibold text-amber-800 mb-2">Important: Tokenization is Final</h4>
                 <p className="text-sm text-amber-700 mb-4">
-                  Please verify all licensing and agreement information before proceeding. Once tokenized, your IP content becomes an immutable blockchain record and cannot be edited. Ensure all details are accurate as this will be permanently recorded.
+                  Please verify all licensing and agreement information before proceeding. Once tokenized, your IP content becomes 
+                  an immutable record secured with advanced cryptographic protection and cannot be edited. Ensure all details are accurate 
+                  as this will be permanently recorded.
                 </p>
                 <ul className="text-sm text-amber-700 space-y-1">
                   <li>• All pricing tiers and territory selections will be locked</li>
@@ -317,7 +287,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
           <div className="space-y-2 text-sm text-gray-600 mb-4">
             <div className="flex items-start gap-2">
               <Check className="h-4 w-4 text-blue-600 mt-0.5" />
-              <span>IP tokenized immediately with immutable blockchain record</span>
+              <span>IP tokenized immediately with immutable cryptographic record</span>
             </div>
             <div className="flex items-start gap-2">
               <Check className="h-4 w-4 text-blue-600 mt-0.5" />

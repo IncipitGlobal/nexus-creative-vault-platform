@@ -72,60 +72,52 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
 
   return (
     <div className="space-y-8">
-      {/* Critical Instruction */}
-      <Card className="border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-50">
+      {/* Critical Instruction - Revised */}
+      <Card className="border-2 border-blue-300 bg-gradient-to-r from-blue-50 to-indigo-50">
         <CardContent className="p-6">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-6 w-6 text-amber-600 mt-1" />
+            <Info className="h-6 w-6 text-blue-600 mt-1" />
             <div>
-              <h3 className="text-lg font-bold text-amber-800 mb-2">
+              <h3 className="text-lg font-bold text-blue-800 mb-2">
                 Critical Instruction - Step 1
               </h3>
-              <p className="text-amber-700">
-                <strong>Before tokenizing your IP, it must first be certified by the IGL Nexus IP Global Registration System.</strong> 
-                This ensures legal and verifiable ownership before any licensing or revenue operations begin. 
-                Upload your IP Registration Certificate Hash below to proceed.
+              <p className="text-blue-700">
+                To tokenize an IP license, your IP certificate must first be registered with the IGL Nexus Global IP Registry. 
+                This ensures authenticity and prevents unauthorized licensing. If your certificate has not yet been registered, 
+                you may proceed with a placeholder hash for testing purposes. In production, this will be filled based on your verified IP record.
               </p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* IP Registration Certificate Hash - Required Field */}
+      {/* IP Registration Certificate Hash - Optional for now */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-red-600" />
-            IP Certificate Hash *
-            <Badge variant="destructive" className="text-xs">Required</Badge>
+            <Lock className="h-5 w-5 text-blue-600" />
+            IP Certificate Hash
+            <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">Optional (Testing)</Badge>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-3">
             <Label htmlFor="ipCertificateHash" className="flex items-center gap-1">
-              IP Certificate Hash *
-              <span className="text-red-500">*</span>
+              IP Certificate Hash
             </Label>
             <div className="flex gap-2">
               <Input
                 id="ipCertificateHash"
                 value={data.ipCertificateHash || ''}
                 onChange={(e) => onChange({ ...data, ipCertificateHash: e.target.value })}
-                placeholder="0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f..."
+                placeholder="0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f... (optional for testing)"
                 className="font-mono text-sm"
-                required
               />
               <Button variant="outline" size="sm">
                 <Upload className="h-4 w-4 mr-2" />
                 Upload
               </Button>
             </div>
-            {!data.ipCertificateHash && (
-              <p className="text-sm text-red-600 flex items-center gap-1">
-                <AlertTriangle className="h-4 w-4" />
-                This field is required to proceed with tokenization
-              </p>
-            )}
           </div>
           
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -447,7 +439,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   <div>{"{"}</div>
                   <div className="ml-4">"nexusId": "{data.tokenId || generateTokenId()}",</div>
                   <div className="ml-4">"certificateId": "{data.certificateId || 'CERT-' + Date.now()}",</div>
-                  <div className="ml-4">"ipCertificateHash": "{data.ipCertificateHash || 'REQUIRED'}",</div>
+                  <div className="ml-4">"ipCertificateHash": "{data.ipCertificateHash || 'OPTIONAL_FOR_TESTING'}",</div>
                   <div className="ml-4">"title": "{data.title || 'Your IP Title'}",</div>
                   <div className="ml-4">"creator": "{data.creatorName}",</div>
                   <div className="ml-4">"paymentMethod": "{data.paymentMethod || 'stripe'}",</div>
