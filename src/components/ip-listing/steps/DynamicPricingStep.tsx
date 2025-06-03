@@ -12,7 +12,7 @@ import {
   DollarSign, TrendingUp, Zap, Calculator, 
   ShoppingCart, Smartphone, Package, Store,
   Globe, Target, Info, Sparkles, Crown, Gift,
-  Star, Trash2, Plus
+  Star, Trash2, Plus, Brain
 } from 'lucide-react';
 
 interface DynamicPricingStepProps {

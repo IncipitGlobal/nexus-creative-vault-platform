@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import { Check, Edit, Eye, User, Shield, Settings, DollarSign, Sparkles, AlertTriangle, Download, Copy } from 'lucide-react';
 import { MarketplacePreview } from '../MarketplacePreview';
 import { toast } from '@/components/ui/sonner';
