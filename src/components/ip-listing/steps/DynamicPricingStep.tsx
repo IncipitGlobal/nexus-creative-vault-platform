@@ -316,7 +316,6 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
   const initializeTiersFromTemplates = () => {
     const newTiers = [];
     
-    // Always include Creative Commons free tier
     newTiers.push({
       id: 'free',
       name: 'Free Tier (Creative Commons)',
@@ -328,7 +327,6 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
       isPopular: false
     });
 
-    // Generate paid tiers based on numberOfTiers
     const tierTemplates = [
       { name: 'Basic', basePrice: 299, features: ['Single project use', 'Digital media only'] },
       { name: 'Professional', basePrice: 599, features: ['Commercial use', 'Multiple projects', 'Print rights'] },
