@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Check, Edit, Eye, User, Shield, Settings, DollarSign, Sparkles, AlertTriangle, Download, Copy } from 'lucide-react';
 import { MarketplacePreview } from '../MarketplacePreview';
 import { toast } from '@/components/ui/sonner';
+import { Progress } from '@/components/ui/progress';
 
 interface ReviewStepProps {
   data: any;
@@ -19,6 +20,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [tokenHash, setTokenHash] = useState('');
   const [showCertificateModal, setShowCertificateModal] = useState(false);
+  const [tokenizationProgress, setTokenizationProgress] = useState(0);
 
   const sections = [
     {
@@ -112,6 +114,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
     }
 
     setIsTokenizing(true);
+    setTokenizationProgress(0);
     
     // Show minting process toast
     toast("🚀 Tokenization Process Started", {
@@ -120,8 +123,22 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
     });
 
     try {
-      // Simulate 4-second tokenization process
+      // Simulate tokenization process with progress updates
+      const progressInterval = setInterval(() => {
+        setTokenizationProgress(prev => {
+          const newProgress = prev + 25;
+          if (newProgress >= 100) {
+            clearInterval(progressInterval);
+          }
+          return newProgress > 100 ? 100 : newProgress;
+        });
+      }, 1000);
+
+      // Wait for the 4-second tokenization process to complete
       await new Promise(resolve => setTimeout(resolve, 4000));
+      
+      clearInterval(progressInterval);
+      setTokenizationProgress(100);
       
       // Generate unique token hash
       const generatedTokenHash = `0x${Math.random().toString(16).substr(2, 64)}`;
@@ -351,6 +368,53 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Tokenization Process Modal */}
+      <Dialog open={isTokenizing && !showSuccessModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                <Sparkles className="h-5 w-5 text-blue-600" />
+              </div>
+              Tokenizing Your IP...
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            <Progress value={tokenizationProgress} className="w-full" />
+            
+            <div className="space-y-4 text-sm">
+              <div className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-green-600" />
+                <span>Initializing cryptographic protection</span>
+              </div>
+              {tokenizationProgress >= 25 && (
+                <div className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-green-600" />
+                  <span>Generating secure token hash</span>
+                </div>
+              )}
+              {tokenizationProgress >= 50 && (
+                <div className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-green-600" />
+                  <span>Creating ownership certificate</span>
+                </div>
+              )}
+              {tokenizationProgress >= 75 && (
+                <div className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-green-600" />
+                  <span>Recording transaction in registry</span>
+                </div>
+              )}
+            </div>
+            
+            <div className="text-center text-gray-600">
+              Please do not close this window
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Success Modal */}
       <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
