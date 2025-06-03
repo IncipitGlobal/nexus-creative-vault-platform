@@ -21,29 +21,17 @@ const IPListingForm: React.FC = () => {
     title: '',
     description: '',
     category: '',
-    primaryCategory: '',
-    categories: [],
-    keywords: [],
     tags: [],
     
     // Media Assets
     primaryImage: null,
-    heroImage: null,
     additionalImages: [],
-    galleryImages: [],
     documents: [],
     
     // Pricing
     basePrice: 0,
-    standardPrice: 0,
-    extendedPrice: 0,
-    exclusivePrice: 0,
     royaltyPercentage: 10,
     currency: 'USD',
-    
-    // Usage Rights
-    commercialUse: false,
-    worldwideLicensing: false,
     
     // Enhanced Tokenization
     enableTokenization: false,
