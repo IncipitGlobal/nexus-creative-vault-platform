@@ -9,7 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { 
   Sparkles, Shield, Globe, MapPin, CreditCard, Upload, FileText, Brain,
   Plus, Trash2, Settings, CheckCircle, AlertTriangle, DollarSign, Search,
-  QrCode, Hash, Calendar, User, Building, Zap, Lock, Info, X
+  QrCode, Hash, Calendar, User, Building, Zap, Lock, Info
 } from 'lucide-react';
 import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
 import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
@@ -26,42 +26,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
   const [showRuleAnalysis, setShowRuleAnalysis] = useState(false);
   const [detectedRules, setDetectedRules] = useState(data.detectedRules || []);
   const [customRules, setCustomRules] = useState(data.customRules || []);
-  const [selectedZones, setSelectedZones] = useState<string[]>(data.selectedZones || []);
-  const [selectedCountries, setSelectedCountries] = useState<string[]>(data.selectedCountries || []);
-  const [licensingTiers, setLicensingTiers] = useState(data.licensingTiers || [
-    { id: 1, name: 'Personal Use', price: 50, description: 'For personal projects only' }
-  ]);
-
-  const geographicZones = [
-    {
-      name: 'North America',
-      countries: ['United States', 'Canada', 'Mexico'],
-      color: 'bg-blue-100 text-blue-800 border-blue-200'
-    },
-    {
-      name: 'Europe',
-      countries: ['Germany', 'France', 'United Kingdom', 'Italy', 'Spain', 'Netherlands', 'Sweden'],
-      color: 'bg-green-100 text-green-800 border-green-200'
-    },
-    {
-      name: 'Asia-Pacific',
-      countries: ['Japan', 'South Korea', 'Australia', 'Singapore', 'New Zealand', 'Taiwan'],
-      color: 'bg-purple-100 text-purple-800 border-purple-200'
-    },
-    {
-      name: 'Latin America',
-      countries: ['Brazil', 'Argentina', 'Chile', 'Colombia', 'Peru', 'Venezuela'],
-      color: 'bg-orange-100 text-orange-800 border-orange-200'
-    }
-  ];
-
-  const tierOptions = [
-    'Personal Use',
-    'Commercial Use',
-    'Extended License',
-    'Exclusive Rights',
-    'Creative Commons'
-  ];
 
   const generateTokenId = () => {
     const timestamp = Date.now();
@@ -104,79 +68,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
       detectedRules: mockRules,
       autoRuleCheckingEnabled: true
     });
-  };
-
-  const toggleZone = (zoneName: string) => {
-    const zone = geographicZones.find(z => z.name === zoneName);
-    if (!zone) return;
-
-    const isSelected = selectedZones.includes(zoneName);
-    let updatedZones: string[];
-    let updatedCountries: string[];
-
-    if (isSelected) {
-      // Remove zone and its countries
-      updatedZones = selectedZones.filter(z => z !== zoneName);
-      updatedCountries = selectedCountries.filter(c => !zone.countries.includes(c));
-    } else {
-      // Add zone and its countries
-      updatedZones = [...selectedZones, zoneName];
-      updatedCountries = [...new Set([...selectedCountries, ...zone.countries])];
-    }
-
-    setSelectedZones(updatedZones);
-    setSelectedCountries(updatedCountries);
-    onChange({
-      ...data,
-      selectedZones: updatedZones,
-      selectedCountries: updatedCountries
-    });
-  };
-
-  const removeCountry = (countryName: string) => {
-    const updatedCountries = selectedCountries.filter(c => c !== countryName);
-    
-    // Check if removing this country affects any selected zones
-    const updatedZones = selectedZones.filter(zoneName => {
-      const zone = geographicZones.find(z => z.name === zoneName);
-      return zone ? zone.countries.every(c => updatedCountries.includes(c)) : false;
-    });
-
-    setSelectedCountries(updatedCountries);
-    setSelectedZones(updatedZones);
-    onChange({
-      ...data,
-      selectedZones: updatedZones,
-      selectedCountries: updatedCountries
-    });
-  };
-
-  const addLicensingTier = () => {
-    if (licensingTiers.length >= 4) return;
-    
-    const newTier = {
-      id: Date.now(),
-      name: '',
-      price: 0,
-      description: ''
-    };
-    const updatedTiers = [...licensingTiers, newTier];
-    setLicensingTiers(updatedTiers);
-    onChange({ ...data, licensingTiers: updatedTiers });
-  };
-
-  const updateLicensingTier = (id: number, field: string, value: any) => {
-    const updatedTiers = licensingTiers.map((tier: any) => 
-      tier.id === id ? { ...tier, [field]: value } : tier
-    );
-    setLicensingTiers(updatedTiers);
-    onChange({ ...data, licensingTiers: updatedTiers });
-  };
-
-  const removeLicensingTier = (id: number) => {
-    const updatedTiers = licensingTiers.filter((tier: any) => tier.id !== id);
-    setLicensingTiers(updatedTiers);
-    onChange({ ...data, licensingTiers: updatedTiers });
   };
 
   return (
@@ -274,190 +165,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
 
       {data.enableTokenization && (
         <>
-          {/* Geographic Zone Selection - Fixed */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Globe className="h-5 w-5 text-blue-600" />
-                Geographic Zone Selection
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {geographicZones.map((zone) => {
-                  const isSelected = selectedZones.includes(zone.name);
-                  return (
-                    <Button
-                      key={zone.name}
-                      variant="outline"
-                      onClick={() => toggleZone(zone.name)}
-                      className={`p-4 h-auto flex flex-col items-center gap-2 transition-all ${
-                        isSelected 
-                          ? 'ring-2 ring-blue-500 bg-blue-50 border-blue-300' 
-                          : zone.color
-                      } hover:opacity-80`}
-                    >
-                      <div className="font-semibold text-center text-xs leading-tight">
-                        {zone.name}
-                      </div>
-                      <Badge variant="secondary" className="text-xs">
-                        {zone.countries.length} countries
-                      </Badge>
-                    </Button>
-                  );
-                })}
-              </div>
-
-              {/* Selected Countries Display - Fixed Persistence */}
-              {selectedCountries.length > 0 && (
-                <div className="space-y-3">
-                  <Label className="text-base font-medium">Selected Countries ({selectedCountries.length})</Label>
-                  <div className="p-4 bg-gray-50 rounded-lg border">
-                    <div className="flex flex-wrap gap-2">
-                      {selectedCountries.map((country) => (
-                        <Badge key={country} variant="secondary" className="text-xs flex items-center gap-1">
-                          {country}
-                          <X 
-                            className="h-3 w-3 cursor-pointer hover:text-red-500" 
-                            onClick={() => removeCountry(country)}
-                          />
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {selectedZones.length > 0 && (
-                <div className="space-y-3">
-                  <Label className="text-base font-medium">Selected Zones</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedZones.map((zoneName) => (
-                      <Badge key={zoneName} variant="outline" className="text-xs">
-                        {zoneName}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Custom Enforcement Rules - Fixed */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Shield className="h-5 w-5 text-purple-500" />
-                Custom Enforcement Rules
-                <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                  Valid
-                </Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                <Label htmlFor="customRules">Define Custom Rules</Label>
-                <textarea
-                  id="customRules"
-                  className="w-full p-3 border rounded-lg resize-none"
-                  rows={4}
-                  placeholder="Enter custom licensing rules and restrictions..."
-                  value={data.customRulesText || ''}
-                  onChange={(e) => onChange({ ...data, customRulesText: e.target.value })}
-                />
-              </div>
-              
-              <div className="flex items-center gap-2">
-                <Switch
-                  checked={data.autoEnforcement}
-                  onCheckedChange={(checked) => onChange({ ...data, autoEnforcement: checked })}
-                />
-                <Label className="text-sm">Enable automatic enforcement</Label>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Licensing Tier Configuration - Fixed */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="h-5 w-5 text-green-500" />
-                Licensing Tier Configuration
-                <Badge variant="outline" className="text-xs">Max 4 Tiers</Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-600">
-                  Configure up to 4 licensing tiers with different pricing and permissions
-                </p>
-                <Button
-                  onClick={addLicensingTier}
-                  disabled={licensingTiers.length >= 4}
-                  size="sm"
-                  className="flex items-center gap-2"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add Tier
-                </Button>
-              </div>
-
-              <div className="space-y-4">
-                {licensingTiers.map((tier: any, index: number) => (
-                  <Card key={tier.id} className="border border-gray-200">
-                    <CardContent className="p-4">
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-                        <div className="md:col-span-3">
-                          <Label className="text-xs">Tier Name</Label>
-                          <select
-                            value={tier.name}
-                            onChange={(e) => updateLicensingTier(tier.id, 'name', e.target.value)}
-                            className="w-full p-2 border rounded text-sm"
-                          >
-                            <option value="">Select tier type</option>
-                            {tierOptions.map(option => (
-                              <option key={option} value={option}>{option}</option>
-                            ))}
-                          </select>
-                        </div>
-                        
-                        <div className="md:col-span-2">
-                          <Label className="text-xs">Price ($)</Label>
-                          <Input
-                            type="number"
-                            value={tier.price}
-                            onChange={(e) => updateLicensingTier(tier.id, 'price', Number(e.target.value))}
-                            min="0"
-                          />
-                        </div>
-                        
-                        <div className="md:col-span-6">
-                          <Label className="text-xs">Description</Label>
-                          <Input
-                            value={tier.description}
-                            onChange={(e) => updateLicensingTier(tier.id, 'description', e.target.value)}
-                            placeholder="Describe the tier permissions..."
-                          />
-                        </div>
-                        
-                        <div className="md:col-span-1 flex items-end">
-                          <Button
-                            onClick={() => removeLicensingTier(tier.id)}
-                            variant="outline"
-                            size="sm"
-                            className="text-red-600 hover:text-red-700"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
           {/* AI-Powered Rule Enforcement System */}
           <Card>
             <CardHeader>
@@ -745,9 +452,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   <div className="ml-4">"certificateGenerated": {data.certificateGenerated ? 'true' : 'false'},</div>
                   <div className="ml-4">"estimatedValue": {data.estimatedValue || 0},</div>
                   <div className="ml-4">"estimatedTerritoryRevenue": {data.estimatedTerritoryRevenue || 0},</div>
-                  <div className="ml-4">"licensingTiers": {JSON.stringify(licensingTiers.length)},</div>
-                  <div className="ml-4">"selectedZones": {JSON.stringify(selectedZones)},</div>
-                  <div className="ml-4">"selectedCountries": {JSON.stringify(selectedCountries)},</div>
                   <div className="ml-4">"timestamp": "{new Date().toISOString()}",</div>
                   <div className="ml-4">"nexusNetwork": "IGL Global Registry",</div>
                   <div className="ml-4">"legalStatus": "Enforceable Digital Certificate"</div>
