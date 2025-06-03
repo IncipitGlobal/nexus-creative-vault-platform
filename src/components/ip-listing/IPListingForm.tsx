@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -470,15 +469,8 @@ const IPListingForm: React.FC = () => {
                   Previous
                 </Button>
                 
-                {currentStep === steps.length - 1 ? (
-                  <Button 
-                    onClick={handleSubmit} 
-                    className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg"
-                  >
-                    Submit for Review
-                    <Check className="h-4 w-4" />
-                  </Button>
-                ) : (
+                {/* Only show Next Step button, not Submit for Review on final step */}
+                {currentStep < steps.length - 1 && (
                   <Button 
                     onClick={handleNext} 
                     className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"

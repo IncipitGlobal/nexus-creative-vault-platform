@@ -22,8 +22,9 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
   const [countrySearch, setCountrySearch] = useState('');
   const [exclusionSearch, setExclusionSearch] = useState('');
   const [aiSuggestions, setAiSuggestions] = useState<any>(null);
-  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
+  const [selectedRegions, setSelectedRegions] = useState<string[]>(data.territorySettings?.selectedRegions || []);
   const [selectedExclusionRegions, setSelectedExclusionRegions] = useState<string[]>([]);
+  const [showCountriesForRegion, setShowCountriesForRegion] = useState<string | null>(null);
 
   const geographicZones = [
     {
@@ -102,6 +103,7 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
       const updatedRegions = selectedRegions.filter(r => r !== zone.name);
       
       setSelectedRegions(updatedRegions);
+      setShowCountriesForRegion(null);
       updateTerritoryData(updatedCountries, updatedRegions);
     } else {
       // Select region - add all countries from this region
@@ -109,6 +111,7 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
       const updatedRegions = [...selectedRegions, zone.name];
       
       setSelectedRegions(updatedRegions);
+      setShowCountriesForRegion(zone.name);
       updateTerritoryData(newCountries, updatedRegions);
       generateAISuggestions(newCountries, zone);
     }
@@ -349,6 +352,42 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
                   );
                 })}
               </div>
+
+              {/* Show countries for selected regions - this is the fix for persistence */}
+              {selectedRegions.length > 0 && (
+                <div className="mt-6">
+                  <h4 className="font-semibold mb-3">Countries in Selected Regions</h4>
+                  <div className="space-y-3">
+                    {selectedRegions.map((regionName) => {
+                      const zone = geographicZones.find(z => z.name === regionName);
+                      if (!zone) return null;
+                      
+                      return (
+                        <div key={regionName} className="border rounded-lg p-4 bg-gray-50">
+                          <div className="flex items-center justify-between mb-2">
+                            <h5 className="font-medium text-sm">{regionName}</h5>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => toggleRegion(zone)}
+                              className="text-xs"
+                            >
+                              Remove Region
+                            </Button>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {zone.countries.map((country) => (
+                              <Badge key={country} variant="secondary" className="text-xs">
+                                {country}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 
