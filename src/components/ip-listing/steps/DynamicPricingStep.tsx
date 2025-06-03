@@ -8,31 +8,16 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Progress } from '@/components/ui/progress';
 import { 
   DollarSign, TrendingUp, Zap, Calculator, 
   ShoppingCart, Smartphone, Package, Store,
   Globe, Target, Info, Sparkles, Crown, Gift,
-  Star, Trash2, Plus, Brain, AlertTriangle
+  Star, Trash2, Plus, Brain
 } from 'lucide-react';
-import { toast } from '@/components/ui/sonner';
 
 interface DynamicPricingStepProps {
   data: any;
   onChange: (data: any) => void;
-}
-
-interface TerritoryPricing {
-  adjustment: number;
-  adjustedPrice: number;
-  reason: string;
-}
-
-interface TerritoryAnalysis {
-  territoryPricing: Record<string, TerritoryPricing>;
-  totalEstimatedRevenue: number;
-  recommendedPaymentMethod: string;
-  marketFactors: string[];
 }
 
 export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, onChange }) => {
@@ -51,7 +36,7 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
     {
       id: 'free',
       name: 'Free Tier (Creative Commons)',
-      description: 'Basic license for non-commercial use',
+      description: 'Basic license for professional use',
       price: 0,
       discount: 0,
       features: ['Attribution required', 'Non-commercial use only', 'No derivatives allowed'],
@@ -70,19 +55,6 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
     }
   ]);
 
-  // AI Market Valuation States
-  const [isAnalyzingMarket, setIsAnalyzingMarket] = useState(false);
-  const [marketAnalysis, setMarketAnalysis] = useState(null);
-  const [ruleImpactAnalysis, setRuleImpactAnalysis] = useState(null);
-
-  // Territory Pricing States
-  const [isAnalyzingTerritory, setIsAnalyzingTerritory] = useState(false);
-  const [territoryAnalysis, setTerritoryAnalysis] = useState<TerritoryAnalysis | null>(null);
-
-  // AI Pricing Suggestions States
-  const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false);
-  const [pricingSuggestions, setPricingSuggestions] = useState(null);
-
   const platforms = [
     { id: 'amazon', name: 'Amazon', icon: Package, description: 'Track product sales and licensing' },
     { id: 'walmart', name: 'Walmart', icon: Store, description: 'Monitor retail usage and royalties' },
@@ -100,13 +72,9 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
       ...pricing,
       monetizationPlatforms: selectedPlatforms,
       numberOfTiers,
-      licenseTiers,
-      marketAnalysis,
-      ruleImpactAnalysis,
-      territoryAnalysis,
-      pricingSuggestions
+      licenseTiers
     });
-  }, [pricing, selectedPlatforms, numberOfTiers, licenseTiers, marketAnalysis, ruleImpactAnalysis, territoryAnalysis, pricingSuggestions]);
+  }, [pricing, selectedPlatforms, numberOfTiers, licenseTiers]);
 
   const handlePlatformToggle = (platformId: string) => {
     setSelectedPlatforms(prev => 
@@ -125,235 +93,30 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
 
   const { yourShare, platformFee, buyerPays } = calculateRevenue();
 
-  // AI Market Valuation Calculator
-  const analyzeMarketValue = async () => {
-    setIsAnalyzingMarket(true);
-    
-    toast("🔍 Analyzing Market Value", {
-      description: "AI is processing market trends and rule complexity...",
-      duration: 3000,
-    });
-
-    try {
-      // Simulate AI analysis with realistic delay
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      
-      const ruleCount = (data.detectedRules?.length || 0) + (data.customConditions?.length || 0);
-      const baseValue = pricing.standardPrice * 50;
-      const qualityScore = Math.floor(Math.random() * 30) + 70;
-      const ruleImpact = ruleCount > 5 ? -15 : ruleCount > 2 ? -5 : 5;
-      const adjustedValue = Math.round(baseValue * (1 + ruleImpact / 100));
-      
-      const analysis = {
-        estimatedValue: adjustedValue,
-        aiConfidence: Math.floor(Math.random() * 20) + 80,
-        qualityScore,
-        ruleImpact,
-        marketTrend: ['up', 'stable', 'down'][Math.floor(Math.random() * 3)],
-        factors: [
-          'High-quality digital artwork',
-          'Strong creator reputation',
-          'Trending category performance',
-          'Optimal licensing structure',
-          'Global market appeal'
-        ]
-      };
-
-      const ruleAnalysis = {
-        ruleComplexity: ruleCount > 5 ? 'High' : ruleCount > 2 ? 'Medium' : 'Low',
-        valuationImpact: ruleImpact,
-        marketAppeal: ruleCount > 5 ? 'Limited' : ruleCount > 2 ? 'Moderate' : 'Broad',
-        recommendation: ruleCount > 5 
-          ? 'Consider simplifying rules for broader market appeal' 
-          : 'Well-balanced rule structure for market optimization'
-      };
-
-      setMarketAnalysis(analysis);
-      setRuleImpactAnalysis(ruleAnalysis);
-      
-      toast("✅ Market Analysis Complete", {
-        description: `Estimated value: $${adjustedValue.toLocaleString()} with ${analysis.aiConfidence}% confidence`,
-        duration: 5000,
-      });
-
-    } catch (error) {
-      toast("❌ Analysis Failed", {
-        description: "Please try again or check your connection",
-        duration: 3000,
-      });
-    } finally {
-      setIsAnalyzingMarket(false);
-    }
-  };
-
-  // Territory-Aware Pricing Calculator
-  const generateTerritoryPricing = async () => {
-    setIsAnalyzingTerritory(true);
-    
-    toast("🌍 Generating Territory Pricing", {
-      description: "Analyzing global market conditions...",
-      duration: 3000,
-    });
-
-    try {
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      
-      const selectedRegions = data.territorySettings?.selectedRegions || ['North America', 'Europe'];
-      const territoryPricing: Record<string, TerritoryPricing> = {};
-      
-      selectedRegions.forEach(region => {
-        const baseAdjustment = {
-          'North America': 15,
-          'Europe': 10,
-          'Asia-Pacific': -5,
-          'Latin America': -15,
-          'Middle East & Africa': 0,
-          'Eastern Europe': -10,
-          'Southeast Asia': -8,
-          'Oceania': 12
-        };
-        
-        territoryPricing[region] = {
-          adjustment: baseAdjustment[region] || 0,
-          adjustedPrice: Math.round(pricing.standardPrice * (1 + (baseAdjustment[region] || 0) / 100)),
-          reason: `Market analysis for ${region}`
-        };
-      });
-
-      const totalRevenue = Object.values(territoryPricing).reduce((sum: number, territory: TerritoryPricing) => sum + territory.adjustedPrice * 10, 0);
-
-      const analysis: TerritoryAnalysis = {
-        territoryPricing,
-        totalEstimatedRevenue: totalRevenue,
-        recommendedPaymentMethod: data.paymentMethod || 'stripe',
-        marketFactors: [
-          'Economic stability analysis',
-          'Currency exchange rates',
-          'Legal framework strength',
-          'Market penetration potential'
-        ]
-      };
-
-      setTerritoryAnalysis(analysis);
-      
-      toast("✅ Territory Analysis Complete", {
-        description: `Generated pricing for ${selectedRegions.length} regions`,
-        duration: 5000,
-      });
-
-    } catch (error) {
-      toast("❌ Territory Analysis Failed", {
-        description: "Please try again or check your selections",
-        duration: 3000,
-      });
-    } finally {
-      setIsAnalyzingTerritory(false);
-    }
-  };
-
-  // AI Pricing Suggestions Generator
-  const generatePricingSuggestions = async () => {
-    setIsGeneratingSuggestions(true);
-    
-    toast("🧠 Generating AI Pricing Suggestions", {
-      description: "Processing market data and competitor analysis...",
-      duration: 3000,
-    });
-
-    try {
-      await new Promise(resolve => setTimeout(resolve, 3500));
-      
-      const suggestions = {
-        recommendedTiers: [
-          {
-            name: 'Starter',
-            price: Math.round(pricing.standardPrice * 0.8),
-            features: ['Single use license', 'Digital only', 'Attribution required'],
-            reasoning: 'Entry-level pricing to capture price-sensitive customers'
-          },
-          {
-            name: 'Professional',
-            price: pricing.standardPrice,
-            features: ['Commercial use', 'Multiple projects', 'Print rights'],
-            reasoning: 'Optimal balance of features and pricing'
-          },
-          {
-            name: 'Extended',
-            price: Math.round(pricing.standardPrice * 2.5),
-            features: ['Commercial use', 'Unlimited projects', 'Modification rights'],
-            reasoning: 'Premium pricing for high-value commercial usage'
-          }
-        ],
-        optimizations: [
-          'Consider bundle pricing for multiple licenses',
-          'Implement early-bird discounts for new releases',
-          'Add volume pricing for bulk purchases'
-        ],
-        marketInsights: [
-          'Similar IP in your category averages 15% higher pricing',
-          'Demand is trending upward in your territory selections',
-          'Creator reputation suggests premium positioning opportunity'
-        ]
-      };
-
-      setPricingSuggestions(suggestions);
-      
-      toast("✅ AI Suggestions Generated", {
-        description: `Generated ${suggestions.recommendedTiers.length} optimized pricing tiers`,
-        duration: 5000,
-      });
-
-    } catch (error) {
-      toast("❌ Suggestion Generation Failed", {
-        description: "Please try again or contact support",
-        duration: 3000,
-      });
-    } finally {
-      setIsGeneratingSuggestions(false);
-    }
-  };
-
   const initializeTiersFromTemplates = () => {
-    const newTiers = [];
-    
-    newTiers.push({
-      id: 'free',
-      name: 'Free Tier (Creative Commons)',
-      description: 'Always available - automatically generated',
-      price: 0,
-      discount: 0,
-      features: ['Attribution required', 'Non-commercial use only', 'No derivatives allowed'],
-      isAutoGenerated: true,
-      isPopular: false
-    });
-
-    const tierTemplates = [
-      { name: 'Basic', basePrice: 299, features: ['Single project use', 'Digital media only'] },
-      { name: 'Professional', basePrice: 599, features: ['Commercial use', 'Multiple projects', 'Print rights'] },
-      { name: 'Extended', basePrice: 999, features: ['Commercial use', 'Unlimited projects', 'Modification rights'] },
-      { name: 'Exclusive', basePrice: 1999, features: ['Exclusive rights', 'Territory licensing', 'Full ownership transfer'] }
-    ];
-
-    for (let i = 0; i < numberOfTiers && i < tierTemplates.length; i++) {
-      const template = tierTemplates[i];
-      newTiers.push({
-        id: `tier-${i + 1}`,
-        name: template.name,
-        description: `${template.name} license for professional use`,
-        price: template.basePrice,
+    const templates = [
+      {
+        id: 'free',
+        name: 'Free Tier (Creative Commons)',
+        description: 'Always available - automatically generated',
+        price: 0,
         discount: 0,
-        features: template.features,
+        features: ['Attribution required', 'Non-commercial use only', 'No derivatives allowed'],
+        isAutoGenerated: true,
+        isPopular: false
+      },
+      {
+        id: 'basic',
+        name: 'Basic',
+        description: 'Basic license for professional use',
+        price: 299,
+        discount: 0,
+        features: ['Single project use', 'Digital media only'],
         isAutoGenerated: false,
-        isPopular: i === 0
-      });
-    }
-
-    setLicenseTiers(newTiers);
-    
-    toast("✅ Tiers Initialized", {
-      description: `Created ${newTiers.length} license tiers from templates`,
-      duration: 3000,
-    });
+        isPopular: true
+      }
+    ];
+    setLicenseTiers(templates);
   };
 
   const addFeatureToTier = (tierId: string, feature: string) => {
@@ -476,93 +239,46 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="flex items-center justify-between">
-            <p className="text-gray-600">
-              AI analyzes market trends, quality metrics, creator reputation, and rule complexity
-            </p>
-            <Button 
-              onClick={analyzeMarketValue}
-              disabled={isAnalyzingMarket}
-              className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600"
-            >
-              {isAnalyzingMarket ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Analyzing...
-                </>
-              ) : (
-                <>
-                  <Brain className="h-4 w-4 mr-2" />
-                  Analyze Market Value
-                </>
-              )}
-            </Button>
-          </div>
-
-          {isAnalyzingMarket && (
-            <div className="space-y-4">
-              <Progress value={66} className="w-full" />
-              <div className="text-sm text-gray-500 space-y-1">
-                <div>✓ Analyzing creator reputation</div>
-                <div>✓ Evaluating market trends</div>
-                <div className="text-yellow-600">⟳ Processing rule complexity impact</div>
+          <div className="text-center">
+            <div className="p-8 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg">
+              <div className="w-16 h-16 bg-yellow-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Zap className="h-8 w-8 text-yellow-600" />
               </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Get Enhanced AI Valuation</h3>
+              <p className="text-gray-600 mb-4">
+                Our AI analyzes market trends, quality metrics, creator reputation, and rule complexity to estimate your IP value
+              </p>
+              <Button className="bg-orange-500 hover:bg-orange-600">
+                <Zap className="h-4 w-4 mr-2" />
+                Analyze Market Value
+              </Button>
             </div>
-          )}
+          </div>
+        </CardContent>
+      </Card>
 
-          {marketAnalysis && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="bg-green-50 border-green-200">
-                <CardContent className="p-4 text-center">
-                  <div className="text-3xl font-bold text-green-600">
-                    ${marketAnalysis.estimatedValue.toLocaleString()}
-                  </div>
-                  <div className="text-sm text-gray-600">Estimated Market Value</div>
-                </CardContent>
-              </Card>
-              <Card className="bg-blue-50 border-blue-200">
-                <CardContent className="p-4 text-center">
-                  <div className="text-3xl font-bold text-blue-600">
-                    {marketAnalysis.aiConfidence}%
-                  </div>
-                  <div className="text-sm text-gray-600">AI Confidence</div>
-                </CardContent>
-              </Card>
-              <Card className="bg-purple-50 border-purple-200">
-                <CardContent className="p-4 text-center">
-                  <div className="text-3xl font-bold text-purple-600 capitalize">
-                    {marketAnalysis.marketTrend}
-                  </div>
-                  <div className="text-sm text-gray-600">Market Trend</div>
-                </CardContent>
-              </Card>
+      {/* Dynamic Pricing with Territory Integration */}
+      <Card className="bg-green-50 border-green-200">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <DollarSign className="h-5 w-5 text-green-600" />
+            Dynamic Pricing with Territory Integration
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-green-700 mb-4">
+            AI-powered pricing that adjusts based on your territory selections, payment method, and market analysis.
+          </p>
+          <div className="flex items-center gap-4 text-sm">
+            <div className="flex items-center gap-2">
+              <Globe className="h-4 w-4" />
+              <span>Territory: Global</span>
             </div>
-          )}
-
-          {ruleImpactAnalysis && (
-            <Card className="bg-amber-50 border-amber-200">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <Calculator className="h-5 w-5 text-amber-600 mt-0.5" />
-                  <div>
-                    <h4 className="font-semibold text-amber-800 mb-2">Rule Impact Analysis</h4>
-                    <div className="grid grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <strong>Rule Complexity:</strong> {ruleImpactAnalysis.ruleComplexity}
-                      </div>
-                      <div>
-                        <strong>Valuation Impact:</strong> {ruleImpactAnalysis.valuationImpact > 0 ? '+' : ''}{ruleImpactAnalysis.valuationImpact}%
-                      </div>
-                      <div>
-                        <strong>Market Appeal:</strong> {ruleImpactAnalysis.marketAppeal}
-                      </div>
-                    </div>
-                    <p className="text-amber-700 mt-2">{ruleImpactAnalysis.recommendation}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+            <div className="flex items-center gap-2">
+              <Package className="h-4 w-4" />
+              <span>Payment: {data.paymentMethod || 'stripe'}</span>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -575,68 +291,32 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="flex items-center justify-between">
-            <p className="text-gray-600">
-              Generate territory-aware pricing based on global market conditions
-            </p>
-            <Button 
-              onClick={generateTerritoryPricing}
-              disabled={isAnalyzingTerritory}
-              className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
-            >
-              {isAnalyzingTerritory ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Analyzing...
-                </>
-              ) : (
-                <>
-                  <Globe className="h-4 w-4 mr-2" />
-                  Generate Territory-Aware Pricing Suggestions
-                </>
-              )}
-            </Button>
+          <Button className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600">
+            <Globe className="h-4 w-4 mr-2" />
+            Generate Territory-Aware Pricing Suggestions
+          </Button>
+
+          <div className="bg-gray-50 p-6 rounded-lg">
+            <h4 className="font-semibold mb-4">AI-Generated Pricing with Territory Adjustments</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h5 className="font-medium mb-2">Market Analysis & Factors</h5>
+                <div className="space-y-1 text-sm">
+                  <div><strong>Territory Impact:</strong></div>
+                  <div><strong>Payment Method Fees:</strong></div>
+                  <div><strong>Recommended Adjustment:</strong></div>
+                </div>
+              </div>
+              <div>
+                <h5 className="font-medium mb-2">Recommendations</h5>
+                <div className="space-y-1 text-sm text-gray-600">
+                  <div>• Territory analysis pending</div>
+                  <div>• Payment method optimization needed</div>
+                  <div>• Market positioning suggestions available</div>
+                </div>
+              </div>
+            </div>
           </div>
-
-          {isAnalyzingTerritory && (
-            <div className="space-y-4">
-              <Progress value={75} className="w-full" />
-              <div className="text-sm text-gray-500 space-y-1">
-                <div>✓ Analyzing territory selections</div>
-                <div>✓ Processing payment method compatibility</div>
-                <div className="text-purple-600">⟳ Calculating regional adjustments</div>
-              </div>
-            </div>
-          )}
-
-          {territoryAnalysis && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(territoryAnalysis.territoryPricing).map(([region, pricing]: [string, TerritoryPricing]) => (
-                  <Card key={region} className="border-l-4 border-l-blue-500">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold">{region}</h4>
-                        <Badge>{pricing.adjustment > 0 ? '+' : ''}{pricing.adjustment}%</Badge>
-                      </div>
-                      <div className="text-2xl font-bold text-green-600">${pricing.adjustedPrice}</div>
-                      <p className="text-sm text-gray-600">{pricing.reason}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-              
-              <Card className="bg-green-50 border-green-200">
-                <CardContent className="p-4">
-                  <h4 className="font-semibold text-green-800 mb-2">Total Estimated Revenue</h4>
-                  <div className="text-3xl font-bold text-green-600">
-                    ${territoryAnalysis.totalEstimatedRevenue.toLocaleString()}
-                  </div>
-                  <p className="text-sm text-green-700">Based on 10 sales per region estimate</p>
-                </CardContent>
-              </Card>
-            </div>
-          )}
         </CardContent>
       </Card>
 
@@ -706,71 +386,12 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
                 <Zap className="h-4 w-4 mr-2" />
                 Initialize {numberOfTiers} Tiers from Templates
               </Button>
-              <Button 
-                variant="outline"
-                onClick={generatePricingSuggestions}
-                disabled={isGeneratingSuggestions}
-              >
-                {isGeneratingSuggestions ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-600 mr-2"></div>
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Brain className="h-4 w-4 mr-2" />
-                    Get AI Pricing Suggestions
-                  </>
-                )}
+              <Button variant="outline">
+                <Brain className="h-4 w-4 mr-2" />
+                Get AI Pricing Suggestions
               </Button>
             </div>
           </div>
-
-          {/* AI Pricing Suggestions Results */}
-          {pricingSuggestions && (
-            <Card className="bg-blue-50 border-blue-200">
-              <CardHeader>
-                <CardTitle className="text-lg">AI Pricing Suggestions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {pricingSuggestions.recommendedTiers.map((tier, index) => (
-                    <Card key={index} className="border">
-                      <CardContent className="p-4">
-                        <h4 className="font-semibold">{tier.name}</h4>
-                        <div className="text-2xl font-bold text-blue-600">${tier.price}</div>
-                        <ul className="text-sm space-y-1 mt-2">
-                          {tier.features.map((feature, i) => (
-                            <li key={i}>• {feature}</li>
-                          ))}
-                        </ul>
-                        <p className="text-xs text-gray-600 mt-2">{tier.reasoning}</p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <h5 className="font-medium mb-2">Optimizations</h5>
-                    <ul className="text-sm space-y-1">
-                      {pricingSuggestions.optimizations.map((opt, i) => (
-                        <li key={i}>• {opt}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <h5 className="font-medium mb-2">Market Insights</h5>
-                    <ul className="text-sm space-y-1">
-                      {pricingSuggestions.marketInsights.map((insight, i) => (
-                        <li key={i}>• {insight}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
 
           {/* Configure License Tiers */}
           <div className="space-y-4">
