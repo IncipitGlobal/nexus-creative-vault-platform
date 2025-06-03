@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,11 +34,21 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
   const [newCategory, setNewCategory] = React.useState('');
   const [newKeyword, setNewKeyword] = React.useState('');
 
+  // Ensure data has default values
+  const safeData = {
+    title: data?.title || '',
+    description: data?.description || '',
+    primaryCategory: data?.primaryCategory || '',
+    categories: data?.categories || [],
+    keywords: data?.keywords || [],
+    ...data
+  };
+
   const handleAddCategory = (category: string) => {
-    if (category && !data.categories.includes(category)) {
+    if (category && !safeData.categories.includes(category)) {
       onChange({
-        ...data,
-        categories: [...data.categories, category]
+        ...safeData,
+        categories: [...safeData.categories, category]
       });
     }
     setNewCategory('');
@@ -45,16 +56,16 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
 
   const handleRemoveCategory = (category: string) => {
     onChange({
-      ...data,
-      categories: data.categories.filter((c: string) => c !== category)
+      ...safeData,
+      categories: safeData.categories.filter((c: string) => c !== category)
     });
   };
 
   const handleAddKeyword = (keyword: string) => {
-    if (keyword && !data.keywords.includes(keyword) && data.keywords.length < 10) {
+    if (keyword && !safeData.keywords.includes(keyword) && safeData.keywords.length < 10) {
       onChange({
-        ...data,
-        keywords: [...(data.keywords || []), keyword]
+        ...safeData,
+        keywords: [...safeData.keywords, keyword]
       });
     }
     setNewKeyword('');
@@ -62,13 +73,13 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
 
   const handleRemoveKeyword = (keyword: string) => {
     onChange({
-      ...data,
-      keywords: data.keywords.filter((k: string) => k !== keyword)
+      ...safeData,
+      keywords: safeData.keywords.filter((k: string) => k !== keyword)
     });
   };
 
-  const titleLength = data.title?.length || 0;
-  const descriptionWords = data.description?.split(' ').filter(word => word.length > 0).length || 0;
+  const titleLength = safeData.title?.length || 0;
+  const descriptionWords = safeData.description?.split(' ').filter(word => word.length > 0).length || 0;
 
   return (
     <div className="space-y-8">
@@ -104,8 +115,8 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
         <div className="mt-2 space-y-2">
           <Input
             id="title"
-            value={data.title}
-            onChange={(e) => onChange({ ...data, title: e.target.value })}
+            value={safeData.title}
+            onChange={(e) => onChange({ ...safeData, title: e.target.value })}
             placeholder="Enter a compelling title for your IP"
             maxLength={100}
             required
@@ -139,8 +150,8 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
         <div className="mt-2 space-y-2">
           <Textarea
             id="description"
-            value={data.description}
-            onChange={(e) => onChange({ ...data, description: e.target.value })}
+            value={safeData.description}
+            onChange={(e) => onChange({ ...safeData, description: e.target.value })}
             placeholder="Provide a comprehensive description of your intellectual property. Include details about creation process, inspiration, unique features, and potential use cases..."
             rows={8}
             required
@@ -169,8 +180,8 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
       <div>
         <Label className="text-base font-medium">Primary Category *</Label>
         <Select 
-          value={data.primaryCategory} 
-          onValueChange={(value) => onChange({ ...data, primaryCategory: value })}
+          value={safeData.primaryCategory} 
+          onValueChange={(value) => onChange({ ...safeData, primaryCategory: value })}
         >
           <SelectTrigger className={`mt-2 ${validationErrors.primaryCategory ? "border-red-500 focus:border-red-500" : ""}`}>
             <SelectValue placeholder="Select primary category" />
@@ -204,9 +215,9 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
         </Label>
         <div className="mt-2 space-y-4">
           {/* Selected Categories */}
-          {data.categories.length > 0 && (
+          {safeData.categories.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {data.categories.map((category: string) => (
+              {safeData.categories.map((category: string) => (
                 <Badge key={category} variant="secondary" className="px-3 py-1 bg-blue-100 text-blue-800">
                   {category}
                   <button
@@ -223,7 +234,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
           {/* Add Categories */}
           <div className="flex flex-wrap gap-2">
             {availableCategories
-              .filter(cat => !data.categories.includes(cat))
+              .filter(cat => !safeData.categories.includes(cat))
               .slice(0, 8)
               .map((category) => (
                 <Button
@@ -272,13 +283,13 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
         <Label className="text-base font-medium flex items-center gap-2">
           <Hash className="h-4 w-4" />
           SEO Keywords
-          <Badge variant="outline">{data.keywords?.length || 0}/10</Badge>
+          <Badge variant="outline">{safeData.keywords?.length || 0}/10</Badge>
         </Label>
         <div className="mt-2 space-y-4">
           {/* Selected Keywords */}
-          {data.keywords?.length > 0 && (
+          {safeData.keywords?.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {data.keywords.map((keyword: string) => (
+              {safeData.keywords.map((keyword: string) => (
                 <Badge key={keyword} variant="outline" className="px-3 py-1">
                   #{keyword}
                   <button
@@ -299,7 +310,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
               onChange={(e) => setNewKeyword(e.target.value)}
               placeholder="Add search keywords (e.g., futuristic, neon, cyberpunk)"
               className="flex-1"
-              disabled={data.keywords?.length >= 10}
+              disabled={safeData.keywords?.length >= 10}
               onKeyPress={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
@@ -309,7 +320,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, va
             />
             <Button 
               onClick={() => handleAddKeyword(newKeyword)}
-              disabled={!newKeyword || data.keywords?.length >= 10}
+              disabled={!newKeyword || safeData.keywords?.length >= 10}
               size="sm"
             >
               Add
