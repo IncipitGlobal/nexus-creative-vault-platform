@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +20,19 @@ import { toast } from '@/components/ui/sonner';
 interface DynamicPricingStepProps {
   data: any;
   onChange: (data: any) => void;
+}
+
+interface TerritoryPricing {
+  adjustment: number;
+  adjustedPrice: number;
+  reason: string;
+}
+
+interface TerritoryAnalysis {
+  territoryPricing: Record<string, TerritoryPricing>;
+  totalEstimatedRevenue: number;
+  recommendedPaymentMethod: string;
+  marketFactors: string[];
 }
 
 export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, onChange }) => {
@@ -65,7 +77,7 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
 
   // Territory Pricing States
   const [isAnalyzingTerritory, setIsAnalyzingTerritory] = useState(false);
-  const [territoryAnalysis, setTerritoryAnalysis] = useState(null);
+  const [territoryAnalysis, setTerritoryAnalysis] = useState<TerritoryAnalysis | null>(null);
 
   // AI Pricing Suggestions States
   const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false);
@@ -187,7 +199,7 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
       await new Promise(resolve => setTimeout(resolve, 3000));
       
       const selectedRegions = data.territorySettings?.selectedRegions || ['North America', 'Europe'];
-      const territoryPricing = {};
+      const territoryPricing: Record<string, TerritoryPricing> = {};
       
       selectedRegions.forEach(region => {
         const baseAdjustment = {
@@ -208,9 +220,11 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
         };
       });
 
-      const analysis = {
+      const totalRevenue = Object.values(territoryPricing).reduce((sum: number, territory: TerritoryPricing) => sum + territory.adjustedPrice * 10, 0);
+
+      const analysis: TerritoryAnalysis = {
         territoryPricing,
-        totalEstimatedRevenue: Object.values(territoryPricing).reduce((sum, territory) => sum + territory.adjustedPrice * 10, 0),
+        totalEstimatedRevenue: totalRevenue,
         recommendedPaymentMethod: data.paymentMethod || 'stripe',
         marketFactors: [
           'Economic stability analysis',
@@ -264,9 +278,9 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
             reasoning: 'Optimal balance of features and pricing'
           },
           {
-            name: 'Enterprise',
+            name: 'Extended',
             price: Math.round(pricing.standardPrice * 2.5),
-            features: ['Unlimited use', 'Modification rights', 'Exclusive territories'],
+            features: ['Commercial use', 'Unlimited projects', 'Modification rights'],
             reasoning: 'Premium pricing for high-value commercial usage'
           }
         ],
@@ -600,7 +614,7 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
           {territoryAnalysis && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(territoryAnalysis.territoryPricing).map(([region, pricing]) => (
+                {Object.entries(territoryAnalysis.territoryPricing).map(([region, pricing]: [string, TerritoryPricing]) => (
                   <Card key={region} className="border-l-4 border-l-blue-500">
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-2">

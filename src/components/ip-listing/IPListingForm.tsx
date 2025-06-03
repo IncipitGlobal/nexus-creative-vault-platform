@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -223,7 +222,7 @@ const IPListingForm: React.FC = () => {
                     }`}
                     disabled={status === 'upcoming' && step.id > currentStep + 1}
                   >
-                    {status === '/' || status === 'upcoming' ? <Circle className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
+                    {status === 'completed' ? <CheckCircle className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
                     <span className="hidden md:inline">{step.title}</span>
                     <span className="inline md:hidden">{step.id}</span>
                   </button>
