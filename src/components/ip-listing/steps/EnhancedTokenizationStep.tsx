@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
 import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
+import { TerritorySelector } from '../TerritorySelector';
 import { TerritoryBasedPricing } from '../TerritoryBasedPricing';
 import { AIMarketValuation } from '../AIMarketValuation';
 
@@ -25,7 +26,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
   const [showRuleAnalysis, setShowRuleAnalysis] = useState(false);
   const [detectedRules, setDetectedRules] = useState(data.detectedRules || []);
   const [customRules, setCustomRules] = useState(data.customRules || []);
-  const [qrCodeGenerated, setQrCodeGenerated] = useState(false);
 
   const generateTokenId = () => {
     const timestamp = Date.now();
@@ -67,52 +67,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
       ...data,
       detectedRules: mockRules,
       autoRuleCheckingEnabled: true
-    });
-  };
-
-  const addCustomRule = () => {
-    const newRule = {
-      id: Date.now(),
-      type: 'Restriction',
-      rule: '',
-      enforceable: true
-    };
-    const updatedRules = [...customRules, newRule];
-    setCustomRules(updatedRules);
-    onChange({ ...data, customRules: updatedRules });
-  };
-
-  const updateCustomRule = (id: number, field: string, value: any) => {
-    const updatedRules = customRules.map((rule: any) => 
-      rule.id === id ? { ...rule, [field]: value } : rule
-    );
-    setCustomRules(updatedRules);
-    onChange({ ...data, customRules: updatedRules });
-  };
-
-  const removeCustomRule = (id: number) => {
-    const updatedRules = customRules.filter((rule: any) => rule.id !== id);
-    setCustomRules(updatedRules);
-    onChange({ ...data, customRules: updatedRules });
-  };
-
-  const generateQRCode = () => {
-    const certificateId = data.certificateId || `CERT-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
-    const verificationUrl = `https://verify.iglnexus.com/certificate/${certificateId}`;
-    
-    setQrCodeGenerated(true);
-    onChange({
-      ...data,
-      certificateId,
-      verificationUrl,
-      qrCodeGenerated: true,
-      qrCodeData: {
-        certificateId,
-        verificationUrl,
-        timestamp: new Date().toISOString(),
-        ipTitle: data.title,
-        creator: data.creatorName
-      }
     });
   };
 
@@ -282,229 +236,17 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
             </CardContent>
           </Card>
 
-          {/* Enhanced Rules Syntax Assistant */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Brain className="h-5 w-5 text-purple-500" />
-                Enhanced Rule Syntax Helper & Examples
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Commercial Usage Rules */}
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-blue-600">Commercial Usage Rules</h4>
-                  <div className="space-y-2">
-                    {[
-                      "Commercial use allowed for technology companies only",
-                      "No usage in gambling or adult entertainment industries", 
-                      "Requires revenue share of 5% for commercial use over $100k",
-                      "License fee increases by 2x for Fortune 500 companies",
-                      "Startups with <50 employees get 50% discount",
-                      "Educational institutions receive free usage rights",
-                      "Non-profit organizations exempt from licensing fees"
-                    ].map((example, index) => (
-                      <div key={index} className="p-2 bg-blue-50 rounded text-sm hover:bg-blue-100 cursor-pointer border border-blue-200">
-                        "{example}"
-                      </div>
-                    ))}
-                  </div>
-                </div>
+          {/* Rules Syntax Assistant */}
+          <RulesSyntaxAssistant 
+            customRules={customRules}
+            onRulesChange={(rules) => {
+              setCustomRules(rules);
+              onChange({ ...data, customRules: rules });
+            }}
+          />
 
-                {/* Attribution & Credit Rules */}
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-green-600">Attribution & Credit Rules</h4>
-                  <div className="space-y-2">
-                    {[
-                      "Creator attribution required in all public displays",
-                      "Link back to original work required for online usage",
-                      "Copyright notice must remain visible and unmodified",
-                      "Creator name must appear in 12pt font minimum",
-                      "Social media posts must tag @creatorhandle",
-                      "Credit line: 'Artwork by [Creator] - IGL Nexus Licensed'",
-                      "Attribution waiver available for premium license tier"
-                    ].map((example, index) => (
-                      <div key={index} className="p-2 bg-green-50 rounded text-sm hover:bg-green-100 cursor-pointer border border-green-200">
-                        "{example}"
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Geographic & Territory Rules */}
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-orange-600">Geographic & Territory Rules</h4>
-                  <div className="space-y-2">
-                    {[
-                      "Usage restricted in China and Russia for political content",
-                      "EU GDPR compliance required for data-related usage",
-                      "US market exclusive licensing available",
-                      "Asia-Pacific region requires local partner approval",
-                      "Middle East usage subject to cultural sensitivity review",
-                      "Latin America licensing through authorized distributors only",
-                      "Global usage permitted except embargoed countries"
-                    ].map((example, index) => (
-                      <div key={index} className="p-2 bg-orange-50 rounded text-sm hover:bg-orange-100 cursor-pointer border border-orange-200">
-                        "{example}"
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Time-based & Temporal Rules */}
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-purple-600">Time-based & Temporal Rules</h4>
-                  <div className="space-y-2">
-                    {[
-                      "License expires after 24 months of first usage",
-                      "Exclusive usage rights for first 6 months after purchase",
-                      "Usage tracking required monthly for commercial licenses",
-                      "Renewal required annually with 30-day notice",
-                      "Peak season (Dec-Jan) usage requires 2x license fee",
-                      "Weekend and holiday usage unrestricted",
-                      "Trial period: 30 days free usage for evaluation"
-                    ].map((example, index) => (
-                      <div key={index} className="p-2 bg-purple-50 rounded text-sm hover:bg-purple-100 cursor-pointer border border-purple-200">
-                        "{example}"
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Technical & Format Rules */}
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-red-600">Technical & Format Rules</h4>
-                  <div className="space-y-2">
-                    {[
-                      "Maximum resolution 4K for standard license",
-                      "Print usage limited to 300 DPI quality",
-                      "Video usage: maximum 1080p resolution",
-                      "No AI training or machine learning usage",
-                      "Derivative works require separate licensing",
-                      "Format conversion permitted for licensed usage",
-                      "Bulk downloads limited to 10 files per month"
-                    ].map((example, index) => (
-                      <div key={index} className="p-2 bg-red-50 rounded text-sm hover:bg-red-100 cursor-pointer border border-red-200">
-                        "{example}"
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Industry-Specific Rules */}
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-indigo-600">Industry-Specific Rules</h4>
-                  <div className="space-y-2">
-                    {[
-                      "Healthcare usage requires FDA compliance certification",
-                      "Financial services need regulatory approval documentation",
-                      "Food & beverage industry: no allergen misrepresentation",
-                      "Automotive sector: safety standard compliance required",
-                      "Pharmaceutical: clinical trial data usage prohibited",
-                      "Entertainment industry: union talent agreements apply",
-                      "Government usage subject to security clearance levels"
-                    ].map((example, index) => (
-                      <div key={index} className="p-2 bg-indigo-50 rounded text-sm hover:bg-indigo-100 cursor-pointer border border-indigo-200">
-                        "{example}"
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Custom Rule Builder with Guidelines */}
-              <Card className="bg-gray-50 border-2 border-dashed border-gray-300">
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between text-base">
-                    Custom Enforcement Rules
-                    <Button onClick={addCustomRule} variant="outline" size="sm">
-                      <Plus className="h-3 w-3 mr-1" />
-                      Add Rule
-                    </Button>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {/* Guidelines */}
-                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                    <h4 className="font-semibold text-blue-800 mb-2 flex items-center gap-2">
-                      <Info className="h-4 w-4" />
-                      Rule Writing Guidelines
-                    </h4>
-                    <ul className="text-sm text-blue-700 space-y-1">
-                      <li>• Be specific and measurable (avoid vague terms like "appropriate use")</li>
-                      <li>• Include enforcement mechanisms (what happens if rule is violated)</li>
-                      <li>• Consider legal enforceability in target territories</li>
-                      <li>• Use clear, unambiguous language</li>
-                      <li>• Reference specific industries, use cases, or restrictions</li>
-                      <li>• Include timeframes and renewal conditions where applicable</li>
-                    </ul>
-                  </div>
-
-                  {/* Custom Rules List */}
-                  {customRules.length > 0 && (
-                    <div className="space-y-3">
-                      {customRules.map((rule: any, index: number) => (
-                        <Card key={rule.id} className="border border-gray-200 bg-white">
-                          <CardContent className="p-4">
-                            <div className="flex items-start gap-3">
-                              {/* Progressive numbering */}
-                              <div className="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-800 rounded-full font-semibold text-sm">
-                                {index + 1}
-                              </div>
-                              
-                              <div className="flex-1 space-y-3">
-                                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                                  <select 
-                                    value={rule.type}
-                                    onChange={(e) => updateCustomRule(rule.id, 'type', e.target.value)}
-                                    className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                  >
-                                    <option value="Restriction">Restriction</option>
-                                    <option value="Permission">Permission</option>
-                                    <option value="Requirement">Requirement</option>
-                                    <option value="Territory">Territory</option>
-                                  </select>
-                                  
-                                  <div className="md:col-span-3">
-                                    <textarea
-                                      value={rule.rule}
-                                      onChange={(e) => updateCustomRule(rule.id, 'rule', e.target.value)}
-                                      placeholder="Enter detailed licensing rule or condition..."
-                                      rows={2}
-                                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-                              
-                              <div className="flex items-center gap-2">
-                                {/* Validation status */}
-                                <Badge variant="outline" className="bg-green-50 text-green-800 border-green-200">
-                                  <CheckCircle className="h-3 w-3 mr-1" />
-                                  Valid
-                                </Badge>
-                                
-                                {/* Delete button */}
-                                <Button 
-                                  variant="outline" 
-                                  size="sm" 
-                                  onClick={() => removeCustomRule(rule.id)}
-                                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </CardContent>
-          </Card>
+          {/* Territory Selection & Licensing Control */}
+          <TerritorySelector data={data} onChange={onChange} />
 
           {/* Territory-Based Pricing */}
           <TerritoryBasedPricing data={data} onChange={onChange} />
@@ -679,86 +421,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
 
           {/* AI Market Valuation */}
           <AIMarketValuation data={data} onChange={onChange} />
-
-          {/* QR Code Generation for Verification */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <QrCode className="h-5 w-5 text-blue-600" />
-                Certificate Verification QR Code
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {!qrCodeGenerated ? (
-                <div className="text-center py-6">
-                  <div className="p-4 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
-                    <QrCode className="h-10 w-10 text-blue-600" />
-                  </div>
-                  <h3 className="text-lg font-semibold mb-2">Generate Verification QR Code</h3>
-                  <p className="text-gray-600 mb-4">
-                    Create a unique QR code for certificate verification and authenticity checking
-                  </p>
-                  <Button onClick={generateQRCode} className="bg-gradient-to-r from-blue-500 to-purple-500">
-                    <QrCode className="h-4 w-4 mr-2" />
-                    Generate QR Code
-                  </Button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <h4 className="font-semibold">Verification QR Code</h4>
-                    <div className="flex justify-center">
-                      <div className="w-48 h-48 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center shadow-lg border-2 border-blue-200">
-                        <div className="text-center">
-                          <QrCode className="h-24 w-24 text-gray-400 mx-auto mb-2" />
-                          <p className="text-xs text-gray-500">QR Code Generated</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <Button variant="outline" size="sm">
-                        Download QR Code
-                      </Button>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-4">
-                    <h4 className="font-semibold">Verification Details</h4>
-                    <div className="space-y-3">
-                      <div>
-                        <Label className="text-sm font-medium text-gray-600">Certificate ID</Label>
-                        <div className="mt-1 p-3 bg-gray-50 rounded border font-mono text-sm break-all">
-                          {data.qrCodeData?.certificateId}
-                        </div>
-                      </div>
-                      <div>
-                        <Label className="text-sm font-medium text-gray-600">Verification URL</Label>
-                        <div className="mt-1 p-3 bg-gray-50 rounded border text-sm break-all">
-                          {data.qrCodeData?.verificationUrl}
-                        </div>
-                      </div>
-                      <div>
-                        <Label className="text-sm font-medium text-gray-600">Generated</Label>
-                        <div className="mt-1 p-3 bg-gray-50 rounded border text-sm">
-                          {data.qrCodeData?.timestamp && new Date(data.qrCodeData.timestamp).toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <div className="flex items-center gap-2 text-green-800">
-                        <CheckCircle className="h-4 w-4" />
-                        <span className="font-semibold">QR Code Active</span>
-                      </div>
-                      <p className="text-sm text-green-700 mt-1">
-                        This QR code can be used to verify certificate authenticity and access licensing information.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
 
           {/* Digital Certificate of Ownership Preview */}
           <DigitalCertificatePreview data={data} />
