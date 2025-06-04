@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Label } from '@/components/ui/label';
 import { Check, Edit, Eye, User, Shield, Settings, DollarSign, Sparkles, AlertTriangle, Download, Copy } from 'lucide-react';
 import { MarketplacePreview } from '../MarketplacePreview';
+import { ComprehensiveIPCertificate } from '../ComprehensiveIPCertificate';
 import { toast } from '@/components/ui/sonner';
 
 interface ReviewStepProps {
@@ -17,8 +17,8 @@ interface ReviewStepProps {
 export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
   const [isTokenizing, setIsTokenizing] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showComprehensiveCertificate, setShowComprehensiveCertificate] = useState(false);
   const [tokenHash, setTokenHash] = useState('');
-  const [showCertificateModal, setShowCertificateModal] = useState(false);
 
   const sections = [
     {
@@ -388,7 +388,10 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
               <Button 
                 variant="outline" 
                 className="flex-1"
-                onClick={() => setShowCertificateModal(true)}
+                onClick={() => {
+                  setShowSuccessModal(false);
+                  setShowComprehensiveCertificate(true);
+                }}
               >
                 <Eye className="h-4 w-4 mr-2" />
                 View Certificate
@@ -413,63 +416,13 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ data, onChange }) => {
         </DialogContent>
       </Dialog>
 
-      {/* Certificate Modal */}
-      <Dialog open={showCertificateModal} onOpenChange={setShowCertificateModal}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5 text-blue-600" />
-              Digital Certificate of Ownership
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-lg border">
-              <div className="text-center mb-4">
-                <h3 className="text-xl font-bold text-gray-900">{data.title}</h3>
-                <p className="text-gray-600">Created by {data.creatorName}</p>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <strong>Certificate ID:</strong>
-                  <p className="font-mono">{data.certificateId}</p>
-                </div>
-                <div>
-                  <strong>Token Hash:</strong>
-                  <p className="font-mono text-xs break-all">{tokenHash}</p>
-                </div>
-                <div>
-                  <strong>Royalty Rate:</strong>
-                  <p>{data.royaltyPercentage}%</p>
-                </div>
-                <div>
-                  <strong>Generated:</strong>
-                  <p>{new Date().toLocaleDateString()}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="flex gap-3">
-              <Button 
-                variant="outline" 
-                className="flex-1"
-                onClick={downloadCertificate}
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Download PDF
-              </Button>
-              <Button 
-                variant="outline" 
-                className="flex-1"
-                onClick={() => copyToClipboard(tokenHash)}
-              >
-                <Copy className="h-4 w-4 mr-2" />
-                Copy Hash
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Comprehensive Certificate Modal */}
+      <ComprehensiveIPCertificate 
+        isOpen={showComprehensiveCertificate}
+        onClose={() => setShowComprehensiveCertificate(false)}
+        data={data}
+        tokenHash={tokenHash}
+      />
     </div>
   );
 };

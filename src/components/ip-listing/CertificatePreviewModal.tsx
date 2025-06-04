@@ -69,7 +69,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
               </div>
               <div className="flex justify-center gap-3">
                 <Badge className="bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800 border-blue-300 shadow-sm">
-                  Blockchain-Verified
+                  Cryptographically Verified
                 </Badge>
                 <Badge className="bg-gradient-to-r from-purple-100 to-purple-200 text-purple-800 border-purple-300 shadow-sm">
                   Legally Enforceable
@@ -171,7 +171,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                   <CardContent className="p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <Hash className="h-5 w-5 text-blue-600" />
-                      <Label className="font-bold text-blue-800">Blockchain Verification</Label>
+                      <Label className="font-bold text-blue-800">Cryptographic Verification</Label>
                     </div>
                     <div className="space-y-3 text-sm">
                       <div>
@@ -222,7 +222,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                   Certificate authenticity can be verified at <strong>verify.iglnexus.com</strong> using the certificate ID above.
                 </p>
                 <div className="flex items-center justify-center gap-4 text-xs text-gray-500">
-                  <span>• Immutable Blockchain Record</span>
+                  <span>• Immutable Cryptographic Record</span>
                   <span>• Legal Protection</span>
                   <span>• Global Recognition</span>
                 </div>
