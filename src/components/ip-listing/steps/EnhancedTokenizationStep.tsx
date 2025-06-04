@@ -26,11 +26,29 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
   const [showRuleAnalysis, setShowRuleAnalysis] = useState(false);
   const [detectedRules, setDetectedRules] = useState(data.detectedRules || []);
   const [customRules, setCustomRules] = useState(data.customRules || []);
+  const [qrCodeGenerated, setQrCodeGenerated] = useState(false);
 
   const generateTokenId = () => {
     const timestamp = Date.now();
     const creatorId = "AC001";
     return `IGL-NEXUS-2024-${creatorId}-${timestamp}`;
+  };
+
+  const generateQRCode = () => {
+    const certificateId = data.certificateId || 'CERT-' + Date.now();
+    const verificationUrl = `https://igl-nexus.com/verify/${certificateId}`;
+    
+    // Simulate QR code generation
+    setQrCodeGenerated(true);
+    onChange({
+      ...data,
+      qrCode: {
+        certificateId,
+        verificationUrl,
+        generated: true,
+        timestamp: new Date().toISOString()
+      }
+    });
   };
 
   const analyzeDescriptionRules = () => {
@@ -251,6 +269,59 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
           {/* Territory-Based Pricing */}
           <TerritoryBasedPricing data={data} onChange={onChange} />
 
+          {/* QR Code Generation */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <QrCode className="h-5 w-5 text-green-600" />
+                Certificate Verification QR Code
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
+                <div>
+                  <h4 className="font-semibold text-green-800">Generate Verification QR Code</h4>
+                  <p className="text-sm text-green-600">
+                    Create a QR code for easy certificate verification and authenticity checks
+                  </p>
+                </div>
+                <Button
+                  onClick={generateQRCode}
+                  disabled={qrCodeGenerated || data.qrCode?.generated}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <QrCode className="h-4 w-4 mr-2" />
+                  {qrCodeGenerated || data.qrCode?.generated ? 'Generated' : 'Generate QR'}
+                </Button>
+              </div>
+
+              {(qrCodeGenerated || data.qrCode?.generated) && (
+                <Card className="bg-white border border-green-200">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-24 h-24 bg-gray-200 rounded-lg flex items-center justify-center">
+                        <QrCode className="h-12 w-12 text-gray-500" />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-green-800 mb-2">QR Code Generated Successfully</h4>
+                        <p className="text-sm text-gray-600 mb-2">
+                          Certificate ID: {data.qrCode?.certificateId || data.certificateId}
+                        </p>
+                        <p className="text-sm text-gray-600 mb-2">
+                          Verification URL: {data.qrCode?.verificationUrl}
+                        </p>
+                        <Badge variant="outline" className="bg-green-50 text-green-800">
+                          <CheckCircle className="h-3 w-3 mr-1" />
+                          Ready for Certificate
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Payment Method Selection with Bank Details */}
           <Card>
             <CardHeader>
@@ -446,9 +517,12 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   <div className="ml-4">"royalty": {data.royaltyPercentage || 10},</div>
                   <div className="ml-4">"globalLicense": {data.territorySettings?.globalLicense !== false ? 'true' : 'false'},</div>
                   <div className="ml-4">"territories": {JSON.stringify(data.territorySettings?.selectedCountries || [])},</div>
+                  <div className="ml-4">"excludedTerritories": {JSON.stringify(data.territorySettings?.excludedTerritories || [])},</div>
                   <div className="ml-4">"ruleEnforcement": {data.autoRuleCheckingEnabled ? 'true' : 'false'},</div>
                   <div className="ml-4">"detectedRules": {JSON.stringify(detectedRules.length)},</div>
                   <div className="ml-4">"customRules": {JSON.stringify(customRules.length)},</div>
+                  <div className="ml-4">"qrCodeGenerated": {data.qrCode?.generated ? 'true' : 'false'},</div>
+                  <div className="ml-4">"verificationUrl": "{data.qrCode?.verificationUrl || 'N/A'}",</div>
                   <div className="ml-4">"certificateGenerated": {data.certificateGenerated ? 'true' : 'false'},</div>
                   <div className="ml-4">"estimatedValue": {data.estimatedValue || 0},</div>
                   <div className="ml-4">"estimatedTerritoryRevenue": {data.estimatedTerritoryRevenue || 0},</div>
