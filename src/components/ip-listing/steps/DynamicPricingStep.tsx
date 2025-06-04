@@ -11,10 +11,11 @@ import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { 
   DollarSign, Star, Crown, Plus, X, Zap, TrendingUp, Globe, 
-  Calculator, Target, AlertTriangle, Info, Users, Building2, Heart
+  Calculator, Target, AlertTriangle, Info, Users, Building2, Heart, CheckCircle, HelpCircle
 } from 'lucide-react';
 import { TerritoryBasedPricing } from '../TerritoryBasedPricing';
 import { AIMarketValuation } from '../AIMarketValuation';
+import { MonetizationPlatforms } from '../MonetizationPlatforms';
 
 interface DynamicPricingStepProps {
   data: any;
@@ -29,28 +30,28 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
       name: 'Basic Personal',
       description: 'For personal, non-commercial use',
       icon: Heart,
-      color: 'bg-blue-100 text-blue-800',
+      color: 'bg-blue-100 text-blue-800 border-blue-200',
       features: ['Personal use only', 'No commercial rights', 'Basic attribution required']
     },
     {
       name: 'Standard Commercial',
       description: 'For small businesses and startups',
       icon: Building2,
-      color: 'bg-green-100 text-green-800',
+      color: 'bg-green-100 text-green-800 border-green-200',
       features: ['Commercial use allowed', 'Up to 10,000 units', 'Standard licensing terms']
     },
     {
       name: 'Extended Enterprise',
       description: 'For large-scale commercial use',
       icon: TrendingUp,
-      color: 'bg-purple-100 text-purple-800',
+      color: 'bg-purple-100 text-purple-800 border-purple-200',
       features: ['Unlimited commercial use', 'Resale rights included', 'Priority support']
     },
     {
       name: 'Creative Commons',
       description: 'Open licensing with attribution',
       icon: Users,
-      color: 'bg-orange-100 text-orange-800',
+      color: 'bg-orange-100 text-orange-800 border-orange-200',
       features: ['Attribution required', 'Share-alike terms', 'Non-commercial use']
     }
   ];
@@ -119,6 +120,9 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
   const addFeatureToTier = (tierId: string, feature: string) => {
     if (!feature.trim()) return;
     
+    const tier = licenseTiers.find((t: any) => t.id === tierId);
+    if (tier?.features?.length >= 6) return; // Limit to 6 features
+    
     const updatedTiers = licenseTiers.map((tier: any) => 
       tier.id === tierId 
         ? { ...tier, features: [...(tier.features || []), feature] }
@@ -163,6 +167,9 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
         </CardHeader>
       </Card>
 
+      {/* Connect Monetization Platforms */}
+      <MonetizationPlatforms data={data} onChange={onChange} />
+
       {/* Tier Limit Warning */}
       {licenseTiers.length >= maxTiers && (
         <Card className="bg-amber-50 border-amber-200">
@@ -201,14 +208,14 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
                 return (
                   <Card 
                     key={tier.name}
-                    className={`cursor-pointer transition-all hover:shadow-md ${
+                    className={`cursor-pointer transition-all hover:shadow-md border-2 ${tier.color} ${
                       isAlreadyAdded ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg'
                     }`}
                     onClick={() => !isAlreadyAdded && addPredefinedTier(tier)}
                   >
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
-                        <div className={`p-2 rounded-lg ${tier.color}`}>
+                        <div className={`p-2 rounded-lg bg-white border-2 ${tier.color.split(' ').slice(2).join(' ')}`}>
                           <Icon className="h-5 w-5" />
                         </div>
                         <div className="flex-1">
@@ -217,7 +224,7 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
                           <div className="space-y-1">
                             {tier.features.slice(0, 2).map((feature, idx) => (
                               <div key={idx} className="text-xs text-gray-500 flex items-center gap-1">
-                                <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
+                                <CheckCircle className="w-3 h-3 text-green-500" />
                                 {feature}
                               </div>
                             ))}
@@ -282,6 +289,7 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
                 onAddFeature={addFeatureToTier}
                 onRemoveFeature={removeFeatureFromTier}
                 territories={data.territorySettings?.globalLicense ? ['Global'] : (data.territorySettings?.selectedCountries || [])}
+                zones={data.territorySettings?.selectedRegions || []}
               />
             ))}
           </div>
@@ -377,6 +385,7 @@ interface TierConfigCardProps {
   onAddFeature: (tierId: string, feature: string) => void;
   onRemoveFeature: (tierId: string, featureIndex: number) => void;
   territories: string[];
+  zones: string[];
 }
 
 const TierConfigCard: React.FC<TierConfigCardProps> = ({
@@ -386,12 +395,14 @@ const TierConfigCard: React.FC<TierConfigCardProps> = ({
   onRemove,
   onAddFeature,
   onRemoveFeature,
-  territories
+  territories,
+  zones
 }) => {
   const [newFeature, setNewFeature] = useState('');
+  const maxFeatures = 6;
 
   const handleAddFeature = () => {
-    if (newFeature.trim()) {
+    if (newFeature.trim() && tier.features.length < maxFeatures) {
       onAddFeature(tier.id, newFeature);
       setNewFeature('');
     }
@@ -400,8 +411,17 @@ const TierConfigCard: React.FC<TierConfigCardProps> = ({
   const tierIcons = [Heart, Building2, TrendingUp, Crown];
   const TierIcon = tierIcons[index % tierIcons.length];
 
+  const featureGuidelines = [
+    "Keep features clear and specific",
+    "Include usage limitations or permissions",
+    "Mention territory or geographic restrictions",
+    "Specify attribution requirements",
+    "Detail commercial vs non-commercial rights",
+    "Include resale or modification rights"
+  ];
+
   return (
-    <Card className="relative">
+    <Card className="relative border-2 hover:shadow-lg transition-shadow">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -453,10 +473,27 @@ const TierConfigCard: React.FC<TierConfigCardProps> = ({
         </div>
 
         <div>
-          <Label>Features</Label>
-          <div className="mt-2 space-y-2">
+          <div className="flex items-center gap-2 mb-2">
+            <Label>Features ({tier.features?.length || 0}/{maxFeatures})</Label>
+            <div className="group relative">
+              <HelpCircle className="h-4 w-4 text-gray-400 cursor-help" />
+              <div className="absolute bottom-6 left-0 bg-gray-900 text-white text-xs rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity w-64 z-10">
+                <strong>Feature Guidelines:</strong>
+                <ul className="mt-1 space-y-1">
+                  {featureGuidelines.slice(0, 3).map((guideline, idx) => (
+                    <li key={idx} className="flex items-start gap-1">
+                      <span className="text-green-400">•</span>
+                      {guideline}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-2">
             {tier.features?.map((feature: string, featureIndex: number) => (
-              <div key={featureIndex} className="flex items-center gap-2 p-2 bg-gray-50 rounded">
+              <div key={featureIndex} className="flex items-center gap-2 p-2 bg-gray-50 rounded border">
+                <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0" />
                 <span className="flex-1 text-sm">{feature}</span>
                 <Button
                   size="sm"
@@ -468,38 +505,74 @@ const TierConfigCard: React.FC<TierConfigCardProps> = ({
                 </Button>
               </div>
             ))}
-            <div className="flex gap-2">
-              <Input
-                value={newFeature}
-                onChange={(e) => setNewFeature(e.target.value)}
-                placeholder="Add feature..."
-                className="text-sm"
-                onKeyPress={(e) => e.key === 'Enter' && handleAddFeature()}
-              />
-              <Button size="sm" onClick={handleAddFeature} disabled={!newFeature.trim()}>
-                <Plus className="h-3 w-3" />
-              </Button>
-            </div>
+            {tier.features?.length < maxFeatures && (
+              <div className="flex gap-2">
+                <Input
+                  value={newFeature}
+                  onChange={(e) => setNewFeature(e.target.value)}
+                  placeholder="Add feature..."
+                  className="text-sm"
+                  onKeyPress={(e) => e.key === 'Enter' && handleAddFeature()}
+                />
+                <Button 
+                  size="sm" 
+                  onClick={handleAddFeature} 
+                  disabled={!newFeature.trim() || tier.features?.length >= maxFeatures}
+                >
+                  <Plus className="h-3 w-3" />
+                </Button>
+              </div>
+            )}
+            {tier.features?.length >= maxFeatures && (
+              <p className="text-xs text-amber-600 flex items-center gap-1">
+                <Info className="h-3 w-3" />
+                Maximum {maxFeatures} features reached
+              </p>
+            )}
           </div>
         </div>
 
         <div>
           <Label>Available Territories</Label>
           <div className="mt-2 p-3 bg-gray-50 rounded border">
-            <div className="flex flex-wrap gap-1">
-              {territories.length > 0 ? (
-                territories.slice(0, 3).map((territory, idx) => (
-                  <Badge key={idx} variant="secondary" className="text-xs">
-                    {territory}
-                  </Badge>
-                ))
-              ) : (
-                <span className="text-sm text-gray-500">No territories selected</span>
+            <div className="space-y-2">
+              {zones.length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-gray-700 mb-1">Geographic Zones:</p>
+                  <div className="flex flex-wrap gap-1">
+                    {zones.slice(0, 2).map((zone, idx) => (
+                      <Badge key={idx} variant="outline" className="text-xs bg-blue-50 text-blue-700">
+                        <Globe className="h-3 w-3 mr-1" />
+                        {zone}
+                      </Badge>
+                    ))}
+                    {zones.length > 2 && (
+                      <Badge variant="outline" className="text-xs">
+                        +{zones.length - 2} more zones
+                      </Badge>
+                    )}
+                  </div>
+                </div>
               )}
-              {territories.length > 3 && (
-                <Badge variant="outline" className="text-xs">
-                  +{territories.length - 3} more
-                </Badge>
+              {territories.length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-gray-700 mb-1">Countries:</p>
+                  <div className="flex flex-wrap gap-1">
+                    {territories.slice(0, 3).map((territory, idx) => (
+                      <Badge key={idx} variant="secondary" className="text-xs">
+                        {territory}
+                      </Badge>
+                    ))}
+                    {territories.length > 3 && (
+                      <Badge variant="outline" className="text-xs">
+                        +{territories.length - 3} more
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              )}
+              {zones.length === 0 && territories.length === 0 && (
+                <span className="text-sm text-gray-500">No territories selected</span>
               )}
             </div>
           </div>
