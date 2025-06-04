@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +15,7 @@ import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
 import { TerritorySelector } from '../TerritorySelector';
 import { TerritoryBasedPricing } from '../TerritoryBasedPricing';
 import { AIMarketValuation } from '../AIMarketValuation';
+import { AIPoweredPricingSuggestions } from '../AIPoweredPricingSuggestions';
 
 interface EnhancedTokenizationStepProps {
   data: any;
@@ -262,6 +262,9 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
               onChange({ ...data, customRules: rules });
             }}
           />
+
+          {/* AI-Powered Pricing Suggestions */}
+          <AIPoweredPricingSuggestions data={data} onChange={onChange} />
 
           {/* Territory Selection & Licensing Control */}
           <TerritorySelector data={data} onChange={onChange} />
