@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,7 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   DollarSign, Star, Crown, Plus, X, Zap, TrendingUp, Globe, 
-  Calculator, Target, AlertTriangle, Info, Users, Building2, Heart, CheckCircle, HelpCircle, CreditCard, Wallet
+  Calculator, Target, AlertTriangle, Info, Users, Building2, Heart, CheckCircle, HelpCircle, CreditCard, Wallet, MapPin, Lightbulb
 } from 'lucide-react';
 import { MonetizationPlatforms } from '../MonetizationPlatforms';
 
