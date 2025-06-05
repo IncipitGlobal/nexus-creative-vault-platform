@@ -506,6 +506,60 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
                   <SelectItem value="stripe">Stripe Connect</SelectItem>
                 </SelectContent>
               </Select>
+
+              {/* Primary Payment Method Account Details */}
+              {data.primaryPaymentMethod === 'stripe' && (
+                <div className="space-y-3">
+                  <Label className="text-sm">Stripe Account ID</Label>
+                  <Input
+                    value={data.primaryStripeAccount || ''}
+                    onChange={(e) => onChange({ ...data, primaryStripeAccount: e.target.value })}
+                    placeholder="acct_1234567890"
+                    className="font-mono"
+                  />
+                </div>
+              )}
+
+              {data.primaryPaymentMethod === 'bank' && (
+                <div className="space-y-3">
+                  <div>
+                    <Label className="text-sm">Bank Account Number</Label>
+                    <Input
+                      value={data.primaryBankAccount || ''}
+                      onChange={(e) => onChange({ ...data, primaryBankAccount: e.target.value })}
+                      placeholder="Account number"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-sm">Routing Number</Label>
+                    <Input
+                      value={data.primaryBankRouting || ''}
+                      onChange={(e) => onChange({ ...data, primaryBankRouting: e.target.value })}
+                      placeholder="Routing number"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-sm">Bank Name</Label>
+                    <Input
+                      value={data.primaryBankName || ''}
+                      onChange={(e) => onChange({ ...data, primaryBankName: e.target.value })}
+                      placeholder="Bank name"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {data.primaryPaymentMethod === 'paypal' && (
+                <div className="space-y-3">
+                  <Label className="text-sm">PayPal Email</Label>
+                  <Input
+                    type="email"
+                    value={data.primaryPaypalEmail || ''}
+                    onChange={(e) => onChange({ ...data, primaryPaypalEmail: e.target.value })}
+                    placeholder="your-paypal@email.com"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-4">
@@ -524,6 +578,60 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
                   <SelectItem value="stripe">Stripe Connect</SelectItem>
                 </SelectContent>
               </Select>
+
+              {/* Backup Payment Method Account Details */}
+              {data.backupPaymentMethod === 'stripe' && (
+                <div className="space-y-3">
+                  <Label className="text-sm">Stripe Account ID</Label>
+                  <Input
+                    value={data.backupStripeAccount || ''}
+                    onChange={(e) => onChange({ ...data, backupStripeAccount: e.target.value })}
+                    placeholder="acct_1234567890"
+                    className="font-mono"
+                  />
+                </div>
+              )}
+
+              {data.backupPaymentMethod === 'bank' && (
+                <div className="space-y-3">
+                  <div>
+                    <Label className="text-sm">Bank Account Number</Label>
+                    <Input
+                      value={data.backupBankAccount || ''}
+                      onChange={(e) => onChange({ ...data, backupBankAccount: e.target.value })}
+                      placeholder="Account number"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-sm">Routing Number</Label>
+                    <Input
+                      value={data.backupBankRouting || ''}
+                      onChange={(e) => onChange({ ...data, backupBankRouting: e.target.value })}
+                      placeholder="Routing number"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-sm">Bank Name</Label>
+                    <Input
+                      value={data.backupBankName || ''}
+                      onChange={(e) => onChange({ ...data, backupBankName: e.target.value })}
+                      placeholder="Bank name"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {data.backupPaymentMethod === 'paypal' && (
+                <div className="space-y-3">
+                  <Label className="text-sm">PayPal Email</Label>
+                  <Input
+                    type="email"
+                    value={data.backupPaypalEmail || ''}
+                    onChange={(e) => onChange({ ...data, backupPaypalEmail: e.target.value })}
+                    placeholder="your-paypal@email.com"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
