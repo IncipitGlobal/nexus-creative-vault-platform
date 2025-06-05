@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -6,15 +7,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { 
-  Sparkles, Shield, Globe, MapPin, CreditCard, Upload, FileText, Brain,
+  Sparkles, Shield, Globe, MapPin, Upload, FileText, Brain,
   Plus, Trash2, Settings, CheckCircle, AlertTriangle, DollarSign, Search,
   QrCode, Hash, Calendar, User, Building, Zap, Lock, Info
 } from 'lucide-react';
 import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
 import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
 import { TerritorySelector } from '../TerritorySelector';
-import { TerritoryBasedPricing } from '../TerritoryBasedPricing';
-import { AIMarketValuation } from '../AIMarketValuation';
 import { AIPoweredPricingSuggestions } from '../AIPoweredPricingSuggestions';
 
 interface EnhancedTokenizationStepProps {
@@ -263,14 +262,11 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
             }}
           />
 
-          {/* AI-Powered Pricing Suggestions */}
-          <AIPoweredPricingSuggestions data={data} onChange={onChange} />
-
           {/* Territory Selection & Licensing Control */}
           <TerritorySelector data={data} onChange={onChange} />
 
-          {/* Territory-Based Pricing */}
-          <TerritoryBasedPricing data={data} onChange={onChange} />
+          {/* AI-Powered Pricing Suggestions - moved below Territory Exclusions */}
+          <AIPoweredPricingSuggestions data={data} onChange={onChange} />
 
           {/* QR Code Generation */}
           <Card>
@@ -325,177 +321,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
             </CardContent>
           </Card>
 
-          {/* Payment Method Selection with Bank Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <CreditCard className="h-5 w-5 text-blue-500" />
-                Payment Method for Royalties & Secondary Sales *
-                <Badge variant="destructive" className="text-xs">Required</Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                  { method: 'stripe', title: 'Stripe', description: 'Fast, secure payments' },
-                  { method: 'bank', title: 'Bank Transfer', description: 'Direct bank transfer' },
-                  { method: 'paypal', title: 'PayPal', description: 'PayPal account' }
-                ].map(({ method, title, description }) => (
-                  <Card 
-                    key={method}
-                    className={`cursor-pointer transition-all ${
-                      data.paymentMethod === method ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:shadow-md'
-                    }`}
-                    onClick={() => onChange({ ...data, paymentMethod: method })}
-                  >
-                    <CardContent className="p-4 text-center">
-                      <div className="p-3 bg-blue-100 rounded-full w-fit mx-auto mb-2">
-                        <CreditCard className="h-6 w-6 text-blue-600" />
-                      </div>
-                      <h4 className="font-semibold">{title}</h4>
-                      <p className="text-sm text-gray-600">{description}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              {!data.paymentMethod && (
-                <p className="text-sm text-red-600 flex items-center gap-1">
-                  <AlertTriangle className="h-4 w-4" />
-                  Please select a payment method to continue
-                </p>
-              )}
-
-              {/* Payment Details Forms */}
-              {data.paymentMethod && (
-                <Card className="bg-gray-50">
-                  <CardHeader>
-                    <CardTitle className="text-lg">
-                      {data.paymentMethod === 'stripe' && 'Stripe Account Details'}
-                      {data.paymentMethod === 'bank' && 'Bank Account Details'}
-                      {data.paymentMethod === 'paypal' && 'PayPal Account Details'}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {data.paymentMethod === 'stripe' && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <Label>Stripe Account ID *</Label>
-                          <Input 
-                            placeholder="acct_..." 
-                            value={data.paymentDetails?.stripeAccountId || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, stripeAccountId: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>Connected Account Email *</Label>
-                          <Input 
-                            type="email" 
-                            placeholder="your@stripe-email.com"
-                            value={data.paymentDetails?.stripeEmail || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, stripeEmail: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {data.paymentMethod === 'bank' && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <Label>Bank Name *</Label>
-                          <Input 
-                            placeholder="Bank of America"
-                            value={data.paymentDetails?.bankName || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, bankName: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>Account Number *</Label>
-                          <Input 
-                            placeholder="**** **** **** 1234"
-                            value={data.paymentDetails?.accountNumber || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, accountNumber: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>Routing Number *</Label>
-                          <Input 
-                            placeholder="123456789"
-                            value={data.paymentDetails?.routingNumber || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, routingNumber: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>SWIFT Code (International)</Label>
-                          <Input 
-                            placeholder="BOFAUS3N"
-                            value={data.paymentDetails?.swiftCode || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, swiftCode: e.target.value }
-                            })}
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {data.paymentMethod === 'paypal' && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <Label>PayPal Email *</Label>
-                          <Input 
-                            type="email" 
-                            placeholder="your@paypal-email.com"
-                            value={data.paymentDetails?.paypalEmail || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, paypalEmail: e.target.value }
-                            })}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label>PayPal Merchant ID (Optional)</Label>
-                          <Input 
-                            placeholder="merchant-id-123"
-                            value={data.paymentDetails?.paypalMerchantId || ''}
-                            onChange={(e) => onChange({
-                              ...data,
-                              paymentDetails: { ...data.paymentDetails, paypalMerchantId: e.target.value }
-                            })}
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* AI Market Valuation */}
-          <AIMarketValuation data={data} onChange={onChange} />
-
           {/* Digital Certificate of Ownership Preview */}
           <DigitalCertificatePreview data={data} />
 
@@ -516,7 +341,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   <div className="ml-4">"ipCertificateHash": "{data.ipCertificateHash || 'OPTIONAL_FOR_TESTING'}",</div>
                   <div className="ml-4">"title": "{data.title || 'Your IP Title'}",</div>
                   <div className="ml-4">"creator": "{data.creatorName}",</div>
-                  <div className="ml-4">"paymentMethod": "{data.paymentMethod || 'stripe'}",</div>
                   <div className="ml-4">"royalty": {data.royaltyPercentage || 10},</div>
                   <div className="ml-4">"globalLicense": {data.territorySettings?.globalLicense !== false ? 'true' : 'false'},</div>
                   <div className="ml-4">"territories": {JSON.stringify(data.territorySettings?.selectedCountries || [])},</div>
