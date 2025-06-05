@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -178,28 +177,6 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
 
       {data.territorySettings?.globalLicense === false && (
         <>
-          {/* Selected Countries Tags */}
-          {data.territorySettings?.selectedCountries?.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Selected Countries ({data.territorySettings.selectedCountries.length})</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-wrap gap-2">
-                  {data.territorySettings.selectedCountries.map((country: string) => (
-                    <Badge key={country} variant="secondary" className="text-xs flex items-center gap-1">
-                      {country}
-                      <X 
-                        className="h-3 w-3 cursor-pointer hover:text-red-500" 
-                        onClick={() => removeCountryTag(country)}
-                      />
-                    </Badge>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
           {/* Individual Countries */}
           <Card>
             <CardHeader>
@@ -209,6 +186,26 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* Selected Countries Tags - moved here */}
+              {data.territorySettings?.selectedCountries?.length > 0 && (
+                <div>
+                  <Label className="text-sm font-medium mb-2 block">
+                    Selected Countries ({data.territorySettings.selectedCountries.length})
+                  </Label>
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {data.territorySettings.selectedCountries.map((country: string) => (
+                      <Badge key={country} variant="secondary" className="text-xs flex items-center gap-1">
+                        {country}
+                        <X 
+                          className="h-3 w-3 cursor-pointer hover:text-red-500" 
+                          onClick={() => removeCountryTag(country)}
+                        />
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
@@ -297,85 +294,6 @@ export const TerritorySelector: React.FC<TerritorySelectorProps> = ({
               )}
             </CardContent>
           </Card>
-
-          {/* AI-Powered Pricing Suggestions */}
-          {aiSuggestions?.activated && (
-            <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Zap className="h-5 w-5 text-blue-600" />
-                  AI-Powered Pricing Suggestions
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-start gap-2 p-3 bg-blue-100 rounded-lg">
-                  <Zap className="h-5 w-5 text-blue-600 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium text-blue-800">
-                      💡 AI Valuation activated. Adjustments calculated based on IP category, region's economic outlook, legal risks, and buyer demand.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {aiSuggestions.adjustments.slice(0, 6).map((adjustment: any, index: number) => (
-                    <div key={index} className="p-3 bg-white rounded-lg border border-gray-200">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-medium text-sm">{adjustment.country}</span>
-                        <Badge variant={adjustment.suggestedAdjustment >= 0 ? "default" : "secondary"} className="text-xs">
-                          <Zap className="h-3 w-3 mr-1" />
-                          {adjustment.suggestedAdjustment >= 0 ? '+' : ''}{adjustment.suggestedAdjustment}%
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-gray-600">{adjustment.reasoning}</p>
-                      <div className="text-xs text-gray-500 mt-1">
-                        Confidence: {adjustment.confidence}%
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Rule Impacts Calculator */}
-                <Card className="bg-white border border-gray-200">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Calculator className="h-4 w-4 text-purple-600" />
-                      <h4 className="font-semibold text-sm">Rule Impacts Calculator</h4>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <Info className="h-4 w-4 text-gray-400" />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p className="max-w-xs text-xs">
-                              Includes AI-calculated tax regime burden, IP enforcement strength, creative market value, and buyer access metrics.
-                            </p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
-                    <div className="grid grid-cols-3 gap-4 text-center">
-                      <div>
-                        <div className="text-lg font-bold text-purple-600">{aiSuggestions.ruleImpacts.complexity}</div>
-                        <div className="text-xs text-gray-600">Rule Complexity</div>
-                      </div>
-                      <div>
-                        <div className="text-lg font-bold text-green-600">{aiSuggestions.ruleImpacts.marketAppeal}</div>
-                        <div className="text-xs text-gray-600">Market Appeal</div>
-                      </div>
-                      <div>
-                        <div className="text-lg font-bold text-blue-600">{aiSuggestions.ruleImpacts.valuationImpact}</div>
-                        <div className="text-xs text-gray-600">Valuation Impact</div>
-                      </div>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-3 text-center">
-                      This price reflects IP type × licensing rules × market impact.
-                    </p>
-                  </CardContent>
-                </Card>
-              </CardContent>
-            </Card>
-          )}
         </>
       )}
     </div>

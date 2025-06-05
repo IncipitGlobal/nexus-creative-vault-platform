@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,7 +8,8 @@ import { Switch } from '@/components/ui/switch';
 import { 
   Sparkles, Shield, Globe, MapPin, Upload, FileText, Brain,
   Plus, Trash2, Settings, CheckCircle, AlertTriangle, DollarSign, Search,
-  QrCode, Hash, Calendar, User, Building, Zap, Lock, Info
+  QrCode, Hash, Calendar, User, Building, Zap, Lock, Info, Calculator,
+  TrendingUp, Lightbulb
 } from 'lucide-react';
 import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
 import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
@@ -26,6 +26,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
   const [detectedRules, setDetectedRules] = useState(data.detectedRules || []);
   const [customRules, setCustomRules] = useState(data.customRules || []);
   const [qrCodeGenerated, setQrCodeGenerated] = useState(false);
+  const [aiMarketValuation, setAiMarketValuation] = useState(data.aiMarketValuation || null);
 
   const generateTokenId = () => {
     const timestamp = Date.now();
@@ -84,6 +85,38 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
       ...data,
       detectedRules: mockRules,
       autoRuleCheckingEnabled: true
+    });
+  };
+
+  const generateAIMarketValuation = () => {
+    const mockValuation = {
+      estimatedValue: Math.floor(Math.random() * 50000) + 10000,
+      confidenceLevel: Math.floor(Math.random() * 30) + 70,
+      marketFactors: [
+        { factor: 'IP Category Demand', impact: '+15%', score: 8.5 },
+        { factor: 'Legal Protection Strength', impact: '+8%', score: 7.2 },
+        { factor: 'Market Saturation', impact: '-5%', score: 6.8 },
+        { factor: 'Creator Reputation', impact: '+12%', score: 8.0 }
+      ],
+      ruleComplexity: {
+        score: 7.5,
+        impact: 'Medium',
+        description: 'Balanced rule structure enhances market appeal'
+      },
+      territoryValue: {
+        globalPotential: '$45,000',
+        selectedTerritories: data.territorySettings?.selectedCountries?.length || 0,
+        premiumMarkets: ['United States', 'Germany', 'Japan'].filter(country => 
+          data.territorySettings?.selectedCountries?.includes(country)
+        ).length
+      }
+    };
+
+    setAiMarketValuation(mockValuation);
+    onChange({
+      ...data,
+      aiMarketValuation: mockValuation,
+      estimatedValue: mockValuation.estimatedValue
     });
   };
 
@@ -265,8 +298,97 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
           {/* Territory Selection & Licensing Control */}
           <TerritorySelector data={data} onChange={onChange} />
 
-          {/* AI-Powered Pricing Suggestions - moved below Territory Exclusions */}
+          {/* AI-Powered Pricing Suggestions */}
           <AIPoweredPricingSuggestions data={data} onChange={onChange} />
+
+          {/* AI Market Valuation with Rule Impact Calculator - NEW */}
+          <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Lightbulb className="h-5 w-5 text-green-600" />
+                AI Market Valuation with Rule Impact Calculator
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between p-4 bg-green-100 rounded-lg border border-green-200">
+                <div>
+                  <h4 className="font-semibold text-green-800">Generate Comprehensive Market Analysis</h4>
+                  <p className="text-sm text-green-600">
+                    AI analyzes your IP rules, territory selection, and market conditions to provide accurate valuation
+                  </p>
+                </div>
+                <Button
+                  onClick={generateAIMarketValuation}
+                  disabled={!data.description || aiMarketValuation}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <Calculator className="h-4 w-4 mr-2" />
+                  {aiMarketValuation ? 'Analysis Complete' : 'Analyze Market Value'}
+                </Button>
+              </div>
+
+              {aiMarketValuation && (
+                <Card className="bg-white border border-green-200">
+                  <CardContent className="p-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                      <div className="text-center p-4 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg">
+                        <DollarSign className="h-8 w-8 mx-auto mb-2" />
+                        <div className="text-3xl font-bold">${aiMarketValuation.estimatedValue.toLocaleString()}</div>
+                        <div className="text-sm opacity-90">Estimated Market Value</div>
+                        <Badge className="mt-2 bg-white/20 text-white">
+                          {aiMarketValuation.confidenceLevel}% Confidence
+                        </Badge>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <h4 className="font-semibold flex items-center gap-2">
+                          <TrendingUp className="h-4 w-4 text-green-600" />
+                          Market Factors Analysis
+                        </h4>
+                        {aiMarketValuation.marketFactors.map((factor: any, index: number) => (
+                          <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span className="text-sm font-medium">{factor.factor}</span>
+                            <div className="flex items-center gap-2">
+                              <Badge variant={factor.impact.startsWith('+') ? 'default' : 'secondary'}>
+                                {factor.impact}
+                              </Badge>
+                              <span className="text-xs text-gray-500">{factor.score}/10</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                      <div className="text-center p-3 bg-purple-50 rounded-lg">
+                        <div className="text-lg font-bold text-purple-600">{aiMarketValuation.ruleComplexity.score}/10</div>
+                        <div className="text-xs text-purple-700">Rule Complexity Score</div>
+                      </div>
+                      <div className="text-center p-3 bg-blue-50 rounded-lg">
+                        <div className="text-lg font-bold text-blue-600">{aiMarketValuation.territoryValue.selectedTerritories}</div>
+                        <div className="text-xs text-blue-700">Selected Territories</div>
+                      </div>
+                      <div className="text-center p-3 bg-orange-50 rounded-lg">
+                        <div className="text-lg font-bold text-orange-600">{aiMarketValuation.territoryValue.premiumMarkets}</div>
+                        <div className="text-xs text-orange-700">Premium Markets</div>
+                      </div>
+                    </div>
+
+                    <div className="p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-200">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Info className="h-4 w-4 text-purple-600" />
+                        <h4 className="font-semibold text-purple-800">Rule Impact Assessment</h4>
+                      </div>
+                      <p className="text-sm text-purple-700 mb-2">{aiMarketValuation.ruleComplexity.description}</p>
+                      <div className="text-sm text-purple-600">
+                        <strong>Global Market Potential:</strong> {aiMarketValuation.territoryValue.globalPotential}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </CardContent>
+          </Card>
 
           {/* QR Code Generation */}
           <Card>

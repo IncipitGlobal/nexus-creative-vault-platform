@@ -8,9 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   DollarSign, Star, Crown, Plus, X, Zap, TrendingUp, Globe, 
-  Calculator, Target, AlertTriangle, Info, Users, Building2, Heart, CheckCircle, HelpCircle, CreditCard
+  Calculator, Target, AlertTriangle, Info, Users, Building2, Heart, CheckCircle, HelpCircle, CreditCard, Wallet
 } from 'lucide-react';
 import { MonetizationPlatforms } from '../MonetizationPlatforms';
 
@@ -293,8 +294,118 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
         </div>
       )}
 
+      {/* Territory-Based Pricing Engine - NEW */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MapPin className="h-5 w-5 text-blue-600" />
+            Territory-Based Pricing Engine
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="p-4 bg-blue-100 rounded-lg border border-blue-200">
+            <div className="flex items-start gap-2">
+              <Lightbulb className="h-5 w-5 text-blue-600 mt-1" />
+              <div>
+                <h4 className="font-semibold text-blue-800 mb-2">Smart Territory Pricing</h4>
+                <p className="text-sm text-blue-700 mb-3">
+                  Use our advanced pricing engine to set optimal licensing fees based on regional economic factors, 
+                  legal enforcement strength, and market demand. This helps maximize revenue while ensuring competitive pricing.
+                </p>
+                <div className="space-y-2 text-xs text-blue-600">
+                  <div className="flex items-center gap-2">
+                    <Target className="h-3 w-3" />
+                    <span><strong>Premium Markets:</strong> USA, Germany, Japan - Higher pricing for strong IP protection</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Globe className="h-3 w-3" />
+                    <span><strong>Emerging Markets:</strong> Brazil, India, Mexico - Competitive pricing for market penetration</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Calculator className="h-3 w-3" />
+                    <span><strong>Auto-Adjustment:</strong> Prices update based on currency fluctuations and market conditions</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              <Label className="flex items-center gap-2">
+                <Zap className="h-4 w-4 text-yellow-500" />
+                Enable Territory-Based Pricing
+              </Label>
+              <Switch
+                checked={data.territoryPricingEnabled}
+                onCheckedChange={(enabled) => onChange({ 
+                  ...data, 
+                  territoryPricingEnabled: enabled 
+                })}
+              />
+              <p className="text-xs text-gray-500">
+                Automatically adjust pricing based on territory economic factors
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Pricing Strategy</Label>
+              <Select
+                value={data.territoryPricingStrategy || 'balanced'}
+                onValueChange={(value) => onChange({ 
+                  ...data, 
+                  territoryPricingStrategy: value 
+                })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select strategy" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="aggressive">Aggressive (Premium pricing)</SelectItem>
+                  <SelectItem value="balanced">Balanced (Market-based)</SelectItem>
+                  <SelectItem value="penetration">Penetration (Competitive pricing)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {data.territoryPricingEnabled && (
+            <Card className="bg-white border border-gray-200">
+              <CardContent className="p-4">
+                <h4 className="font-semibold mb-3 flex items-center gap-2">
+                  <Calculator className="h-4 w-4 text-green-500" />
+                  Territory Pricing Suggestions
+                </h4>
+                <div className="space-y-2">
+                  {[
+                    { region: 'North America', multiplier: '1.2x', reasoning: 'Strong IP protection, high demand' },
+                    { region: 'Western Europe', multiplier: '1.15x', reasoning: 'Mature market, good enforcement' },
+                    { region: 'Asia-Pacific', multiplier: '0.9x', reasoning: 'Growing market, competitive landscape' },
+                    { region: 'Latin America', multiplier: '0.8x', reasoning: 'Emerging market, price-sensitive' }
+                  ].map((suggestion, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                      <div>
+                        <span className="font-medium text-sm">{suggestion.region}</span>
+                        <p className="text-xs text-gray-600">{suggestion.reasoning}</p>
+                      </div>
+                      <Badge variant="outline" className="bg-green-50 text-green-700">
+                        {suggestion.multiplier}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500 mt-3">
+                  💡 <strong>Tip:</strong> Use these multipliers in your licensing tiers to optimize revenue per territory. 
+                  The engine considers GDP, IP law strength, and market competition.
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Royalty & Revenue Sharing */}
-      <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DollarSign className="h-5 w-5 text-green-600" />
@@ -368,167 +479,127 @@ export const DynamicPricingStep: React.FC<DynamicPricingStepProps> = ({ data, on
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-blue-500" />
-            Payment Method for Royalties & Secondary Sales *
-            <Badge variant="destructive" className="text-xs">Required</Badge>
+            <CreditCard className="h-5 w-5 text-blue-600" />
+            Payment Method for Royalties & Secondary Sales
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              { method: 'stripe', title: 'Stripe', description: 'Fast, secure payments' },
-              { method: 'bank', title: 'Bank Transfer', description: 'Direct bank transfer' },
-              { method: 'paypal', title: 'PayPal', description: 'PayPal account' }
-            ].map(({ method, title, description }) => (
-              <Card 
-                key={method}
-                className={`cursor-pointer transition-all ${
-                  data.paymentMethod === method ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:shadow-md'
-                }`}
-                onClick={() => onChange({ ...data, paymentMethod: method })}
+          <p className="text-gray-600">
+            Configure how you want to receive royalty payments and secondary sales revenue.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <Label className="text-base font-semibold">Primary Payment Method</Label>
+              <Select
+                value={data.primaryPaymentMethod || 'crypto'}
+                onValueChange={(value) => onChange({ ...data, primaryPaymentMethod: value })}
               >
-                <CardContent className="p-4 text-center">
-                  <div className="p-3 bg-blue-100 rounded-full w-fit mx-auto mb-2">
-                    <CreditCard className="h-6 w-6 text-blue-600" />
-                  </div>
-                  <h4 className="font-semibold">{title}</h4>
-                  <p className="text-sm text-gray-600">{description}</p>
-                </CardContent>
-              </Card>
-            ))}
+                <SelectTrigger>
+                  <SelectValue placeholder="Select payment method" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="crypto">Cryptocurrency Wallet</SelectItem>
+                  <SelectItem value="bank">Bank Transfer</SelectItem>
+                  <SelectItem value="paypal">PayPal</SelectItem>
+                  <SelectItem value="stripe">Stripe Connect</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-4">
+              <Label className="text-base font-semibold">Backup Payment Method</Label>
+              <Select
+                value={data.backupPaymentMethod || 'bank'}
+                onValueChange={(value) => onChange({ ...data, backupPaymentMethod: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select backup method" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bank">Bank Transfer</SelectItem>
+                  <SelectItem value="paypal">PayPal</SelectItem>
+                  <SelectItem value="crypto">Cryptocurrency Wallet</SelectItem>
+                  <SelectItem value="stripe">Stripe Connect</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          {!data.paymentMethod && (
-            <p className="text-sm text-red-600 flex items-center gap-1">
-              <AlertTriangle className="h-4 w-4" />
-              Please select a payment method to continue
-            </p>
-          )}
-
-          {/* Payment Details Forms */}
-          {data.paymentMethod && (
-            <Card className="bg-gray-50">
-              <CardHeader>
-                <CardTitle className="text-lg">
-                  {data.paymentMethod === 'stripe' && 'Stripe Account Details'}
-                  {data.paymentMethod === 'bank' && 'Bank Account Details'}
-                  {data.paymentMethod === 'paypal' && 'PayPal Account Details'}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {data.paymentMethod === 'stripe' && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Stripe Account ID *</Label>
-                      <Input 
-                        placeholder="acct_..." 
-                        value={data.paymentDetails?.stripeAccountId || ''}
-                        onChange={(e) => onChange({
-                          ...data,
-                          paymentDetails: { ...data.paymentDetails, stripeAccountId: e.target.value }
-                        })}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label>Connected Account Email *</Label>
-                      <Input 
-                        type="email" 
-                        placeholder="your@stripe-email.com"
-                        value={data.paymentDetails?.stripeEmail || ''}
-                        onChange={(e) => onChange({
-                          ...data,
-                          paymentDetails: { ...data.paymentDetails, stripeEmail: e.target.value }
-                        })}
-                        required
-                      />
-                    </div>
+          {data.primaryPaymentMethod === 'crypto' && (
+            <Card className="bg-purple-50 border-purple-200">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Wallet className="h-5 w-5 text-purple-600" />
+                  <Label className="font-semibold">Cryptocurrency Wallet Configuration</Label>
+                </div>
+                <div className="space-y-3">
+                  <div>
+                    <Label className="text-sm">Wallet Address</Label>
+                    <Input
+                      value={data.cryptoWalletAddress || ''}
+                      onChange={(e) => onChange({ ...data, cryptoWalletAddress: e.target.value })}
+                      placeholder="0x1234...abcd"
+                      className="font-mono"
+                    />
                   </div>
-                )}
-
-                {data.paymentMethod === 'bank' && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Bank Name *</Label>
-                      <Input 
-                        placeholder="Bank of America"
-                        value={data.paymentDetails?.bankName || ''}
-                        onChange={(e) => onChange({
-                          ...data,
-                          paymentDetails: { ...data.paymentDetails, bankName: e.target.value }
-                        })}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label>Account Number *</Label>
-                      <Input 
-                        placeholder="**** **** **** 1234"
-                        value={data.paymentDetails?.accountNumber || ''}
-                        onChange={(e) => onChange({
-                          ...data,
-                          paymentDetails: { ...data.paymentDetails, accountNumber: e.target.value }
-                        })}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label>Routing Number *</Label>
-                      <Input 
-                        placeholder="123456789"
-                        value={data.paymentDetails?.routingNumber || ''}
-                        onChange={(e) => onChange({
-                          ...data,
-                          paymentDetails: { ...data.paymentDetails, routingNumber: e.target.value }
-                        })}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label>SWIFT Code (International)</Label>
-                      <Input 
-                        placeholder="BOFAUS3N"
-                        value={data.paymentDetails?.swiftCode || ''}
-                        onChange={(e) => onChange({
-                          ...data,
-                          paymentDetails: { ...data.paymentDetails, swiftCode: e.target.value }
-                        })}
-                      />
-                    </div>
+                  <div>
+                    <Label className="text-sm">Preferred Cryptocurrency</Label>
+                    <Select
+                      value={data.preferredCrypto || 'eth'}
+                      onValueChange={(value) => onChange({ ...data, preferredCrypto: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="eth">Ethereum (ETH)</SelectItem>
+                        <SelectItem value="usdc">USD Coin (USDC)</SelectItem>
+                        <SelectItem value="usdt">Tether (USDT)</SelectItem>
+                        <SelectItem value="btc">Bitcoin (BTC)</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-                )}
-
-                {data.paymentMethod === 'paypal' && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>PayPal Email *</Label>
-                      <Input 
-                        type="email" 
-                        placeholder="your@paypal-email.com"
-                        value={data.paymentDetails?.paypalEmail || ''}
-                        onChange={(e) => onChange({
-                          ...data,
-                          paymentDetails: { ...data.paymentDetails, paypalEmail: e.target.value }
-                        })}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label>PayPal Merchant ID (Optional)</Label>
-                      <Input 
-                        placeholder="merchant-id-123"
-                        value={data.paymentDetails?.paypalMerchantId || ''}
-                        onChange={(e) => onChange({
-                          ...data,
-                          paymentDetails: { ...data.paymentDetails, paypalMerchantId: e.target.value }
-                        })}
-                      />
-                    </div>
-                  </div>
-                )}
+                </div>
               </CardContent>
             </Card>
           )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+              <div className="flex items-center gap-2 mb-2">
+                <DollarSign className="h-5 w-5 text-green-600" />
+                <span className="font-semibold text-green-800">Automatic Payouts</span>
+              </div>
+              <p className="text-sm text-green-700 mb-3">
+                Receive royalties automatically when threshold is met
+              </p>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Enable Auto-Payouts</span>
+                <Switch
+                  checked={data.autoPayoutsEnabled}
+                  onCheckedChange={(enabled) => onChange({ ...data, autoPayoutsEnabled: enabled })}
+                />
+              </div>
+            </div>
+
+            <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="flex items-center gap-2 mb-2">
+                <Target className="h-5 w-5 text-blue-600" />
+                <span className="font-semibold text-blue-800">Minimum Payout</span>
+              </div>
+              <p className="text-sm text-blue-700 mb-3">
+                Set minimum amount before payout is triggered
+              </p>
+              <Input
+                type="number"
+                value={data.minimumPayout || 100}
+                onChange={(e) => onChange({ ...data, minimumPayout: parseInt(e.target.value) || 100 })}
+                placeholder="100"
+                className="text-sm"
+              />
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>
