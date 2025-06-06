@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -85,11 +84,11 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
         </CardContent>
       </Card>
 
-      {/* Creator Name - Updated Label */}
+      {/* IP Owner Name - Updated Label */}
       <div>
         <Label htmlFor="creatorName" className="text-base font-medium flex items-center gap-2">
           <User className="h-4 w-4" />
-          Creator or Brand Name
+          IP Owner Name
         </Label>
         <Input
           id="creatorName"

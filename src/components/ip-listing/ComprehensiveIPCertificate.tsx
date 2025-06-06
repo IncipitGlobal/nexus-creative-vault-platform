@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -154,7 +153,7 @@ export const ComprehensiveIPCertificate: React.FC<ComprehensiveIPCertificateProp
                     <div className="p-2 bg-blue-100 rounded-full">
                       <User className="h-5 w-5 text-blue-600" />
                     </div>
-                    <h3 className="font-bold text-blue-800 text-lg">Creator Profile</h3>
+                    <h3 className="font-bold text-blue-800 text-lg">IP Owner Profile</h3>
                   </div>
                   <div className="space-y-3 text-sm">
                     <div className="flex justify-between">
@@ -175,7 +174,7 @@ export const ComprehensiveIPCertificate: React.FC<ComprehensiveIPCertificateProp
                     </div>
                     <div className="mt-3 pt-3 border-t border-blue-200">
                       <Badge className="bg-green-100 text-green-800 border-green-300">
-                        ✓ Verified Creator Profile
+                        ✓ Verified IP Owner Profile
                       </Badge>
                     </div>
                   </div>
