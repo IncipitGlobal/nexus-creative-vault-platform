@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -137,7 +136,7 @@ export const ComprehensiveIPCertificate: React.FC<ComprehensiveIPCertificateProp
             <div className="text-center mb-8 relative z-10">
               <div className="bg-white/90 backdrop-blur-sm p-6 rounded-lg border border-blue-200 shadow-lg">
                 <h2 className="text-3xl font-bold text-gray-900 mb-2">{data.title || 'IP Title Not Specified'}</h2>
-                <p className="text-lg text-blue-600 mb-1">Created by: {data.creatorName || 'Creator Name Not Specified'}</p>
+                <p className="text-lg text-blue-600 mb-1">Created by: {data.creatorName || 'IP Owner Name Not Specified'}</p>
                 <p className="text-sm text-gray-600">Category: {data.primaryCategory || 'Not Specified'} | Issued: {currentDate}</p>
               </div>
             </div>
@@ -145,16 +144,16 @@ export const ComprehensiveIPCertificate: React.FC<ComprehensiveIPCertificateProp
 
           {/* Comprehensive Certificate Details */}
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-            {/* Left Column - Creator & IP Information */}
+            {/* Left Column - IP Owner & IP Information */}
             <div className="space-y-6">
-              {/* Creator Profile */}
+              {/* IP Owner Profile */}
               <Card className="bg-gradient-to-br from-blue-50 to-white shadow-lg border-blue-200">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 bg-blue-100 rounded-full">
                       <User className="h-5 w-5 text-blue-600" />
                     </div>
-                    <h3 className="font-bold text-blue-800 text-lg">Creator Profile</h3>
+                    <h3 className="font-bold text-blue-800 text-lg">IP Owner Profile</h3>
                   </div>
                   <div className="space-y-3 text-sm">
                     <div className="flex justify-between">
@@ -175,7 +174,7 @@ export const ComprehensiveIPCertificate: React.FC<ComprehensiveIPCertificateProp
                     </div>
                     <div className="mt-3 pt-3 border-t border-blue-200">
                       <Badge className="bg-green-100 text-green-800 border-green-300">
-                        ✓ Verified Creator Profile
+                        ✓ Verified IP Owner Profile
                       </Badge>
                     </div>
                   </div>

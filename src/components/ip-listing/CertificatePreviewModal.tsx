@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -82,20 +81,20 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
 
             {/* Certificate Content */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10">
-              {/* Left Column - Creator & IP Info */}
+              {/* Left Column - IP Owner & IP Info */}
               <div className="space-y-4">
                 <Card className="bg-white/90 backdrop-blur-sm shadow-lg border-blue-200">
                   <CardContent className="p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <User className="h-5 w-5 text-blue-600" />
-                      <Label className="font-bold text-blue-800">Creator Information</Label>
+                      <Label className="font-bold text-blue-800">IP Owner Information</Label>
                     </div>
                     <div className="space-y-2 text-sm">
                       <div><strong>Name:</strong> {data.creatorName || 'Alex Chen'}</div>
                       <div><strong>Specialization:</strong> {data.specialization || 'Digital Artist'}</div>
                       <div><strong>Location:</strong> {data.location || 'San Francisco, CA'}</div>
                       <div><strong>Verification:</strong> 
-                        <Badge className="ml-2 bg-green-100 text-green-800">Verified Creator</Badge>
+                        <Badge className="ml-2 bg-green-100 text-green-800">Verified IP Owner</Badge>
                       </div>
                     </div>
                   </CardContent>

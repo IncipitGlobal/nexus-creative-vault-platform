@@ -85,11 +85,11 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
         </CardContent>
       </Card>
 
-      {/* Creator Name - Updated Label */}
+      {/* IP Owner Name - Updated Label */}
       <div>
         <Label htmlFor="creatorName" className="text-base font-medium flex items-center gap-2">
           <User className="h-4 w-4" />
-          Creator or Brand Name
+          IP Owner Name
         </Label>
         <Input
           id="creatorName"
@@ -278,12 +278,12 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
         </p>
       </div>
 
-      {/* Creator Stats Preview */}
+      {/* IP Owner Profile Preview */}
       <Card>
         <CardContent className="p-6">
           <h4 className="font-semibold mb-4 flex items-center gap-2">
             <Eye className="h-4 w-4" />
-            Creator Profile Preview
+            IP Owner Profile Preview
           </h4>
           <div className="bg-white border-2 border-dashed border-gray-200 rounded-lg p-6">
             <div className="flex items-start gap-4">
