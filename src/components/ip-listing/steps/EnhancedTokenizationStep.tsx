@@ -9,7 +9,7 @@ import {
   Sparkles, Shield, Globe, MapPin, Upload, FileText, Brain,
   Plus, Trash2, Settings, CheckCircle, AlertTriangle, DollarSign, Search,
   QrCode, Hash, Calendar, User, Building, Zap, Lock, Info, Calculator,
-  TrendingUp, Lightbulb
+  TrendingUp, Lightbulb, BarChart3, Users, MessageSquare, Eye
 } from 'lucide-react';
 import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
 import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
@@ -298,6 +298,154 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
           {/* Territory Selection & Licensing Control */}
           <TerritorySelector data={data} onChange={onChange} />
 
+          {/* Social Performance Monitoring Section - NEW */}
+          <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-indigo-600" />
+                Social Performance Monitoring
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="p-4 bg-indigo-100 rounded-lg border border-indigo-200">
+                <div className="flex items-start gap-2 mb-3">
+                  <Info className="h-5 w-5 text-indigo-600 mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold text-indigo-800">Why Add This</h4>
+                    <p className="text-sm text-indigo-700 mt-1">
+                      Creators need to track how their tokenized IP license resonates with audiences, engagement rates, 
+                      media coverage, sentiment trends, brand protections, and demographic reach. Essential data for IP valuation and licensing decisions.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center gap-3">
+                      <MessageSquare className="h-5 w-5 text-blue-600" />
+                      <div>
+                        <h4 className="font-medium">Social Media Activity Tracking</h4>
+                        <p className="text-sm text-gray-600">Monitor engagement across platforms</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={data.socialTracking?.activityTracking || false}
+                      onCheckedChange={(enabled) => onChange({
+                        ...data,
+                        socialTracking: {
+                          ...data.socialTracking,
+                          activityTracking: enabled
+                        }
+                      })}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center gap-3">
+                      <Search className="h-5 w-5 text-green-600" />
+                      <div>
+                        <h4 className="font-medium">Brand Mentions Monitoring</h4>
+                        <p className="text-sm text-gray-600">Track IP mentions and references</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={data.socialTracking?.brandMentions || false}
+                      onCheckedChange={(enabled) => onChange({
+                        ...data,
+                        socialTracking: {
+                          ...data.socialTracking,
+                          brandMentions: enabled
+                        }
+                      })}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center gap-3">
+                      <TrendingUp className="h-5 w-5 text-purple-600" />
+                      <div>
+                        <h4 className="font-medium">Press Sentiment Analysis</h4>
+                        <p className="text-sm text-gray-600">Analyze media coverage sentiment</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={data.socialTracking?.sentimentAnalysis || false}
+                      onCheckedChange={(enabled) => onChange({
+                        ...data,
+                        socialTracking: {
+                          ...data.socialTracking,
+                          sentimentAnalysis: enabled
+                        }
+                      })}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center gap-3">
+                      <Users className="h-5 w-5 text-orange-600" />
+                      <div>
+                        <h4 className="font-medium">Audience Gender Demographics</h4>
+                        <p className="text-sm text-gray-600">Track audience composition</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={data.socialTracking?.demographics || false}
+                      onCheckedChange={(enabled) => onChange({
+                        ...data,
+                        socialTracking: {
+                          ...data.socialTracking,
+                          demographics: enabled
+                        }
+                      })}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {(data.socialTracking?.activityTracking || data.socialTracking?.brandMentions || 
+                data.socialTracking?.sentimentAnalysis || data.socialTracking?.demographics) && (
+                <Card className="bg-white border border-indigo-200">
+                  <CardContent className="p-4">
+                    <h4 className="font-semibold mb-3 flex items-center gap-2">
+                      <Eye className="h-4 w-4 text-indigo-600" />
+                      Active Monitoring Services
+                    </h4>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      {data.socialTracking?.activityTracking && (
+                        <Badge variant="outline" className="bg-blue-50 text-blue-800 border-blue-200">
+                          <MessageSquare className="h-3 w-3 mr-1" />
+                          Activity Tracking
+                        </Badge>
+                      )}
+                      {data.socialTracking?.brandMentions && (
+                        <Badge variant="outline" className="bg-green-50 text-green-800 border-green-200">
+                          <Search className="h-3 w-3 mr-1" />
+                          Brand Mentions
+                        </Badge>
+                      )}
+                      {data.socialTracking?.sentimentAnalysis && (
+                        <Badge variant="outline" className="bg-purple-50 text-purple-800 border-purple-200">
+                          <TrendingUp className="h-3 w-3 mr-1" />
+                          Sentiment Analysis
+                        </Badge>
+                      )}
+                      {data.socialTracking?.demographics && (
+                        <Badge variant="outline" className="bg-orange-50 text-orange-800 border-orange-200">
+                          <Users className="h-3 w-3 mr-1" />
+                          Demographics
+                        </Badge>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </CardContent>
+          </Card>
+
           {/* AI-Powered Pricing Suggestions */}
           <AIPoweredPricingSuggestions data={data} onChange={onChange} />
 
@@ -470,6 +618,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   <div className="ml-4">"ruleEnforcement": {data.autoRuleCheckingEnabled ? 'true' : 'false'},</div>
                   <div className="ml-4">"detectedRules": {JSON.stringify(detectedRules.length)},</div>
                   <div className="ml-4">"customRules": {JSON.stringify(customRules.length)},</div>
+                  <div className="ml-4">"socialTracking": {JSON.stringify(data.socialTracking || {})},</div>
                   <div className="ml-4">"qrCodeGenerated": {data.qrCode?.generated ? 'true' : 'false'},</div>
                   <div className="ml-4">"verificationUrl": "{data.qrCode?.verificationUrl || 'N/A'}",</div>
                   <div className="ml-4">"certificateGenerated": {data.certificateGenerated ? 'true' : 'false'},</div>

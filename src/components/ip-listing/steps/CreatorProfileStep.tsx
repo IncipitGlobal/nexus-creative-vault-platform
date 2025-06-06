@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -5,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Calendar, MapPin, Globe, User, Twitter, Instagram, Award, Eye } from 'lucide-react';
+import { Calendar, MapPin, Globe, User, Twitter, Instagram, Award, Eye, Facebook } from 'lucide-react';
 
 interface CreatorProfileStepProps {
   data: any;
@@ -84,11 +85,11 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
         </CardContent>
       </Card>
 
-      {/* Creator Name */}
+      {/* Creator Name - Updated Label */}
       <div>
         <Label htmlFor="creatorName" className="text-base font-medium flex items-center gap-2">
           <User className="h-4 w-4" />
-          Creator Name
+          Creator or Brand Name
         </Label>
         <Input
           id="creatorName"
@@ -120,7 +121,6 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
         </p>
       </div>
 
-      {/* Location and Experience */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <Label htmlFor="location" className="text-base font-medium flex items-center gap-2">
@@ -160,7 +160,6 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
         </div>
       </div>
 
-      {/* Portfolio Website */}
       <div>
         <Label htmlFor="portfolioUrl" className="text-base font-medium flex items-center gap-2">
           <Globe className="h-4 w-4" />
@@ -178,10 +177,10 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
         </p>
       </div>
 
-      {/* Social Media Links */}
+      {/* Enhanced Social Media Links */}
       <div>
         <Label className="text-base font-medium mb-4 block">Social Media Links</Label>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <Label htmlFor="twitter" className="text-sm font-medium flex items-center gap-2">
               <Twitter className="h-4 w-4 text-blue-500" />
@@ -205,6 +204,58 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
               value={data.socialLinks?.instagram || ''}
               onChange={(e) => updateSocialLink('instagram', e.target.value)}
               placeholder="https://instagram.com/username"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="facebook" className="text-sm font-medium flex items-center gap-2">
+              <Facebook className="h-4 w-4 text-blue-600" />
+              Facebook
+            </Label>
+            <Input
+              id="facebook"
+              value={data.socialLinks?.facebook || ''}
+              onChange={(e) => updateSocialLink('facebook', e.target.value)}
+              placeholder="https://facebook.com/username"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="threads" className="text-sm font-medium flex items-center gap-2">
+              <Globe className="h-4 w-4 text-gray-800" />
+              Threads
+            </Label>
+            <Input
+              id="threads"
+              value={data.socialLinks?.threads || ''}
+              onChange={(e) => updateSocialLink('threads', e.target.value)}
+              placeholder="https://threads.net/@username"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="snapchat" className="text-sm font-medium flex items-center gap-2">
+              <div className="h-4 w-4 bg-yellow-400 rounded" />
+              Snapchat
+            </Label>
+            <Input
+              id="snapchat"
+              value={data.socialLinks?.snapchat || ''}
+              onChange={(e) => updateSocialLink('snapchat', e.target.value)}
+              placeholder="https://snapchat.com/add/username"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="tiktok" className="text-sm font-medium flex items-center gap-2">
+              <div className="h-4 w-4 bg-black rounded" />
+              TikTok
+            </Label>
+            <Input
+              id="tiktok"
+              value={data.socialLinks?.tiktok || ''}
+              onChange={(e) => updateSocialLink('tiktok', e.target.value)}
+              placeholder="https://tiktok.com/@username"
               className="mt-1"
             />
           </div>
@@ -267,8 +318,8 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
                   </div>
                   <div>{mockUserData.totalWorks} works</div>
                 </div>
-                {(data.socialLinks?.twitter || data.socialLinks?.instagram || data.portfolioUrl) && (
-                  <div className="flex gap-2 mt-3">
+                {(data.socialLinks?.twitter || data.socialLinks?.instagram || data.socialLinks?.facebook || data.socialLinks?.tiktok || data.portfolioUrl) && (
+                  <div className="flex gap-2 mt-3 flex-wrap">
                     {data.socialLinks?.twitter && (
                       <Badge variant="outline" className="text-xs">
                         <Twitter className="h-3 w-3 mr-1" />
@@ -279,6 +330,18 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
                       <Badge variant="outline" className="text-xs">
                         <Instagram className="h-3 w-3 mr-1" />
                         Instagram
+                      </Badge>
+                    )}
+                    {data.socialLinks?.facebook && (
+                      <Badge variant="outline" className="text-xs">
+                        <Facebook className="h-3 w-3 mr-1" />
+                        Facebook
+                      </Badge>
+                    )}
+                    {data.socialLinks?.tiktok && (
+                      <Badge variant="outline" className="text-xs">
+                        <div className="h-3 w-3 bg-black rounded mr-1" />
+                        TikTok
                       </Badge>
                     )}
                     {data.portfolioUrl && (
