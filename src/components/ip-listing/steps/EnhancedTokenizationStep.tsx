@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
@@ -11,7 +12,6 @@ import {
   Shield, 
   AlertTriangle, 
   DollarSign, 
-  Globe, 
   Settings, 
   Bot,
   BarChart3,
@@ -37,16 +37,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
       tokenizationSettings: {
         ...data.tokenizationSettings,
         [setting]: value,
-      },
-    });
-  };
-
-  const updateBlockchainPreference = (blockchain: string, enabled: boolean) => {
-    onChange({
-      ...data,
-      blockchainPreferences: {
-        ...data.blockchainPreferences,
-        [blockchain]: enabled,
       },
     });
   };
@@ -108,102 +98,6 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
         </CardContent>
       </Card>
 
-      {/* Blockchain Selection */}
-      <Card className="bg-gradient-to-br from-green-50 to-blue-50 border-green-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5 text-green-600" />
-            Blockchain Selection
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <Globe className="h-4 w-4 text-green-600" />
-                  Ethereum
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Deploy your IP tokens on the Ethereum blockchain
-                </p>
-              </div>
-              <Switch
-                checked={data.blockchainPreferences?.ethereum || false}
-                onCheckedChange={(checked) => updateBlockchainPreference('ethereum', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <Globe className="h-4 w-4 text-blue-600" />
-                  Polygon
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Utilize Polygon for faster and cheaper transactions
-                </p>
-              </div>
-              <Switch
-                checked={data.blockchainPreferences?.polygon || false}
-                onCheckedChange={(checked) => updateBlockchainPreference('polygon', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <Globe className="h-4 w-4 text-purple-600" />
-                  Binance Smart Chain (BSC)
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Opt for BSC for its cost-effectiveness and speed
-                </p>
-              </div>
-              <Switch
-                checked={data.blockchainPreferences?.bsc || false}
-                onCheckedChange={(checked) => updateBlockchainPreference('bsc', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <Globe className="h-4 w-4 text-orange-600" />
-                  Solana
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Choose Solana for high throughput and scalability
-                </p>
-              </div>
-              <Switch
-                checked={data.blockchainPreferences?.solana || false}
-                onCheckedChange={(checked) => updateBlockchainPreference('solana', checked)}
-              />
-            </div>
-          </div>
-
-          {(data.blockchainPreferences?.ethereum ||
-            data.blockchainPreferences?.polygon ||
-            data.blockchainPreferences?.bsc ||
-            data.blockchainPreferences?.solana) && (
-            <div className="mt-6 p-4 bg-gradient-to-r from-green-100 to-blue-100 rounded-lg border border-green-200">
-              <div className="flex items-start gap-3">
-                <Shield className="h-5 w-5 text-green-600 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-green-800 mb-2">Blockchain Benefits</h4>
-                  <p className="text-sm text-green-700 leading-relaxed">
-                    Selecting the right blockchain ensures optimal performance, security, and cost-effectiveness
-                    for your IP tokens. Each blockchain offers unique advantages in terms of transaction speed,
-                    fees, and ecosystem support.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
       {/* Smart Contract Features */}
       <Card className="bg-gradient-to-br from-yellow-50 to-orange-50 border-yellow-200">
         <CardHeader>
@@ -233,7 +127,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
             <div className="flex items-center justify-between">
               <div className="space-y-1">
                 <Label className="flex items-center gap-2 font-medium">
-                  <Globe className="h-4 w-4 text-orange-600" />
+                  <Settings className="h-4 w-4 text-orange-600" />
                   Global Licensing Management
                 </Label>
                 <p className="text-sm text-gray-600">
@@ -424,7 +318,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
         </CardContent>
       </Card>
 
-      {/* Social Performance Monitoring - Moved below AI Market Valuation */}
+      {/* Social Performance Monitoring */}
       <Card className="bg-gradient-to-br from-pink-50 to-orange-50 border-pink-200">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -680,7 +574,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                 <SelectContent>
                   <SelectItem value="stripe">Stripe</SelectItem>
                   <SelectItem value="paypal">PayPal</SelectItem>
-                  <SelectItem value="crypto">Crypto</SelectItem>
+                  <SelectItem value="bank">Bank Transfer</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -699,20 +593,20 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label className="text-sm font-medium">Token Name</Label>
-              <p className="text-gray-700 mt-1">{data.tokenName || 'Not Set'}</p>
+              <Label className="text-sm font-medium">Tokenization Status</Label>
+              <p className="text-gray-700 mt-1">{data.enableTokenization ? 'Enabled' : 'Disabled'}</p>
             </div>
             <div>
-              <Label className="text-sm font-medium">Token Symbol</Label>
-              <p className="text-gray-700 mt-1">{data.tokenSymbol || 'Not Set'}</p>
+              <Label className="text-sm font-medium">Payment Method</Label>
+              <p className="text-gray-700 mt-1">{data.paymentMethod || 'Not Set'}</p>
             </div>
             <div>
-              <Label className="text-sm font-medium">Total Supply</Label>
-              <p className="text-gray-700 mt-1">{data.totalSupply || 'Not Set'}</p>
+              <Label className="text-sm font-medium">Royalty Percentage</Label>
+              <p className="text-gray-700 mt-1">{data.royaltyPercentage || 'Not Set'}%</p>
             </div>
             <div>
-              <Label className="text-sm font-medium">Blockchain</Label>
-              <p className="text-gray-700 mt-1">{data.blockchain || 'Not Set'}</p>
+              <Label className="text-sm font-medium">Rule Checking</Label>
+              <p className="text-gray-700 mt-1">{data.autoRuleCheckingEnabled ? 'Enabled' : 'Disabled'}</p>
             </div>
           </div>
           <Separator className="my-4" />
