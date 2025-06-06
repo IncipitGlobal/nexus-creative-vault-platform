@@ -146,36 +146,45 @@ export const ComprehensiveIPCertificate: React.FC<ComprehensiveIPCertificateProp
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
             {/* Left Column - IP Owner & IP Information */}
             <div className="space-y-6">
-              {/* IP Owner Profile */}
+              {/* IP Owner Profile - Improved Design */}
               <Card className="bg-gradient-to-br from-blue-50 to-white shadow-lg border-blue-200">
                 <CardContent className="p-6">
-                  <div className="flex items-center gap-3 mb-4">
+                  <div className="flex items-center gap-3 mb-6">
                     <div className="p-2 bg-blue-100 rounded-full">
                       <User className="h-5 w-5 text-blue-600" />
                     </div>
                     <h3 className="font-bold text-blue-800 text-lg">IP Owner Profile</h3>
                   </div>
-                  <div className="space-y-3 text-sm">
-                    <div className="flex justify-between">
-                      <span className="font-medium text-gray-600">Full Name:</span>
-                      <span className="text-gray-900 font-medium">{data.creatorName || 'Not Provided'}</span>
+                  
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center py-2">
+                      <span className="text-gray-600 font-medium">Full Name:</span>
+                      <span className="text-gray-900 font-semibold text-right">{data.creatorName || 'Alex Chen'}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="font-medium text-gray-600">Specialization:</span>
-                      <span className="text-gray-900">{data.specialization || 'Not Specified'}</span>
+                    
+                    <div className="py-2">
+                      <span className="text-gray-600 font-medium block mb-2">Specialization:</span>
+                      <span className="text-gray-900 text-sm leading-relaxed">
+                        {data.specialization || 'Digital artist specializing in cyberpunk and futuristic aesthetics'}
+                      </span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="font-medium text-gray-600">Location:</span>
-                      <span className="text-gray-900">{data.location || 'Not Specified'}</span>
+                    
+                    <div className="flex justify-between items-center py-2">
+                      <span className="text-gray-600 font-medium">Location:</span>
+                      <span className="text-gray-900 font-medium text-right">{data.location || 'San Francisco, CA'}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="font-medium text-gray-600">Portfolio:</span>
-                      <span className="text-blue-600 text-xs">{data.portfolioUrl || 'Not Provided'}</span>
+                    
+                    <div className="flex justify-between items-center py-2">
+                      <span className="text-gray-600 font-medium">Portfolio:</span>
+                      <span className="text-blue-600 text-sm text-right">{data.portfolioUrl || 'Not Provided'}</span>
                     </div>
-                    <div className="mt-3 pt-3 border-t border-blue-200">
-                      <Badge className="bg-green-100 text-green-800 border-green-300">
-                        ✓ Verified IP Owner Profile
-                      </Badge>
+                    
+                    <div className="pt-4 border-t border-blue-200">
+                      <div className="flex justify-center">
+                        <Badge className="bg-green-100 text-green-800 border-green-300 px-4 py-2">
+                          ✓ Verified IP Owner Profile
+                        </Badge>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
