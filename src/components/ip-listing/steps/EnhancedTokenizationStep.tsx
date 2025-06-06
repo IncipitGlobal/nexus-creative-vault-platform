@@ -1,620 +1,639 @@
-
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
+import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { 
-  Zap, 
-  Shield, 
-  AlertTriangle, 
-  DollarSign, 
-  Settings, 
-  Bot,
-  BarChart3,
-  TrendingUp,
-  Users,
-  MessageSquare,
-  Eye,
-  Target
+  Sparkles, Shield, Globe, MapPin, Upload, FileText, Brain,
+  Plus, Trash2, Settings, CheckCircle, AlertTriangle, DollarSign, Search,
+  QrCode, Hash, Calendar, User, Building, Zap, Lock, Info, Calculator,
+  TrendingUp, Lightbulb, BarChart3, Users, MessageSquare, Eye
 } from 'lucide-react';
+import { DigitalCertificatePreview } from '../DigitalCertificatePreview';
+import { RulesSyntaxAssistant } from '../RulesSyntaxAssistant';
+import { TerritorySelector } from '../TerritorySelector';
+import { AIPoweredPricingSuggestions } from '../AIPoweredPricingSuggestions';
 
 interface EnhancedTokenizationStepProps {
   data: any;
   onChange: (data: any) => void;
 }
 
-export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> = ({ 
-  data, 
-  onChange 
-}) => {
-  const updateTokenizationSetting = (setting: string, value: boolean) => {
+export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> = ({ data, onChange }) => {
+  const [showRuleAnalysis, setShowRuleAnalysis] = useState(false);
+  const [detectedRules, setDetectedRules] = useState(data.detectedRules || []);
+  const [customRules, setCustomRules] = useState(data.customRules || []);
+  const [qrCodeGenerated, setQrCodeGenerated] = useState(false);
+  const [aiMarketValuation, setAiMarketValuation] = useState(data.aiMarketValuation || null);
+
+  const generateTokenId = () => {
+    const timestamp = Date.now();
+    const creatorId = "AC001";
+    return `IGL-NEXUS-2024-${creatorId}-${timestamp}`;
+  };
+
+  const generateQRCode = () => {
+    const certificateId = data.certificateId || 'CERT-' + Date.now();
+    const verificationUrl = `https://igl-nexus.com/verify/${certificateId}`;
+    
+    // Simulate QR code generation
+    setQrCodeGenerated(true);
     onChange({
       ...data,
-      tokenizationSettings: {
-        ...data.tokenizationSettings,
-        [setting]: value,
-      },
+      qrCode: {
+        certificateId,
+        verificationUrl,
+        generated: true,
+        timestamp: new Date().toISOString()
+      }
     });
   };
 
-  const updateSmartContractFeature = (feature: string, enabled: boolean) => {
+  const analyzeDescriptionRules = () => {
+    const mockRules = [
+      {
+        type: 'Restriction',
+        rule: 'No adult content usage detected from description context',
+        source: 'AI Description Analysis',
+        confidence: 95,
+        enforceable: true,
+        category: 'Content Guidelines'
+      },
+      {
+        type: 'Permission',
+        rule: 'Gaming industry usage explicitly allowed',
+        source: 'AI Description Analysis',
+        confidence: 88,
+        enforceable: true,
+        category: 'Commercial Use'
+      },
+      {
+        type: 'Territory',
+        rule: 'Global licensing with EU commercial restrictions',
+        source: 'AI Description Analysis',
+        confidence: 82,
+        enforceable: true,
+        category: 'Geographic'
+      }
+    ];
+    
+    setDetectedRules(mockRules);
+    setShowRuleAnalysis(true);
     onChange({
       ...data,
-      smartContractFeatures: {
-        ...data.smartContractFeatures,
-        [feature]: enabled,
+      detectedRules: mockRules,
+      autoRuleCheckingEnabled: true
+    });
+  };
+
+  const generateAIMarketValuation = () => {
+    const mockValuation = {
+      estimatedValue: Math.floor(Math.random() * 50000) + 10000,
+      confidenceLevel: Math.floor(Math.random() * 30) + 70,
+      marketFactors: [
+        { factor: 'IP Category Demand', impact: '+15%', score: 8.5 },
+        { factor: 'Legal Protection Strength', impact: '+8%', score: 7.2 },
+        { factor: 'Market Saturation', impact: '-5%', score: 6.8 },
+        { factor: 'Creator Reputation', impact: '+12%', score: 8.0 }
+      ],
+      ruleComplexity: {
+        score: 7.5,
+        impact: 'Medium',
+        description: 'Balanced rule structure enhances market appeal'
       },
+      territoryValue: {
+        globalPotential: '$45,000',
+        selectedTerritories: data.territorySettings?.selectedCountries?.length || 0,
+        premiumMarkets: ['United States', 'Germany', 'Japan'].filter(country => 
+          data.territorySettings?.selectedCountries?.includes(country)
+        ).length
+      }
+    };
+
+    setAiMarketValuation(mockValuation);
+    onChange({
+      ...data,
+      aiMarketValuation: mockValuation,
+      estimatedValue: mockValuation.estimatedValue
     });
   };
 
   return (
     <div className="space-y-8">
-      {/* Enable Tokenization */}
-      <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-blue-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-blue-600" />
-            Enable Tokenization
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <Label htmlFor="enableTokenization" className="flex items-center gap-2 font-medium">
-                <Shield className="h-4 w-4 text-blue-600" />
-                Enable Tokenization for this IP
-              </Label>
-              <p className="text-sm text-gray-600">
-                Activate tokenization to secure and manage your IP rights
-              </p>
-            </div>
-            <Switch
-              id="enableTokenization"
-              checked={data.enableTokenization || false}
-              onCheckedChange={(checked) => onChange({ ...data, enableTokenization: checked })}
-            />
-          </div>
-
-          {data.enableTokenization && (
-            <div className="mt-4 p-4 bg-blue-100 rounded-lg border border-blue-200">
-              <div className="flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 text-blue-600 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-blue-800 mb-2">Tokenization Benefits</h4>
-                  <ul className="list-disc list-inside text-sm text-blue-700 leading-relaxed">
-                    <li>Enhanced IP protection and rights management</li>
-                    <li>Automated royalty distribution</li>
-                    <li>Increased liquidity and investment opportunities</li>
-                    <li>Transparent and secure transactions</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Smart Contract Features */}
-      <Card className="bg-gradient-to-br from-yellow-50 to-orange-50 border-yellow-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Settings className="h-5 w-5 text-yellow-600" />
-            Smart Contract Features
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <DollarSign className="h-4 w-4 text-yellow-600" />
-                  Automated Royalty Distribution
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Automatically distribute royalties to IP owners
-                </p>
-              </div>
-              <Switch
-                checked={data.smartContractFeatures?.royaltyDistribution || false}
-                onCheckedChange={(checked) => updateSmartContractFeature('royaltyDistribution', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <Settings className="h-4 w-4 text-orange-600" />
-                  Global Licensing Management
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Manage licensing agreements across different regions
-                </p>
-              </div>
-              <Switch
-                checked={data.smartContractFeatures?.licensingManagement || false}
-                onCheckedChange={(checked) => updateSmartContractFeature('licensingManagement', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <Shield className="h-4 w-4 text-amber-600" />
-                  IP Rights Protection
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Protect your IP rights with smart contract enforcement
-                </p>
-              </div>
-              <Switch
-                checked={data.smartContractFeatures?.ipRightsProtection || false}
-                onCheckedChange={(checked) => updateSmartContractFeature('ipRightsProtection', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <Settings className="h-4 w-4 text-yellow-700" />
-                  Customizable Contract Logic
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Customize the smart contract logic to fit your needs
-                </p>
-              </div>
-              <Switch
-                checked={data.smartContractFeatures?.customContractLogic || false}
-                onCheckedChange={(checked) => updateSmartContractFeature('customContractLogic', checked)}
-              />
-            </div>
-          </div>
-
-          {(data.smartContractFeatures?.royaltyDistribution ||
-            data.smartContractFeatures?.licensingManagement ||
-            data.smartContractFeatures?.ipRightsProtection ||
-            data.smartContractFeatures?.customContractLogic) && (
-            <div className="mt-6 p-4 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg border border-yellow-200">
-              <div className="flex items-start gap-3">
-                <Settings className="h-5 w-5 text-yellow-600 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-yellow-800 mb-2">Smart Contract Benefits</h4>
-                  <p className="text-sm text-yellow-700 leading-relaxed">
-                    Smart contracts automate and enforce the terms of your IP agreements, ensuring transparency,
-                    security, and efficiency in royalty distribution, licensing management, and IP rights protection.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Automated Rule Checking */}
-      <Card className="bg-gradient-to-br from-red-50 to-orange-50 border-red-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-red-600" />
-            Automated Rule Checking
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <Label htmlFor="autoRuleCheckingEnabled" className="flex items-center gap-2 font-medium">
-                <AlertTriangle className="h-4 w-4 text-red-600" />
-                Enable Automated Rule Checking
-              </Label>
-              <p className="text-sm text-gray-600">
-                Automatically check for licensing violations and unauthorized use
-              </p>
-            </div>
-            <Switch
-              id="autoRuleCheckingEnabled"
-              checked={data.autoRuleCheckingEnabled || false}
-              onCheckedChange={(checked) => onChange({ ...data, autoRuleCheckingEnabled: checked })}
-            />
-          </div>
-
-          {data.autoRuleCheckingEnabled && (
-            <div className="mt-4 p-4 bg-red-100 rounded-lg border border-red-200">
-              <div className="flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 text-red-600 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-red-800 mb-2">Rule Checking Benefits</h4>
-                  <ul className="list-disc list-inside text-sm text-red-700 leading-relaxed">
-                    <li>Proactive detection of IP infringements</li>
-                    <li>Automated alerts for licensing violations</li>
-                    <li>Reduced legal costs and enforcement efforts</li>
-                    <li>Improved IP protection and compliance</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* AI Market Valuation with Rule Impact Calculator */}
-      <Card className="bg-gradient-to-br from-purple-50 to-blue-50 border-purple-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-purple-600" />
-            AI Market Valuation with Rule Impact Calculator
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <Label htmlFor="aiValuationEnabled" className="flex items-center gap-2 font-medium">
-                <Bot className="h-4 w-4 text-purple-600" />
-                Enable AI Market Valuation
-              </Label>
-              <p className="text-sm text-gray-600">
-                Use AI to estimate the market value of your IP
-              </p>
-            </div>
-            <Switch
-              id="aiValuationEnabled"
-              checked={data.aiValuationEnabled || false}
-              onCheckedChange={(checked) => onChange({ ...data, aiValuationEnabled: checked })}
-            />
-          </div>
-
-          {data.aiValuationEnabled && (
-            <div className="space-y-4 mt-4 p-4 bg-purple-100 rounded-lg border border-purple-200">
-              <div className="flex items-center gap-3">
-                <Bot className="h-5 w-5 text-purple-600" />
-                <h4 className="font-semibold text-purple-800">AI Valuation Settings</h4>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="valuationAlgorithm" className="text-sm font-medium">
-                    Valuation Algorithm
-                  </Label>
-                  <Select 
-                    value={data.valuationAlgorithm || 'advanced'}
-                    onValueChange={(value) => onChange({ ...data, valuationAlgorithm: value })}
-                  >
-                    <SelectTrigger className="mt-2">
-                      <SelectValue placeholder="Select Algorithm" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="basic">Basic</SelectItem>
-                      <SelectItem value="advanced">Advanced</SelectItem>
-                      <SelectItem value="expert">Expert</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="marketConditions" className="text-sm font-medium">
-                    Market Conditions
-                  </Label>
-                  <Input
-                    id="marketConditions"
-                    type="text"
-                    placeholder="e.g., 'Growing demand for digital art'"
-                    value={data.marketConditions || ''}
-                    onChange={(e) => onChange({ ...data, marketConditions: e.target.value })}
-                    className="mt-2"
-                  />
-                </div>
-              </div>
-              <div className="flex items-start gap-3 mt-3">
-                <Zap className="h-5 w-5 text-purple-600" />
-                <div>
-                  <h4 className="font-semibold text-purple-800 mb-2">Rule Impact Analysis</h4>
-                  <p className="text-sm text-purple-700 leading-relaxed">
-                    The AI will analyze how your selected rules and settings impact the potential market value of your IP.
-                    Adjust settings to optimize valuation.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Social Performance Monitoring */}
-      <Card className="bg-gradient-to-br from-pink-50 to-orange-50 border-pink-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-pink-600" />
-            Social Performance Monitoring
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <TrendingUp className="h-4 w-4 text-pink-600" />
-                  Social Media Activity Tracking
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Track engagement rates and social media performance
-                </p>
-              </div>
-              <Switch
-                checked={data.socialMonitoring?.activityTracking || false}
-                onCheckedChange={(checked) => 
-                  onChange({
-                    ...data,
-                    socialMonitoring: {
-                      ...data.socialMonitoring,
-                      activityTracking: checked
-                    }
-                  })
-                }
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <MessageSquare className="h-4 w-4 text-orange-600" />
-                  Brand Mentions Monitoring
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Monitor mentions of your IP across platforms
-                </p>
-              </div>
-              <Switch
-                checked={data.socialMonitoring?.brandMentions || false}
-                onCheckedChange={(checked) => 
-                  onChange({
-                    ...data,
-                    socialMonitoring: {
-                      ...data.socialMonitoring,
-                      brandMentions: checked
-                    }
-                  })
-                }
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <Eye className="h-4 w-4 text-blue-600" />
-                  Press Sentiment Analysis
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Analyze media coverage and sentiment trends
-                </p>
-              </div>
-              <Switch
-                checked={data.socialMonitoring?.sentimentAnalysis || false}
-                onCheckedChange={(checked) => 
-                  onChange({
-                    ...data,
-                    socialMonitoring: {
-                      ...data.socialMonitoring,
-                      sentimentAnalysis: checked
-                    }
-                  })
-                }
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label className="flex items-center gap-2 font-medium">
-                  <Users className="h-4 w-4 text-green-600" />
-                  Audience Gender Demographics
-                </Label>
-                <p className="text-sm text-gray-600">
-                  Track demographic reach and engagement patterns
-                </p>
-              </div>
-              <Switch
-                checked={data.socialMonitoring?.demographics || false}
-                onCheckedChange={(checked) => 
-                  onChange({
-                    ...data,
-                    socialMonitoring: {
-                      ...data.socialMonitoring,
-                      demographics: checked
-                    }
-                  })
-                }
-              />
-            </div>
-          </div>
-
-          {(data.socialMonitoring?.activityTracking || 
-            data.socialMonitoring?.brandMentions || 
-            data.socialMonitoring?.sentimentAnalysis || 
-            data.socialMonitoring?.demographics) && (
-            <div className="mt-6 p-4 bg-gradient-to-r from-pink-100 to-orange-100 rounded-lg border border-pink-200">
-              <div className="flex items-start gap-3">
-                <Target className="h-5 w-5 text-pink-600 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-pink-800 mb-2">Social Performance Benefits</h4>
-                  <p className="text-sm text-pink-700 leading-relaxed">
-                    Track how your tokenized IP resonates with audiences, monitor engagement rates, 
-                    analyze media coverage sentiment, and understand demographic reach. This data is 
-                    essential for IP valuation and making informed licensing decisions.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Global Anti-Piracy Protection */}
-      <Card className="bg-gradient-to-br from-indigo-50 to-purple-50 border-indigo-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-indigo-600" />
-            Global Anti-Piracy Protection
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <Label htmlFor="antiPiracyEnabled" className="flex items-center gap-2 font-medium">
-                <Shield className="h-4 w-4 text-indigo-600" />
-                Enable Anti-Piracy Monitoring
-              </Label>
-              <p className="text-sm text-gray-600">
-                Monitor and protect your IP from piracy worldwide
-              </p>
-            </div>
-            <Switch
-              id="antiPiracyEnabled"
-              checked={data.antiPiracyEnabled || false}
-              onCheckedChange={(checked) => onChange({ ...data, antiPiracyEnabled: checked })}
-            />
-          </div>
-
-          {data.antiPiracyEnabled && (
-            <div className="mt-4 p-4 bg-indigo-100 rounded-lg border border-indigo-200">
-              <div className="flex items-start gap-3">
-                <Shield className="h-5 w-5 text-indigo-600 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-indigo-800 mb-2">Anti-Piracy Benefits</h4>
-                  <ul className="list-disc list-inside text-sm text-indigo-700 leading-relaxed">
-                    <li>24/7 monitoring for unauthorized use</li>
-                    <li>Automated takedown requests</li>
-                    <li>Global coverage and enforcement</li>
-                    <li>Increased revenue and IP protection</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Revenue Tracking */}
-      <Card className="bg-gradient-to-br from-teal-50 to-green-50 border-teal-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5 text-teal-600" />
-            Revenue Tracking
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <Label htmlFor="revenueTrackingEnabled" className="flex items-center gap-2 font-medium">
-                <DollarSign className="h-4 w-4 text-teal-600" />
-                Enable Revenue Tracking
-              </Label>
-              <p className="text-sm text-gray-600">
-                Track revenue generated from your tokenized IP
-              </p>
-            </div>
-            <Switch
-              id="revenueTrackingEnabled"
-              checked={data.revenueTrackingEnabled || false}
-              onCheckedChange={(checked) => onChange({ ...data, revenueTrackingEnabled: checked })}
-            />
-          </div>
-
-          {data.revenueTrackingEnabled && (
-            <div className="mt-4 p-4 bg-teal-100 rounded-lg border border-teal-200">
-              <div className="flex items-start gap-3">
-                <DollarSign className="h-5 w-5 text-teal-600 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-teal-800 mb-2">Revenue Tracking Benefits</h4>
-                  <ul className="list-disc list-inside text-sm text-teal-700 leading-relaxed">
-                    <li>Real-time revenue data and analytics</li>
-                    <li>Automated royalty calculations</li>
-                    <li>Transparent and secure transactions</li>
-                    <li>Improved financial planning and reporting</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Advanced Settings */}
-      <Card className="bg-gradient-to-br from-gray-50 to-slate-50 border-gray-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Settings className="h-5 w-5 text-gray-600" />
-            Advanced Settings
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Critical Instruction - Revised */}
+      <Card className="border-2 border-blue-300 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <CardContent className="p-6">
+          <div className="flex items-start gap-3">
+            <Info className="h-6 w-6 text-blue-600 mt-1" />
             <div>
-              <Label htmlFor="royaltyPercentage" className="text-sm font-medium">
-                Royalty Percentage
-              </Label>
-              <Input
-                id="royaltyPercentage"
-                type="number"
-                placeholder="Enter royalty percentage"
-                value={data.royaltyPercentage || ''}
-                onChange={(e) => onChange({ ...data, royaltyPercentage: e.target.value })}
-                className="mt-2"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="paymentMethod" className="text-sm font-medium">
-                Payment Method
-              </Label>
-              <Select 
-                value={data.paymentMethod || 'stripe'}
-                onValueChange={(value) => onChange({ ...data, paymentMethod: value })}
-              >
-                <SelectTrigger className="mt-2">
-                  <SelectValue placeholder="Select Payment Method" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="stripe">Stripe</SelectItem>
-                  <SelectItem value="paypal">PayPal</SelectItem>
-                  <SelectItem value="bank">Bank Transfer</SelectItem>
-                </SelectContent>
-              </Select>
+              <h3 className="text-lg font-bold text-blue-800 mb-2">
+                Critical Instruction - Step 1
+              </h3>
+              <p className="text-blue-700">
+                To tokenize an IP license, your IP certificate must first be registered with the IGL Nexus Global IP Registry. 
+                This ensures authenticity and prevents unauthorized licensing. If your certificate has not yet been registered, 
+                you may proceed with a placeholder hash for testing purposes. In production, this will be filled based on your verified IP record.
+              </p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Tokenization Summary */}
-      <Card className="bg-gradient-to-br from-white to-blue-50 border-blue-100">
+      {/* IP Registration Certificate Hash - Optional for now */}
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-blue-600" />
-            Tokenization Summary
+            <Lock className="h-5 w-5 text-blue-600" />
+            IP Certificate Hash
+            <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">Optional (Testing)</Badge>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label className="text-sm font-medium">Tokenization Status</Label>
-              <p className="text-gray-700 mt-1">{data.enableTokenization ? 'Enabled' : 'Disabled'}</p>
-            </div>
-            <div>
-              <Label className="text-sm font-medium">Payment Method</Label>
-              <p className="text-gray-700 mt-1">{data.paymentMethod || 'Not Set'}</p>
-            </div>
-            <div>
-              <Label className="text-sm font-medium">Royalty Percentage</Label>
-              <p className="text-gray-700 mt-1">{data.royaltyPercentage || 'Not Set'}%</p>
-            </div>
-            <div>
-              <Label className="text-sm font-medium">Rule Checking</Label>
-              <p className="text-gray-700 mt-1">{data.autoRuleCheckingEnabled ? 'Enabled' : 'Disabled'}</p>
+          <div className="space-y-3">
+            <Label htmlFor="ipCertificateHash" className="flex items-center gap-1">
+              IP Certificate Hash
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                id="ipCertificateHash"
+                value={data.ipCertificateHash || ''}
+                onChange={(e) => onChange({ ...data, ipCertificateHash: e.target.value })}
+                placeholder="0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f... (optional for testing)"
+                className="font-mono text-sm"
+              />
+              <Button variant="outline" size="sm">
+                <Upload className="h-4 w-4 mr-2" />
+                Upload
+              </Button>
             </div>
           </div>
-          <Separator className="my-4" />
-          <p className="text-sm text-gray-600">
-            Review the settings above to ensure accuracy before proceeding with tokenization.
-          </p>
+          
+          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-start gap-2">
+              <Info className="h-5 w-5 text-blue-600 mt-0.5" />
+              <div>
+                <h4 className="font-semibold text-blue-800">Important Note</h4>
+                <p className="text-sm text-blue-700 mt-1">
+                  This hash must correspond to your previously registered IP certificate. It is not the same as the digital certificate of ownership. 
+                  Linking the two ensures enhanced authenticity and security for both owners and buyers.
+                </p>
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
+
+      {/* IGL Nexus Tokenization Header */}
+      <Card className="border-2 border-dashed border-purple-200 bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-3">
+            <div className="p-3 bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-500 rounded-full">
+              <Sparkles className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
+                IGL Nexus Enhanced Tokenization
+              </h3>
+              <p className="text-sm font-normal text-gray-600">
+                Complete tokenization with AI rules, territory licensing, and digital certificate generation
+              </p>
+            </div>
+            <Switch
+              checked={data.enableTokenization}
+              onCheckedChange={(enabled) => onChange({ 
+                ...data, 
+                enableTokenization: enabled,
+                tokenId: enabled ? generateTokenId() : ''
+              })}
+              className="ml-auto"
+            />
+          </CardTitle>
+        </CardHeader>
+      </Card>
+
+      {data.enableTokenization && (
+        <>
+          {/* AI-Powered Rule Enforcement System */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Brain className="h-5 w-5 text-purple-500" />
+                AI-Powered Rule Enforcement & Analysis
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Description Analysis */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-3">
+                  <h4 className="font-semibold">Intelligent Description Analysis</h4>
+                  <Button 
+                    onClick={analyzeDescriptionRules}
+                    className="w-full bg-purple-600 hover:bg-purple-700"
+                    disabled={!data.description}
+                  >
+                    <Brain className="h-4 w-4 mr-2" />
+                    Analyze IP Description for Rules
+                  </Button>
+                  <p className="text-xs text-gray-500">
+                    AI parses your description for licensing rules, restrictions, and permissions
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <h4 className="font-semibold">Auto Rule Enforcement</h4>
+                  <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                    <span className="text-sm font-medium">Enable Smart Enforcement</span>
+                    <Switch
+                      checked={data.autoRuleCheckingEnabled}
+                      onCheckedChange={(enabled) => onChange({ ...data, autoRuleCheckingEnabled: enabled })}
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500">
+                    Automatically enforce rules through the IGL Nexus system
+                  </p>
+                </div>
+              </div>
+
+              {/* Detected Rules Display */}
+              {showRuleAnalysis && detectedRules.length > 0 && (
+                <Card className="bg-gray-50">
+                  <CardContent className="p-4">
+                    <h4 className="font-semibold mb-3 flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      AI-Detected Rules from Description
+                    </h4>
+                    <div className="space-y-3">
+                      {detectedRules.map((rule: any, index: number) => (
+                        <div key={index} className="flex items-start gap-3 p-3 bg-white rounded border">
+                          <Badge variant="outline" className="border-purple-200 text-purple-800">
+                            {rule.type}
+                          </Badge>
+                          <div className="flex-1">
+                            <p className="text-sm text-gray-700">{rule.rule}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className="text-xs text-gray-500">{rule.confidence}% confidence</span>
+                              <Badge className="bg-green-100 text-green-800 text-xs">Enforceable</Badge>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Rules Syntax Assistant */}
+          <RulesSyntaxAssistant 
+            customRules={customRules}
+            onRulesChange={(rules) => {
+              setCustomRules(rules);
+              onChange({ ...data, customRules: rules });
+            }}
+          />
+
+          {/* Territory Selection & Licensing Control */}
+          <TerritorySelector data={data} onChange={onChange} />
+
+          {/* Social Performance Monitoring Section - NEW */}
+          <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-indigo-600" />
+                Social Performance Monitoring
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="p-4 bg-indigo-100 rounded-lg border border-indigo-200">
+                <div className="flex items-start gap-2 mb-3">
+                  <Info className="h-5 w-5 text-indigo-600 mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold text-indigo-800">Why Add This</h4>
+                    <p className="text-sm text-indigo-700 mt-1">
+                      Creators need to track how their tokenized IP license resonates with audiences, engagement rates, 
+                      media coverage, sentiment trends, brand protections, and demographic reach. Essential data for IP valuation and licensing decisions.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center gap-3">
+                      <MessageSquare className="h-5 w-5 text-blue-600" />
+                      <div>
+                        <h4 className="font-medium">Social Media Activity Tracking</h4>
+                        <p className="text-sm text-gray-600">Monitor engagement across platforms</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={data.socialTracking?.activityTracking || false}
+                      onCheckedChange={(enabled) => onChange({
+                        ...data,
+                        socialTracking: {
+                          ...data.socialTracking,
+                          activityTracking: enabled
+                        }
+                      })}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center gap-3">
+                      <Search className="h-5 w-5 text-green-600" />
+                      <div>
+                        <h4 className="font-medium">Brand Mentions Monitoring</h4>
+                        <p className="text-sm text-gray-600">Track IP mentions and references</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={data.socialTracking?.brandMentions || false}
+                      onCheckedChange={(enabled) => onChange({
+                        ...data,
+                        socialTracking: {
+                          ...data.socialTracking,
+                          brandMentions: enabled
+                        }
+                      })}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center gap-3">
+                      <TrendingUp className="h-5 w-5 text-purple-600" />
+                      <div>
+                        <h4 className="font-medium">Press Sentiment Analysis</h4>
+                        <p className="text-sm text-gray-600">Analyze media coverage sentiment</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={data.socialTracking?.sentimentAnalysis || false}
+                      onCheckedChange={(enabled) => onChange({
+                        ...data,
+                        socialTracking: {
+                          ...data.socialTracking,
+                          sentimentAnalysis: enabled
+                        }
+                      })}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center gap-3">
+                      <Users className="h-5 w-5 text-orange-600" />
+                      <div>
+                        <h4 className="font-medium">Audience Gender Demographics</h4>
+                        <p className="text-sm text-gray-600">Track audience composition</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={data.socialTracking?.demographics || false}
+                      onCheckedChange={(enabled) => onChange({
+                        ...data,
+                        socialTracking: {
+                          ...data.socialTracking,
+                          demographics: enabled
+                        }
+                      })}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {(data.socialTracking?.activityTracking || data.socialTracking?.brandMentions || 
+                data.socialTracking?.sentimentAnalysis || data.socialTracking?.demographics) && (
+                <Card className="bg-white border border-indigo-200">
+                  <CardContent className="p-4">
+                    <h4 className="font-semibold mb-3 flex items-center gap-2">
+                      <Eye className="h-4 w-4 text-indigo-600" />
+                      Active Monitoring Services
+                    </h4>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      {data.socialTracking?.activityTracking && (
+                        <Badge variant="outline" className="bg-blue-50 text-blue-800 border-blue-200">
+                          <MessageSquare className="h-3 w-3 mr-1" />
+                          Activity Tracking
+                        </Badge>
+                      )}
+                      {data.socialTracking?.brandMentions && (
+                        <Badge variant="outline" className="bg-green-50 text-green-800 border-green-200">
+                          <Search className="h-3 w-3 mr-1" />
+                          Brand Mentions
+                        </Badge>
+                      )}
+                      {data.socialTracking?.sentimentAnalysis && (
+                        <Badge variant="outline" className="bg-purple-50 text-purple-800 border-purple-200">
+                          <TrendingUp className="h-3 w-3 mr-1" />
+                          Sentiment Analysis
+                        </Badge>
+                      )}
+                      {data.socialTracking?.demographics && (
+                        <Badge variant="outline" className="bg-orange-50 text-orange-800 border-orange-200">
+                          <Users className="h-3 w-3 mr-1" />
+                          Demographics
+                        </Badge>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* AI-Powered Pricing Suggestions */}
+          <AIPoweredPricingSuggestions data={data} onChange={onChange} />
+
+          {/* AI Market Valuation with Rule Impact Calculator - NEW */}
+          <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Lightbulb className="h-5 w-5 text-green-600" />
+                AI Market Valuation with Rule Impact Calculator
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between p-4 bg-green-100 rounded-lg border border-green-200">
+                <div>
+                  <h4 className="font-semibold text-green-800">Generate Comprehensive Market Analysis</h4>
+                  <p className="text-sm text-green-600">
+                    AI analyzes your IP rules, territory selection, and market conditions to provide accurate valuation
+                  </p>
+                </div>
+                <Button
+                  onClick={generateAIMarketValuation}
+                  disabled={!data.description || aiMarketValuation}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <Calculator className="h-4 w-4 mr-2" />
+                  {aiMarketValuation ? 'Analysis Complete' : 'Analyze Market Value'}
+                </Button>
+              </div>
+
+              {aiMarketValuation && (
+                <Card className="bg-white border border-green-200">
+                  <CardContent className="p-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                      <div className="text-center p-4 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg">
+                        <DollarSign className="h-8 w-8 mx-auto mb-2" />
+                        <div className="text-3xl font-bold">${aiMarketValuation.estimatedValue.toLocaleString()}</div>
+                        <div className="text-sm opacity-90">Estimated Market Value</div>
+                        <Badge className="mt-2 bg-white/20 text-white">
+                          {aiMarketValuation.confidenceLevel}% Confidence
+                        </Badge>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <h4 className="font-semibold flex items-center gap-2">
+                          <TrendingUp className="h-4 w-4 text-green-600" />
+                          Market Factors Analysis
+                        </h4>
+                        {aiMarketValuation.marketFactors.map((factor: any, index: number) => (
+                          <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span className="text-sm font-medium">{factor.factor}</span>
+                            <div className="flex items-center gap-2">
+                              <Badge variant={factor.impact.startsWith('+') ? 'default' : 'secondary'}>
+                                {factor.impact}
+                              </Badge>
+                              <span className="text-xs text-gray-500">{factor.score}/10</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                      <div className="text-center p-3 bg-purple-50 rounded-lg">
+                        <div className="text-lg font-bold text-purple-600">{aiMarketValuation.ruleComplexity.score}/10</div>
+                        <div className="text-xs text-purple-700">Rule Complexity Score</div>
+                      </div>
+                      <div className="text-center p-3 bg-blue-50 rounded-lg">
+                        <div className="text-lg font-bold text-blue-600">{aiMarketValuation.territoryValue.selectedTerritories}</div>
+                        <div className="text-xs text-blue-700">Selected Territories</div>
+                      </div>
+                      <div className="text-center p-3 bg-orange-50 rounded-lg">
+                        <div className="text-lg font-bold text-orange-600">{aiMarketValuation.territoryValue.premiumMarkets}</div>
+                        <div className="text-xs text-orange-700">Premium Markets</div>
+                      </div>
+                    </div>
+
+                    <div className="p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-200">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Info className="h-4 w-4 text-purple-600" />
+                        <h4 className="font-semibold text-purple-800">Rule Impact Assessment</h4>
+                      </div>
+                      <p className="text-sm text-purple-700 mb-2">{aiMarketValuation.ruleComplexity.description}</p>
+                      <div className="text-sm text-purple-600">
+                        <strong>Global Market Potential:</strong> {aiMarketValuation.territoryValue.globalPotential}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* QR Code Generation */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <QrCode className="h-5 w-5 text-green-600" />
+                Certificate Verification QR Code
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
+                <div>
+                  <h4 className="font-semibold text-green-800">Generate Verification QR Code</h4>
+                  <p className="text-sm text-green-600">
+                    Create a QR code for easy certificate verification and authenticity checks
+                  </p>
+                </div>
+                <Button
+                  onClick={generateQRCode}
+                  disabled={qrCodeGenerated || data.qrCode?.generated}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <QrCode className="h-4 w-4 mr-2" />
+                  {qrCodeGenerated || data.qrCode?.generated ? 'Generated' : 'Generate QR'}
+                </Button>
+              </div>
+
+              {(qrCodeGenerated || data.qrCode?.generated) && (
+                <Card className="bg-white border border-green-200">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-24 h-24 bg-gray-200 rounded-lg flex items-center justify-center">
+                        <QrCode className="h-12 w-12 text-gray-500" />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-green-800 mb-2">QR Code Generated Successfully</h4>
+                        <p className="text-sm text-gray-600 mb-2">
+                          Certificate ID: {data.qrCode?.certificateId || data.certificateId}
+                        </p>
+                        <p className="text-sm text-gray-600 mb-2">
+                          Verification URL: {data.qrCode?.verificationUrl}
+                        </p>
+                        <Badge variant="outline" className="bg-green-50 text-green-800">
+                          <CheckCircle className="h-3 w-3 mr-1" />
+                          Ready for Certificate
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Digital Certificate of Ownership Preview */}
+          <DigitalCertificatePreview data={data} />
+
+          {/* Enhanced Token Metadata Preview */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-gray-500" />
+                Complete IGL Nexus Metadata & Certificate Record
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm max-h-96 overflow-auto">
+                <div className="space-y-1">
+                  <div>{"{"}</div>
+                  <div className="ml-4">"nexusId": "{data.tokenId || generateTokenId()}",</div>
+                  <div className="ml-4">"certificateId": "{data.certificateId || 'CERT-' + Date.now()}",</div>
+                  <div className="ml-4">"ipCertificateHash": "{data.ipCertificateHash || 'OPTIONAL_FOR_TESTING'}",</div>
+                  <div className="ml-4">"title": "{data.title || 'Your IP Title'}",</div>
+                  <div className="ml-4">"creator": "{data.creatorName}",</div>
+                  <div className="ml-4">"royalty": {data.royaltyPercentage || 10},</div>
+                  <div className="ml-4">"globalLicense": {data.territorySettings?.globalLicense !== false ? 'true' : 'false'},</div>
+                  <div className="ml-4">"territories": {JSON.stringify(data.territorySettings?.selectedCountries || [])},</div>
+                  <div className="ml-4">"excludedTerritories": {JSON.stringify(data.territorySettings?.excludedTerritories || [])},</div>
+                  <div className="ml-4">"ruleEnforcement": {data.autoRuleCheckingEnabled ? 'true' : 'false'},</div>
+                  <div className="ml-4">"detectedRules": {JSON.stringify(detectedRules.length)},</div>
+                  <div className="ml-4">"customRules": {JSON.stringify(customRules.length)},</div>
+                  <div className="ml-4">"socialTracking": {JSON.stringify(data.socialTracking || {})},</div>
+                  <div className="ml-4">"qrCodeGenerated": {data.qrCode?.generated ? 'true' : 'false'},</div>
+                  <div className="ml-4">"verificationUrl": "{data.qrCode?.verificationUrl || 'N/A'}",</div>
+                  <div className="ml-4">"certificateGenerated": {data.certificateGenerated ? 'true' : 'false'},</div>
+                  <div className="ml-4">"estimatedValue": {data.estimatedValue || 0},</div>
+                  <div className="ml-4">"estimatedTerritoryRevenue": {data.estimatedTerritoryRevenue || 0},</div>
+                  <div className="ml-4">"timestamp": "{new Date().toISOString()}",</div>
+                  <div className="ml-4">"nexusNetwork": "IGL Global Registry",</div>
+                  <div className="ml-4">"legalStatus": "Enforceable Digital Certificate"</div>
+                  <div>{"}"}</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
     </div>
   );
 };

@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -56,7 +57,7 @@ export const DigitalCertificatePreview: React.FC<DigitalCertificatePreviewProps>
               <div className="bg-white/80 p-4 rounded-lg border border-blue-200">
                 <div className="flex items-center gap-2 mb-2">
                   <User className="h-4 w-4 text-blue-600" />
-                  <Label className="font-semibold text-blue-800">IP Owner Information</Label>
+                  <Label className="font-semibold text-blue-800">Creator Information</Label>
                 </div>
                 <div className="space-y-2 text-sm">
                   <div><strong>Name:</strong> {data.creatorName || 'Alex Chen'}</div>

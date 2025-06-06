@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -87,7 +88,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                   <CardContent className="p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <User className="h-5 w-5 text-blue-600" />
-                      <Label className="font-bold text-blue-800">IP Owner Information</Label>
+                      <Label className="font-bold text-blue-800">Creator Information</Label>
                     </div>
                     <div className="space-y-2 text-sm">
                       <div><strong>Name:</strong> {data.creatorName || 'Alex Chen'}</div>
