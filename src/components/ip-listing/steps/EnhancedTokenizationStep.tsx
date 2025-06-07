@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -610,7 +611,7 @@ export const EnhancedTokenizationStep: React.FC<EnhancedTokenizationStepProps> =
                   <div className="ml-4">"certificateId": "{data.certificateId || 'CERT-' + Date.now()}",</div>
                   <div className="ml-4">"ipCertificateHash": "{data.ipCertificateHash || 'OPTIONAL_FOR_TESTING'}",</div>
                   <div className="ml-4">"title": "{data.title || 'Your IP Title'}",</div>
-                  <div className="ml-4">"creator": "{data.creatorName}",</div>
+                  <div className="ml-4">"ipowner": "{data.creatorName}",</div>
                   <div className="ml-4">"royalty": {data.royaltyPercentage || 10},</div>
                   <div className="ml-4">"globalLicense": {data.territorySettings?.globalLicense !== false ? 'true' : 'false'},</div>
                   <div className="ml-4">"territories": {JSON.stringify(data.territorySettings?.selectedCountries || [])},</div>

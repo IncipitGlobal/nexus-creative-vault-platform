@@ -44,7 +44,7 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
             <div className="relative">
               <img
                 src={mockUserData.profileImage}
-                alt="Creator"
+                alt="IP Owner"
                 className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg"
               />
               {mockUserData.verificationStatus === 'verified' && (
@@ -56,7 +56,7 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
                 <h3 className="text-xl font-bold text-gray-900">{mockUserData.name}</h3>
-                <Badge className="bg-green-100 text-green-800">Verified Creator</Badge>
+                <Badge className="bg-green-100 text-green-800">Verified IP Owner</Badge>
                 <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
                   ⭐ {mockUserData.rating}
                 </Badge>
@@ -73,7 +73,7 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
                 </div>
                 <div className="flex items-center gap-2 text-gray-600">
                   <Award className="h-4 w-4 text-green-500" />
-                  <span>Top Creator</span>
+                  <span>Top IP Owner</span>
                 </div>
                 <div className="flex items-center gap-2 text-gray-600">
                   <Globe className="h-4 w-4 text-orange-500" />
@@ -177,7 +177,7 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
         </p>
       </div>
 
-      {/* Enhanced Social Media Links */}
+      {/* Enhanced Social Media Links - Added Pinterest */}
       <div>
         <Label className="text-base font-medium mb-4 block">Social Media Links</Label>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -217,6 +217,19 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
               value={data.socialLinks?.facebook || ''}
               onChange={(e) => updateSocialLink('facebook', e.target.value)}
               placeholder="https://facebook.com/username"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="pinterest" className="text-sm font-medium flex items-center gap-2">
+              <div className="h-4 w-4 bg-red-500 rounded" />
+              Pinterest
+            </Label>
+            <Input
+              id="pinterest"
+              value={data.socialLinks?.pinterest || ''}
+              onChange={(e) => updateSocialLink('pinterest', e.target.value)}
+              placeholder="https://pinterest.com/username"
               className="mt-1"
             />
           </div>
@@ -289,7 +302,7 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
             <div className="flex items-start gap-4">
               <img
                 src={mockUserData.profileImage}
-                alt="Creator"
+                alt="IP Owner"
                 className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
               />
               <div className="flex-1">
@@ -318,7 +331,7 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
                   </div>
                   <div>{mockUserData.totalWorks} works</div>
                 </div>
-                {(data.socialLinks?.twitter || data.socialLinks?.instagram || data.socialLinks?.facebook || data.socialLinks?.tiktok || data.portfolioUrl) && (
+                {(data.socialLinks?.twitter || data.socialLinks?.instagram || data.socialLinks?.facebook || data.socialLinks?.pinterest || data.socialLinks?.tiktok || data.portfolioUrl) && (
                   <div className="flex gap-2 mt-3 flex-wrap">
                     {data.socialLinks?.twitter && (
                       <Badge variant="outline" className="text-xs">
@@ -336,6 +349,12 @@ export const CreatorProfileStep: React.FC<CreatorProfileStepProps> = ({ data, on
                       <Badge variant="outline" className="text-xs">
                         <Facebook className="h-3 w-3 mr-1" />
                         Facebook
+                      </Badge>
+                    )}
+                    {data.socialLinks?.pinterest && (
+                      <Badge variant="outline" className="text-xs">
+                        <div className="h-3 w-3 bg-red-500 rounded mr-1" />
+                        Pinterest
                       </Badge>
                     )}
                     {data.socialLinks?.tiktok && (
