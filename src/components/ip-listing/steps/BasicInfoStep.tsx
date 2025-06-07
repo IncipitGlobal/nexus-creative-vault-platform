@@ -19,14 +19,22 @@ interface BasicInfoStepProps {
 }
 
 const availableCategories = [
-  'Digital Art', 'Cyberpunk', 'Neon', 'Gaming', 'Future', 'Abstract',
-  'Photography', 'Illustration', 'Logo Design', 'UI/UX', 'Animation',
-  'Music', 'Video', 'NFT', 'Brand Identity', 'Typography', '3D Art'
+  '3D Art', 'Abstract', 'Animation', 'Arts & Museums', 'Automotive', 
+  'Brand Identity', 'Celebrities & Stars', 'Corporate', 'Cyberpunk', 
+  'Design', 'Digital Art', 'Entertainment', 'Fashion', 'Future', 
+  'Gaming', 'Home & Decor', 'Illustration', 'Lifestyle', 'Logo Design', 
+  'Music', 'Neon', 'NFT', 'Pets', 'Photography', 'Publishing', 
+  'Sports', 'Technology', 'Toys & Games', 'Typography', 'UI/UX', 
+  'Video', 'Virtual Worlds'
 ];
 
 const primaryCategories = [
-  'Digital Art', 'Photography', 'Illustration', 'Logo Design', 
-  'UI/UX Design', 'Animation', 'Music', 'Video Production', 'NFT', '3D Art'
+  '3D Art', 'Animation', 'Arts & Museums', 'Automotive', 'Celebrities & Stars',
+  'Corporate', 'Design', 'Digital Art', 'Entertainment', 'Fashion', 
+  'Gaming', 'Home & Decor', 'Illustration', 'Lifestyle', 'Logo Design', 
+  'Music Production', 'NFT', 'Pets', 'Photography', 'Publishing', 
+  'Sports', 'Technology', 'Toys & Games', 'UI/UX Design', 'Video Production', 
+  'Virtual Worlds'
 ];
 
 export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({ data, onChange, validationErrors = {} }) => {

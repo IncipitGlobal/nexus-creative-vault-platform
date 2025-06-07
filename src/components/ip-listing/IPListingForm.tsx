@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Check, ChevronLeft, ChevronRight, Save, Eye, AlertCircle } from 'lucide-react';
 import { BasicInfoStep } from './steps/BasicInfoStep';
 import { MediaAssetsStep } from './steps/MediaAssetsStep';
@@ -10,6 +11,7 @@ import { CreatorProfileStep } from './steps/CreatorProfileStep';
 import { EnhancedTokenizationStep } from './steps/EnhancedTokenizationStep';
 import { DynamicPricingStep } from './steps/DynamicPricingStep';
 import { ReviewStep } from './steps/ReviewStep';
+import { IPListingSidebar } from './IPListingSidebar';
 
 interface IPListingData {
   // Basic Info
@@ -204,7 +206,7 @@ const IPListingForm: React.FC = () => {
   const steps = [
     { title: 'Basic Information', component: BasicInfoStep },
     { title: 'Media Assets', component: MediaAssetsStep },
-    { title: 'Creator Profile', component: CreatorProfileStep },
+    { title: 'IP Owner Profile', component: CreatorProfileStep },
     { title: 'Enhanced Tokenization & Licensing', component: EnhancedTokenizationStep },
     { title: 'Dynamic Pricing & Territory', component: DynamicPricingStep },
     { title: 'Review & Certificate Generation', component: ReviewStep }
@@ -251,6 +253,11 @@ const IPListingForm: React.FC = () => {
       setCurrentStep(currentStep - 1);
       setValidationErrors({});
     }
+  };
+
+  const handleStepChange = (stepIndex: number) => {
+    setCurrentStep(stepIndex);
+    setValidationErrors({});
   };
 
   const handleSaveDraft = () => {
@@ -309,182 +316,131 @@ const IPListingForm: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-8">
-      <div className="max-w-5xl mx-auto px-4">
-        {/* Enhanced Header */}
-        <div className="mb-8 text-center">
-          <div className="flex items-center justify-center gap-4 mb-4">
-            <div className="p-3 bg-blue-100 rounded-full">
-              <Save className="h-8 w-8 text-blue-600" />
-            </div>
-            <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                Create IP Listing
-              </h1>
-              <p className="text-lg text-gray-600 mt-2">
-                Transform your creativity into tokenized intellectual property
-              </p>
-            </div>
-          </div>
-          
-          {/* Quick Stats */}
-          <div className="flex justify-center gap-6 text-sm text-gray-500">
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <span>Auto-save enabled</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-              <span>Tokenization ready</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-              <span>AI valuation</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Enhanced Progress Section */}
-        <Card className="mb-6 border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="font-semibold text-gray-900">Form Progress</h3>
-                <p className="text-sm text-gray-500">
-                  Step {currentStep + 1} of {steps.length} • {Math.round(progress)}% complete
-                </p>
-              </div>
-              <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                {steps[currentStep].title}
-              </Badge>
-            </div>
-            
-            <Progress value={progress} className="mb-6 h-2" />
-            
-            {/* Enhanced Step Indicators */}
-            <div className="grid grid-cols-4 lg:grid-cols-8 gap-2">
-              {steps.map((step, index) => (
-                <div key={index} className="flex flex-col items-center">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 transition-all duration-300 ${
-                    index < currentStep 
-                      ? 'bg-green-500 text-white shadow-lg' 
-                      : index === currentStep
-                      ? 'bg-blue-600 text-white shadow-lg ring-4 ring-blue-200'
-                      : 'bg-gray-200 text-gray-500'
-                  }`}>
-                    {index < currentStep ? (
-                      <Check className="h-5 w-5" />
-                    ) : (
-                      index + 1
-                    )}
-                  </div>
-                  <span className={`text-xs text-center leading-tight ${
-                    index <= currentStep ? 'text-gray-700 font-medium' : 'text-gray-400'
-                  }`}>
-                    {step.title}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Validation Error Alert */}
-        {Object.keys(validationErrors).length > 0 && (
-          <Card className="mb-6 border-red-200 bg-red-50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <AlertCircle className="h-5 w-5 text-red-600" />
+    <SidebarProvider>
+      <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-blue-50">
+        <IPListingSidebar 
+          currentStep={currentStep}
+          onStepChange={handleStepChange}
+          validationErrors={validationErrors}
+          formData={formData}
+        />
+        
+        <SidebarInset className="flex-1">
+          <div className="p-8">
+            {/* Enhanced Header */}
+            <div className="mb-8">
+              <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h4 className="font-medium text-red-900">Please complete required fields</h4>
-                  <p className="text-sm text-red-700 mt-1">
-                    Complete all mandatory fields marked with * to proceed to the next step.
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    {steps[currentStep].title}
+                  </h1>
+                  <p className="text-gray-600 mt-2">
+                    {currentStep === 0 && "Enter basic information about your intellectual property"}
+                    {currentStep === 1 && "Upload and preview your media assets"}
+                    {currentStep === 2 && "Configure your profile settings"}
+                    {currentStep === 3 && "Complete tokenization with AI-powered rules, territory selection, and payment setup"}
+                    {currentStep === 4 && "Configure dynamic pricing with territory adjustments and market analysis"}
+                    {currentStep === 5 && "Review everything and generate your Digital Certificate of Ownership"}
                   </p>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Enhanced Form Content */}
-        <Card className="mb-6 border-0 shadow-xl bg-white/90 backdrop-blur-sm">
-          <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b">
-            <CardTitle className="flex items-center gap-3">
-              <div className="p-2 bg-white rounded-lg shadow-sm">
-                {React.createElement(steps[currentStep].component === BasicInfoStep ? Save : 
-                  steps[currentStep].component === MediaAssetsStep ? Eye :
-                  steps[currentStep].component === CreatorProfileStep ? Save :
-                  steps[currentStep].component === EnhancedTokenizationStep ? Save :
-                  Save, { className: "h-5 w-5 text-blue-600" })}
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">{steps[currentStep].title}</h2>
-                <p className="text-sm text-gray-600 font-normal">
-                  {currentStep === 0 && "Enter basic information about your intellectual property"}
-                  {currentStep === 1 && "Upload and preview your media assets"}
-                  {currentStep === 2 && "Configure your creator profile settings"}
-                  {currentStep === 3 && "Complete tokenization with AI-powered rules, territory selection, and payment setup"}
-                  {currentStep === 4 && "Configure dynamic pricing with territory adjustments and market analysis"}
-                  {currentStep === 5 && "Review everything and generate your Digital Certificate of Ownership"}
-                </p>
-              </div>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-8">
-            {renderCurrentStepComponent()}
-          </CardContent>
-        </Card>
-
-        {/* Enhanced Navigation */}
-        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-center">
-              <div className="flex space-x-3">
-                <Button 
-                  variant="outline" 
-                  onClick={handleSaveDraft}
-                  className="flex items-center gap-2 hover:bg-blue-50 border-blue-200"
-                >
-                  <Save className="h-4 w-4" />
-                  Save Draft
-                </Button>
-                <Button 
-                  variant="outline" 
-                  onClick={handlePreview}
-                  className="flex items-center gap-2 hover:bg-purple-50 border-purple-200"
-                >
-                  <Eye className="h-4 w-4" />
-                  Preview
-                </Button>
-              </div>
-
-              <div className="flex space-x-3">
-                <Button 
-                  variant="outline" 
-                  onClick={handlePrevious}
-                  disabled={currentStep === 0}
-                  className="flex items-center gap-2"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  Previous
-                </Button>
                 
-                {/* Only show Next Step button, not Submit for Review on final step */}
-                {currentStep < steps.length - 1 && (
-                  <Button 
-                    onClick={handleNext} 
-                    className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                  >
-                    Next Step
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                )}
+                <div className="flex items-center gap-4">
+                  <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                    Step {currentStep + 1} of {steps.length}
+                  </Badge>
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      onClick={handleSaveDraft}
+                      className="flex items-center gap-2"
+                    >
+                      <Save className="h-4 w-4" />
+                      Save Draft
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      onClick={handlePreview}
+                      className="flex items-center gap-2"
+                    >
+                      <Eye className="h-4 w-4" />
+                      Preview
+                    </Button>
+                  </div>
+                </div>
               </div>
+
+              {/* Progress Bar */}
+              <div className="mb-6">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-gray-700">Overall Progress</span>
+                  <span className="text-sm text-gray-500">{Math.round(progress)}% complete</span>
+                </div>
+                <Progress value={progress} className="h-2" />
+              </div>
+
+              {/* Validation Error Alert */}
+              {Object.keys(validationErrors).length > 0 && (
+                <Card className="mb-6 border-red-200 bg-red-50">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-3">
+                      <AlertCircle className="h-5 w-5 text-red-600" />
+                      <div>
+                        <h4 className="font-medium text-red-900">Please complete required fields</h4>
+                        <p className="text-sm text-red-700 mt-1">
+                          Complete all mandatory fields marked with * to proceed to the next step.
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </div>
-          </CardContent>
-        </Card>
+
+            {/* Form Content */}
+            <Card className="mb-6 border-0 shadow-lg bg-white/90 backdrop-blur-sm">
+              <CardContent className="p-8">
+                {renderCurrentStepComponent()}
+              </CardContent>
+            </Card>
+
+            {/* Navigation */}
+            <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+              <CardContent className="p-6">
+                <div className="flex justify-between items-center">
+                  <Button 
+                    variant="outline" 
+                    onClick={handlePrevious}
+                    disabled={currentStep === 0}
+                    className="flex items-center gap-2"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Previous
+                  </Button>
+                  
+                  {currentStep < steps.length - 1 ? (
+                    <Button 
+                      onClick={handleNext} 
+                      className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                    >
+                      Next Step
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button 
+                      onClick={handleSubmit}
+                      className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
+                    >
+                      <Check className="h-4 w-4" />
+                      Submit for Review
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </SidebarInset>
       </div>
-    </div>
+    </SidebarProvider>
   );
 };
 
