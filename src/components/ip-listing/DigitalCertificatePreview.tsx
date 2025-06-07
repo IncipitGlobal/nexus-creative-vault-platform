@@ -1,10 +1,9 @@
-
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { QrCode, Download, Shield, Calendar, Hash, User, FileText, CheckCircle, Globe, Lock } from 'lucide-react';
+import { QrCode, Download, Shield, Calendar, Hash, User, FileText } from 'lucide-react';
 import { CertificatePreviewModal } from './CertificatePreviewModal';
 
 interface DigitalCertificatePreviewProps {
@@ -134,73 +133,14 @@ export const DigitalCertificatePreview: React.FC<DigitalCertificatePreviewProps>
             </div>
           </div>
 
-          {/* Legal Validation & Enforceability Section - Improved Layout */}
-          <div className="mt-8 pt-6 border-t border-blue-200 relative z-10">
-            <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 border border-blue-200">
-              <h3 className="text-xl font-bold text-blue-900 text-center mb-4">
-                Legal Validation & Enforceability
-              </h3>
-              
-              <p className="text-center text-gray-700 leading-relaxed mb-6 max-w-4xl mx-auto">
-                This Digital Certificate of Intellectual Property Ownership is issued by IGL Nexus Global Registry and 
-                constitutes a legally binding document with cryptographic security. The certificate is recognized worldwide 
-                and enforceable under international intellectual property law and digital asset protection frameworks.
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <div className="text-center">
-                  <div className="flex justify-center mb-3">
-                    <div className="p-3 bg-blue-100 rounded-full">
-                      <Lock className="h-6 w-6 text-blue-600" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-center gap-2 mb-2">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                    <span className="font-semibold text-blue-900">Immutable cryptographic record</span>
-                  </div>
-                  <p className="text-sm text-gray-600">Blockchain-secured and tamper-proof</p>
-                </div>
-
-                <div className="text-center">
-                  <div className="flex justify-center mb-3">
-                    <div className="p-3 bg-green-100 rounded-full">
-                      <CheckCircle className="h-6 w-6 text-green-600" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-center gap-2 mb-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="font-semibold text-green-900">International legal protection</span>
-                  </div>
-                  <p className="text-sm text-gray-600">Recognized under IP law frameworks</p>
-                </div>
-
-                <div className="text-center">
-                  <div className="flex justify-center mb-3">
-                    <div className="p-3 bg-purple-100 rounded-full">
-                      <Globe className="h-6 w-6 text-purple-600" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-center gap-2 mb-2">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span className="font-semibold text-purple-900">Global registry validation</span>
-                  </div>
-                  <p className="text-sm text-gray-600">Worldwide verification system</p>
-                </div>
-              </div>
-
-              <div className="text-center space-y-3">
-                <p className="text-sm font-medium text-gray-700">
-                  Certificate authenticity can be verified at{' '}
-                  <span className="font-bold text-blue-600">verify.iglnexus.com</span>{' '}
-                  using the certificate ID:{' '}
-                  <span className="font-mono bg-blue-100 px-2 py-1 rounded text-blue-800">{certificateId}</span>
-                </p>
-                
-                <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-6 py-2">
-                  Verify Certificate Now
-                </Button>
-              </div>
-            </div>
+          {/* Footer */}
+          <div className="text-center mt-8 pt-6 border-t border-blue-200 relative z-10">
+            <p className="text-sm text-blue-600 mb-2">
+              This certificate is issued by IGL Nexus Global Registry with advanced cryptographic security and is legally enforceable worldwide.
+            </p>
+            <p className="text-xs text-gray-500">
+              Certificate authenticity can be verified at verify.iglnexus.com using the certificate ID above.
+            </p>
           </div>
         </div>
 
