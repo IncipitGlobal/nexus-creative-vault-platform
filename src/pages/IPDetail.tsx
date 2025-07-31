@@ -9,6 +9,10 @@ import PurchaseLicensePanel from '@/components/ip-detail/PurchaseLicensePanel';
 import AnalyticsDashboard from '@/components/ip-detail/AnalyticsDashboard';
 import ReviewsSystem from '@/components/ip-detail/ReviewsSystem';
 import PricingDashboard from '@/components/ip-detail/PricingDashboard';
+import NegotiationPanel from '@/components/ip-detail/NegotiationPanel';
+import AIAdvisorPanel from '@/components/ip-detail/AIAdvisorPanel';
+import RelatedIPAssets from '@/components/ip-detail/RelatedIPAssets';
+import MessagingSystem from '@/components/ip-detail/MessagingSystem';
 import AuthModal from '@/components/modals/AuthModal';
 import { 
   Heart, 
@@ -296,15 +300,28 @@ const IPDetail = () => {
 
             {/* Detailed Information Tabs */}
             <Tabs defaultValue="pricing" className="space-y-6 animate-fade-in">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-6">
                 <TabsTrigger value="pricing">Pricing</TabsTrigger>
+                <TabsTrigger value="negotiate">Negotiate</TabsTrigger>
                 <TabsTrigger value="analytics">Analytics</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
                 <TabsTrigger value="details">Details</TabsTrigger>
+                <TabsTrigger value="related">Similar</TabsTrigger>
               </TabsList>
 
               <TabsContent value="pricing">
                 <PricingDashboard ipData={ipData} />
+              </TabsContent>
+
+              <TabsContent value="negotiate">
+                <NegotiationPanel 
+                  ipTitle={ipData.title}
+                  basePrice={ipData.basePrice}
+                  currentOffers={[]}
+                  onSubmitOffer={(amount, message, terms) => console.log('Submit offer:', { amount, message, terms })}
+                  onAcceptOffer={(offerId) => console.log('Accept offer:', offerId)}
+                  onRejectOffer={(offerId) => console.log('Reject offer:', offerId)}
+                />
               </TabsContent>
 
               <TabsContent value="analytics">
@@ -370,6 +387,14 @@ const IPDetail = () => {
                   </CardContent>
                 </Card>
               </TabsContent>
+
+              <TabsContent value="related">
+                <RelatedIPAssets 
+                  currentIPId={ipData.id.toString()}
+                  currentCategory={ipData.category}
+                  currentTags={ipData.tags}
+                />
+              </TabsContent>
             </Tabs>
           </div>
 
@@ -383,12 +408,33 @@ const IPDetail = () => {
               onContactCreator={() => setShowContactModal(true)}
             />
 
+            {/* AI Advisor */}
+            <AIAdvisorPanel 
+              ipData={ipData}
+              marketData={{
+                currentTrend: "Growing ↗",
+                demandLevel: 45,
+                priceVolatility: 8,
+                competitorAnalysis: "Moderate competition",
+                seasonalFactors: ["Q1 gaming surge", "Holiday content demand"]
+              }}
+            />
+
             {/* Purchase/Licensing */}
             <PurchaseLicensePanel
               licenseOptions={licenseOptions}
               onPurchase={(licenseId, quantity) => console.log('Purchase:', licenseId, quantity)}
               onPreviewDownload={() => setShowPreviewModal(true)}
               aiValuation={ipData.aiValuation}
+            />
+
+            {/* Messaging System */}
+            <MessagingSystem
+              creatorId={ipData.creator.name}
+              creatorName={ipData.creator.name}
+              creatorAvatar={ipData.creator.avatar}
+              currentUserId="current-user"
+              ipTitle={ipData.title}
             />
           </div>
         </div>
